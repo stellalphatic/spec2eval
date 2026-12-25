@@ -2,6 +2,8 @@
 
 Start with `spec2eval init my-task`, `from-git`, or `from-tape`. All generate drafts. Never invent expected test outcomes from an aggregate exit code.
 
+v0.2 adds `check <dir>` for non-executing authoring diagnostics and `discover-tests <dir>` for explicitly executing reviewed, sealed drafts and suggesting exact test IDs. `from-git --test-path <paths...>` supports additional exact test filenames outside the built-in conventions. See the [end-to-end tutorial](experiments.md) for importing, reviewing, sealing, validating and comparing agent attempts.
+
 1. Put the buggy baseline in `fixture/`, or set `repoUrl` to an HTTPS URL and `baseCommit` to its full immutable commit SHA (remove `fixturePath`). Repository snapshots omit history; local fixtures are the easiest offline option.
 2. Write a solution-free `problem.md` that specifies observable behavior. Imports deliberately do not copy raw tape instructions or commit messages into agent prompts.
 3. Write hidden tests in `verify/`, with named bug and regression cases. A git import also contains a test-only patch, applied only during grading. Go/Rust tests can live in a test patch because those toolchains expect in-package tests. Never put implementation fixes in a test patch.
