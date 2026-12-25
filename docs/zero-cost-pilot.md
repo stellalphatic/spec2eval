@@ -31,7 +31,7 @@ Dispatch **Zero-cost remote pilot** from `main` in a public repository. It provi
 
 Maximum active matrix workers is two and each has a 90-minute timeout. Provider cost stays zero because inference uses local weights, while generated code has no network or credentials. This cap does not rely on a model's claimed bill. Artifacts omit weights and expire after one day; download the evidence promptly. Storage has its own account allowance, so this workflow does not promise to override the owner's account-wide storage billing policy.
 
-GitHub owns scheduling, VM lifecycle, logs and artifacts. The workflow concurrency group permits one active run; GitHub may replace an older pending run with a newer dispatch. This is a bounded batch workflow, **not** a durable FIFO service, an autoscaling API or a general multitenant queue. Re-dispatch creates a new independent run; it does not resume an expired VM. Existing task sharding/merge commands remain available for larger custom batches.
+GitHub owns scheduling, VM lifecycle, logs and artifacts. The workflow uses `queue: max`: one active run and up to 100 waiting runs, processed in order of entering the concurrency queue. Excess runs are canceled by GitHub. This is a [managed bounded FIFO batch queue](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency), not an autoscaling API or a general multitenant worker service. Re-dispatch creates a new independent run; it does not resume an expired VM. Existing task sharding/merge commands remain available for larger custom batches.
 
 ## Automatic PR drafts
 

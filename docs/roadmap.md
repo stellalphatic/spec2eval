@@ -31,7 +31,7 @@ See [zero-cost operation](zero-cost-pilot.md) for the exact supported workflow a
 
 - Independent human maintainer approval and a more diverse task corpus; the implementation review is not that approval.
 - Paid-provider billing enforcement through an exclusive trusted gateway. The supported zero-dollar local-model path avoids paid API calls entirely.
-- A durable FIFO/general worker service, external assertion protocols resistant to malicious candidate/report forgery, and demonstrated large-scale real-agent throughput.
+- A general multitenant worker service beyond the managed 100-entry batch queue, external assertion protocols resistant to malicious candidate/report forgery, and demonstrated large-scale real-agent throughput.
 - Account-side npm trusted-publisher configuration and upstream default-branch administration. npm login alone does not configure OIDC.
 - Parquet hosting, signed task provenance and deeper multi-commit minimization remain optional distribution/authoring extensions.
 

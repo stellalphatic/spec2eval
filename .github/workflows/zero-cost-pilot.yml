@@ -6,6 +6,7 @@ permissions:
 concurrency:
   group: zero-cost-pilot
   cancel-in-progress: false
+  queue: max
 jobs:
   worker:
     if: github.event.repository.private == false && github.ref == 'refs/heads/main'
