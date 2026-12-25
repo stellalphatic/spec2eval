@@ -9,6 +9,15 @@ spec.loader.exec_module(adapter)
 
 
 class AdapterTests(unittest.TestCase):
+    def test_invalid_python_is_rejected_before_grading(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            file = root / 'subject.py'
+            file.write_text('x = 1\n')
+            with self.assertRaises(SyntaxError):
+                adapter.apply({'edits': [{'path': 'subject.py', 'before': 'x = 1', 'after': 'if:'}]}, root)
+            self.assertEqual(file.read_text(), 'x = 1\n')
+
     def test_exact_replacements(self):
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)

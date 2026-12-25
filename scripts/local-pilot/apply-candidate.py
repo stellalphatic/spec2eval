@@ -1,5 +1,6 @@
 """Apply generated exact replacements inside the offline grading sandbox only."""
 import hashlib
+import ast
 import json
 import pathlib
 import sys
@@ -33,6 +34,8 @@ def apply(candidate, root):
         changes[path] = source.replace(before, after, 1)
     # Validate every edit before writing any of them. Never execute generated code here.
     for path, source in changes.items():
+        ast.parse(source, filename=str(path))
+    for path, source in changes.items():
         path.write_text(source)
 
 
@@ -50,6 +53,6 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (ValueError, KeyError, TypeError, OSError) as error:
+    except (ValueError, KeyError, TypeError, OSError, SyntaxError) as error:
         print('Candidate rejected: ' + str(error), file=sys.stderr)
         sys.exit(1)

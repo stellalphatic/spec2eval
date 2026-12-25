@@ -1,15 +1,20 @@
-import { mkdir, readFile, copyFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { stringify } from "yaml";
-import { discover } from "../dist/files.js";
+import { discover, copyTree, manifest } from "../dist/files.js";
 import { exportDataset } from "../dist/distribution.js";
 import { experiment } from "../dist/experiments.js";
+import { preparePilotProfile } from "./pilot-profile.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const [destination, modelName, assetsPath, sandboxRuntime = "runsc"] =
-  process.argv.slice(2);
+const [
+  destination,
+  modelName,
+  assetsPath,
+  sandboxRuntime = "runsc",
+  replayFrom,
+] = process.argv.slice(2);
 if (
   !destination ||
   !modelName ||
@@ -17,7 +22,7 @@ if (
   !["runc", "runsc"].includes(sandboxRuntime)
 )
   throw new Error(
-    "Usage: node scripts/zero-cost-pilot.mjs NEW_OUTPUT qwen-0.5b|qwen-1.5b ASSET_CACHE [runsc|runc]",
+    "Usage: node scripts/zero-cost-pilot.mjs NEW_OUTPUT qwen-0.5b|qwen-1.5b ASSET_CACHE [runsc|runc] [EXISTING_INFERENCE_DIRECTORY]",
   );
 const config = JSON.parse(
   await readFile(join(root, "scripts/local-pilot/assets.json"), "utf8"),
@@ -35,65 +40,39 @@ await exportDataset(tasks, dataset, {
   license: "MIT",
   sourceUrl: "https://github.com/more-itertools/more-itertools",
 });
-execFileSync(
-  "python3",
-  [join(root, "scripts/local-pilot/download.py"), assets, modelName],
-  { stdio: "inherit" },
-);
-execFileSync(
-  "python3",
-  [
-    join(root, "scripts/local-pilot/infer.py"),
-    dataset,
-    assets,
-    modelName,
-    join(out, "inference"),
-  ],
-  { stdio: "inherit" },
-);
-const agent = join(out, "agent");
-await mkdir(agent);
-await copyFile(
-  join(root, "scripts/local-pilot/apply-candidate.py"),
-  join(agent, "apply-candidate.py"),
-);
-await copyFile(
-  join(out, "inference/candidates.json"),
-  join(agent, "candidates.json"),
-);
-const profilesFile = join(agent, "profiles.yaml");
-await writeFile(
-  profilesFile,
-  stringify({
-    schemaVersion: 1,
-    profiles: {
-      [modelName]: {
-        command: [
-          "python3",
-          "{profileDir}/apply-candidate.py",
-          "{profileDir}/candidates.json",
-        ],
-        model: config.models[modelName].name,
-        configuration: {
-          modelSha256: config.models[modelName].sha256,
-          runtimeArchiveSha256: config.runtime.sha256,
-          sampling: JSON.stringify(config.sampling),
-          adapter: "single-turn-exact-replacement-v1",
-          providerSpendUsd: 0,
-          timing:
-            "Inference measured separately in inference/inference.json; run records offline replay and grading",
-        },
-        inputs: ["apply-candidate.py", "candidates.json"],
-        timeoutMs: 30000,
-      },
-    },
-  }),
-  { mode: 0o600 },
-);
+if (replayFrom) {
+  const source = resolve(replayFrom);
+  await manifest(source);
+  await copyTree(source, join(out, "inference"));
+} else {
+  execFileSync(
+    "python3",
+    [join(root, "scripts/local-pilot/download.py"), assets, modelName],
+    { stdio: "inherit" },
+  );
+  execFileSync(
+    "python3",
+    [
+      join(root, "scripts/local-pilot/infer.py"),
+      dataset,
+      assets,
+      modelName,
+      join(out, "inference"),
+    ],
+    { stdio: "inherit" },
+  );
+}
+const profile = await preparePilotProfile({
+  tasks,
+  inferenceDir: join(out, "inference"),
+  agentDir: join(out, "agent"),
+  adapterPath: join(root, "scripts/local-pilot/apply-candidate.py"),
+  config,
+  modelName,
+});
 const run = await experiment(tasks, {
   out: join(out, "run"),
-  profilesFile,
-  agent: modelName,
+  ...profile,
   docker: true,
   sandboxRuntime,
   maxRunCostUsd: 0,

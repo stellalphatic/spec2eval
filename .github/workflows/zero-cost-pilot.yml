@@ -1,8 +1,14 @@
 name: Zero-cost remote pilot
 on:
   workflow_dispatch:
+    inputs:
+      replay_run:
+        description: Optional prior run ID whose unedited inference artifacts should be graded
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: zero-cost-pilot
   cancel-in-progress: false
@@ -35,10 +41,23 @@ jobs:
         env:
           SPEC2EVAL_DOCKER_TESTS: '1'
           SPEC2EVAL_SANDBOX_RUNTIME: runsc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.replay_run != ''
+        with:
+          name: pilot-${{ matrix.model }}
+          run-id: ${{ inputs.replay_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-pilot
       - name: Run real local model and offline gVisor grading
         env:
           PILOT_MODEL: ${{ matrix.model }}
-        run: node scripts/zero-cost-pilot.mjs "runs/$PILOT_MODEL" "$PILOT_MODEL" "$RUNNER_TEMP/model-assets" runsc
+          REPLAY_RUN: ${{ inputs.replay_run }}
+        run: |
+          if [[ -n "$REPLAY_RUN" ]]; then
+            node scripts/zero-cost-pilot.mjs "runs/$PILOT_MODEL" "$PILOT_MODEL" "$RUNNER_TEMP/model-assets" runsc "$RUNNER_TEMP/prior-pilot/inference"
+          else
+            node scripts/zero-cost-pilot.mjs "runs/$PILOT_MODEL" "$PILOT_MODEL" "$RUNNER_TEMP/model-assets" runsc
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
