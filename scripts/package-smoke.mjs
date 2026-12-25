@@ -28,6 +28,16 @@ try {
   const pkg = join(temporary, "node_modules/spec2eval");
   execFileSync(
     process.execPath,
+    ["--test", join(pkg, "scripts/test-pilot-profile.mjs")],
+    { cwd: pkg, stdio: "inherit" },
+  );
+  execFileSync("python3", [join(pkg, "scripts/local-pilot/test_adapter.py")], {
+    cwd: pkg,
+    stdio: "inherit",
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
+  });
+  execFileSync(
+    process.execPath,
     [join(pkg, "dist/cli.js"), "validate", join(pkg, "examples/tasks")],
     { cwd: temporary, stdio: "inherit" },
   );

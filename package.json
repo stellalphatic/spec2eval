@@ -41,7 +41,7 @@
     "build": "tsc && node dist/export-schema.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test",
-    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/test/*.test.js",
+    "test": "tsc -p tsconfig.tests.json && node --test --test-concurrency=1 .test-dist/test/*.test.js",
     "validate:examples": "node dist/cli.js validate examples/tasks --json",
     "check": "npm run lint && npm run typecheck && npm run build && npm test && npm run validate:examples",
     "prepack": "npm run build",

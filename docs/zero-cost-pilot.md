@@ -4,7 +4,7 @@ This workflow uses Qwen2.5-Coder 0.5B and 1.5B Instruct Q4_K_M through a checksu
 
 ## What is being compared
 
-Each configuration receives the same ten solution-free problem statements and baseline source. A generic Python AST retriever selects up to five definitions matching the prompt, within 20,000 characters. Each model gets one fresh greedy turn and returns exact text replacements. No model response is repaired by a human. Malformed replacements are failed attempts, not silently retried until they pass.
+Each configuration receives the same ten solution-free problem statements and baseline source. A generic Python AST retriever selects up to five definitions matching the prompt, within 20,000 characters. Each model gets one fresh greedy turn and returns exact text replacements. No model response is repaired by a human. Malformed or syntactically invalid replacements are failed attempts, not silently retried until they pass.
 
 The trusted inference controller reads only the exported agent view and treats model text as data. It never executes generated commands or code. A small adapter applies replacements inside the offline evaluation sandbox, where hidden tests grade the resulting source. Model outputs cannot select arbitrary controller paths, rewrite tests or inject shell commands. This is a limited coding configuration, not a claim about a full interactive agent or a frontier model.
 
@@ -32,6 +32,8 @@ Dispatch **Zero-cost remote pilot** from `main` in a public repository. It provi
 Maximum active matrix workers is two and each has a 90-minute timeout. Provider cost stays zero because inference uses local weights, while generated code has no network or credentials. This cap does not rely on a model's claimed bill. Artifacts omit weights and expire after one day; download the evidence promptly. Storage has its own account allowance, so this workflow does not promise to override the owner's account-wide storage billing policy.
 
 GitHub owns scheduling, VM lifecycle, logs and artifacts. The workflow uses `queue: max`: one active run and up to 100 waiting runs, processed in order of entering the concurrency queue. Excess runs are canceled by GitHub. This is a [managed bounded FIFO batch queue](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency), not an autoscaling API or a general multitenant worker service. Re-dispatch creates a new independent run; it does not resume an expired VM. Existing task sharding/merge commands remain available for larger custom batches.
+
+If inference completed but a controller/grading step failed, provide the original workflow ID in `replay_run`. The workflow downloads those original artifacts and regrades the same responses without invoking either model. It validates the original model/runtime pins, sampling, prompt hashes, task versions and full coverage. This is an infrastructure retry, not a best-of-N sampling procedure. Keep both workflow IDs in the report.
 
 ## Automatic PR drafts
 

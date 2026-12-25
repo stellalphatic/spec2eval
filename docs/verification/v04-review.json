@@ -9,7 +9,7 @@
     "skipped": 0
   },
   "upstreamCI": "https://github.com/stellalphatic/spec2eval/actions/runs/51839726079",
-  "pythonAdapterTests": 3,
+  "pythonAdapterTests": 4,
   "productionDependencyAudit": {
     "knownAdvisories": 0,
     "source": "npm audit --omit=dev"
