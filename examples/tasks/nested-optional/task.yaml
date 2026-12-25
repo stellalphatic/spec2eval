@@ -1,0 +1,42 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: nested-optional
+  title: Null is accepted as an optional nested object
+  difficulty: easy
+  tags:
+    - starter
+    - regression
+  language: javascript
+  source: manual
+  createdAt: 2026-12-25T00:00:00Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:d5d9d788964fb193c67835bdb0c081d61ed94221b8e995353e110bde27911ceb
+  runtime: node22
+  setupCommands: []
+  dockerImage: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+problem: problem.md
+grading:
+  testCommand:
+    - node
+    - verify/test.mjs
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - explicit-null-rejected
+  passToPass:
+    - omitted-optional
+    - valid-nested
+    - invalid-nested
+  goldPatch: solution/gold.patch
+  timeoutMs: 10000
+provenance: {}
+integrity:
+  algorithm: sha256
+  definition: 267f4f8adf4d11a557566f6470143b1e2b7d670ec5440604cea6989f1128b37e
+  files:
+    fixture/subject.mjs: c54611532e76330a6b47f4088bcaae3a516b8296bbf5b96b86c65ce2dd757fbe
+    problem.md: ed6c42ca7c60f864f956b2bfd8cddcb0cf76051a9eb7f5ca64d53ba841660920
+    solution/gold.patch: c19fe057645fd07372eacaace6afae31efe9e9744345d543fad8f9ce4094a2b9
+    verify/test.mjs: 83e45eb96149dcc50266232801eeb7fc747e68c5b7d8bf52953315a741c2ef79

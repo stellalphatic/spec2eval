@@ -1,0 +1,15 @@
+--- a/subject.mjs
++++ b/subject.mjs
+@@ -2,8 +2,9 @@
+   const values = new Map();
+   return async (key, load) => {
+     if (values.has(key)) return values.get(key);
+-    const value = await load();
+-    values.set(key, value);
+-    return value;
++    const pending = Promise.resolve().then(load);
++    values.set(key, pending);
++    try { return await pending; }
++    catch (error) { values.delete(key); throw error; }
+   };
+ }

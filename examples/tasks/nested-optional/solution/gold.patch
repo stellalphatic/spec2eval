@@ -1,0 +1,11 @@
+--- a/subject.mjs
++++ b/subject.mjs
+@@ -1,6 +1,7 @@
+ export function validProfile(value) {
+   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+-  if (value.address == null) return true;
++  if (value.address === undefined) return true;
++  if (value.address === null) return false;
+   return typeof value.address === 'object' && !Array.isArray(value.address)
+     && typeof value.address.city === 'string';
+ }

@@ -1,0 +1,41 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: pagination-cursor
+  title: Pagination skips a boundary item
+  difficulty: easy
+  tags:
+    - starter
+    - regression
+  language: javascript
+  source: manual
+  createdAt: 2026-12-25T00:00:00Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:3a21948619a37a88eea6a5e01820422f713169ff020a7e1cdf675b8a56a2e9d4
+  runtime: node22
+  setupCommands: []
+  dockerImage: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+problem: problem.md
+grading:
+  testCommand:
+    - node
+    - verify/test.mjs
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - next-page-no-gap
+  passToPass:
+    - first-page
+    - empty-page
+  goldPatch: solution/gold.patch
+  timeoutMs: 10000
+provenance: {}
+integrity:
+  algorithm: sha256
+  definition: d1fc565d9042fead499b98102e26a4fc663dcd732f831137cdce77ec9a8a6d91
+  files:
+    fixture/subject.mjs: 77390c95334def357a4cfce02d3196498a32db93e2a7db76343797843da908f6
+    problem.md: 817748235915c88d39c1eed0cecb67964032da07d83ec4cb98c5394c651f325c
+    solution/gold.patch: f63c57aa3f4b91f8976e6002f8c31e043f8dc6b080107adf3e5c0e2a3d729e83
+    verify/test.mjs: 99507d289af6fa11079644bb823caaf630e3a3a0160429f8bca699850ccafb63

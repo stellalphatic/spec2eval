@@ -1,0 +1,42 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: shell-argument
+  title: Single quotes break a shell argument
+  difficulty: medium
+  tags:
+    - starter
+    - regression
+  language: python
+  source: manual
+  createdAt: 2026-12-25T00:00:00Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:8e33483fa7c23bdcb1c68b9a3537e659063ef7fd4476b8fe7c2b121aea169cb9
+  runtime: python312
+  setupCommands: []
+  dockerImage: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+problem: problem.md
+grading:
+  testCommand:
+    - python3
+    - verify/test.py
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - embedded-single-quote
+  passToPass:
+    - plain-argument
+    - metacharacters
+    - empty-argument
+  goldPatch: solution/gold.patch
+  timeoutMs: 10000
+provenance: {}
+integrity:
+  algorithm: sha256
+  definition: fd0c04f4f386345851db820bffa7f74769c795916ae512f5a820625d8e520baf
+  files:
+    fixture/subject.py: bd435ab6a0dfb64a1f40eb873bf45d435e758f34ffcf2091975353db1993cdb6
+    problem.md: 5317772a65af52c4c5063ca8d0ba8d8d734a095d38705c42cd16c858aed9a947
+    solution/gold.patch: 1ce41c6466ddef0d8399910890e4bebe7286339a2cf4d420654aee33e8e9190b
+    verify/test.py: d78b066d6c23a1b29db4f678726c90225a47c2fa818dd60203b9d08e2f3408f1

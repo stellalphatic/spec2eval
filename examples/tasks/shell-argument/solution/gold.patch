@@ -1,0 +1,8 @@
+--- a/subject.py
++++ b/subject.py
+@@ -1,4 +1,4 @@
+ import shlex
+ 
+ def quote_arg(value):
+-    return "'" + value + "'"
++    return shlex.quote(value)

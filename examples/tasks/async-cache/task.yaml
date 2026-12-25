@@ -1,0 +1,41 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: async-cache
+  title: Concurrent cache misses invoke the loader twice
+  difficulty: medium
+  tags:
+    - starter
+    - regression
+  language: javascript
+  source: manual
+  createdAt: 2026-12-25T00:00:00Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:04eb0fb27304af3d6168ee82863f421ac6db622713adf5a3966b07fc99abf61d
+  runtime: node22
+  setupCommands: []
+  dockerImage: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+problem: problem.md
+grading:
+  testCommand:
+    - node
+    - verify/test.mjs
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - concurrent-miss
+  passToPass:
+    - cached-hit
+    - failed-load-retry
+  goldPatch: solution/gold.patch
+  timeoutMs: 10000
+provenance: {}
+integrity:
+  algorithm: sha256
+  definition: 475d19baf4b132db5ed49a5b7ed9b23fca8bdbc7c00d750e4a1e5cea6ccc800d
+  files:
+    fixture/subject.mjs: f402c2a4b6f687baf562e54e808b4bf0d9c23f89fc652b9faf2c01aa07ab8f3e
+    problem.md: 285b2778efa91a1ff428ac0627d43e7c91bb4585705bfd2c98e26e0c6f06e611
+    solution/gold.patch: ebbd25ea9eccafe3bda8efcc9370953e65c26989d7aa495b84e882ea6e441819
+    verify/test.mjs: 865aafc70786fbc1766b1072d1b7ea04a867621323740ed3b32428346d9c5228

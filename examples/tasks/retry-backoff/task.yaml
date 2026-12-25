@@ -1,0 +1,41 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: retry-backoff
+  title: Transient 429 responses exhaust retries early
+  difficulty: medium
+  tags:
+    - starter
+    - regression
+  language: javascript
+  source: manual
+  createdAt: 2026-12-25T00:00:00Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:8144b76badff3dd52bc371ab63d888b76b95d249f94626d4842228c568f915dd
+  runtime: node22
+  setupCommands: []
+  dockerImage: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+problem: problem.md
+grading:
+  testCommand:
+    - node
+    - verify/test.mjs
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - two-transient-retries
+  passToPass:
+    - success-no-retry
+    - zero-retries
+  goldPatch: solution/gold.patch
+  timeoutMs: 10000
+provenance: {}
+integrity:
+  algorithm: sha256
+  definition: 61962539d2cb2856e2750feeb2a85f0a7308e434cf9924f4e191bda8385a508e
+  files:
+    fixture/subject.mjs: 5222dd9bebb45a0698eabdae868388539ed17124dccc56a529b08139602c3028
+    problem.md: 24b8c4998088ab3499144c4e23b762845be2faa04843b8723d98b1ffccb47020
+    solution/gold.patch: 6c594b89988cfdfd4ea8724334d35fa4fb5f2861393949a12677344a447b736e
+    verify/test.mjs: 20dcc00e0ad936d4a83fdd900d903577f5c10b4571f763a568d303ba1806d1a0

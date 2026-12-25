@@ -1,0 +1,11 @@
+--- a/subject.mjs
++++ b/subject.mjs
+@@ -2,7 +2,7 @@
+   let retries = 0;
+   while (true) {
+     const response = await send();
+-    if (response.status !== 429 || retries >= maxRetries - 1) return response;
++    if (response.status !== 429 || retries >= maxRetries) return response;
+     await sleep(100 * 2 ** retries);
+     retries++;
+   }
