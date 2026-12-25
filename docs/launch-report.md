@@ -1,6 +1,6 @@
 # Spec2Eval launch report — 2026-12-25
 
-Implementation: package v0.1.0, task schema v1. Repository: [stellalphatic/spec2eval](https://github.com/stellalphatic/spec2eval). The implementation and two scoped feature PRs are published; owner-side `main` setup and squash merging remain outstanding. No npm release has been published.
+Implementation: package v0.1.0, task schema v1. Repository: [stellalphatic/spec2eval](https://github.com/stellalphatic/spec2eval). The implementation and three scoped PRs are published; owner-side `main` setup and squash merging remain outstanding. No npm release has been published.
 
 ## Architecture and research
 
@@ -14,19 +14,19 @@ Primary sources: [SWE-bench harness](https://www.swebench.com/SWE-bench/api/harn
 
 - Clean `npm ci`: passed; npm reported zero dependency vulnerabilities at installation time.
 - Lint, strict typecheck, formatting, build and generated-schema consistency: passed in GitHub CI on Node 22 and 24.
-- Local suite with Docker enabled: **43 passed, 0 failed, 3 skipped**. The skipped checks require pytest/Go/Rust, which were exercised in CI.
-- Full CI native/container job: **46 passed, 0 failed, 0 skipped**. This includes actual pytest JUnit, Go JSON and stable Cargo/libtest output.
-- Ordinary CI quality jobs: 40 passed, 6 environment-specific tests skipped; the dedicated job runs all six.
-- [Verified CI run](https://github.com/stellalphatic/spec2eval/actions/runs/51776844226) tested implementation commit `9d76041dee226e1befdb0374879cf0d69f334c3b`. [Machine-readable CI summary](verification/ci-summary.json).
+- Local suite with Docker enabled: **44 passed, 0 failed, 3 skipped**. The skipped checks require pytest/Go/Rust, which were exercised in CI.
+- Full CI native/container job: **47 passed, 0 failed, 0 skipped**. This includes actual pytest JUnit, Go JSON and stable Cargo/libtest output.
+- Ordinary CI quality jobs: 41 passed, 6 environment-specific tests skipped; the dedicated job runs all six.
+- [Verified CI run](https://github.com/stellalphatic/spec2eval/actions/runs/51777599845) tested implementation commit `b05fd033c14c9a9812ff865765db1503eb70715b`. [Machine-readable CI summary](verification/ci-summary.json).
 - Generated npm tarball: installed in a clean temporary project; its packaged CLI validated all five bundled tasks successfully. The tarball is built, not published to npm.
 - All five task packs validate locally and in independent Docker baseline/gold containers. **9 F2P assertions fail on baseline, 17 P2P assertions pass on baseline, and all 26 pass on gold.**
 - Runner coverage includes unchanged-candidate failure, source-only candidate success, absent gold/tests/history during agent execution, protected-file mutation and removal, stale report removal, process timeout, nonzero agent exit, missing test IDs, invalid gold, leakage, symlinks, integrity changes, bounded output, secret environment omission, malformed reporter data and Unicode output boundaries.
 
-- **async-cache**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 242 ms; Docker 1018 ms.
-- **nested-optional**: baseline 1 F2P failing / 4 P2P passing; gold 5/5 passing. Local 228 ms; Docker 1019 ms.
-- **pagination-cursor**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 234 ms; Docker 793 ms.
-- **retry-backoff**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 181 ms; Docker 781 ms.
-- **shell-argument**: baseline 2 F2P failing / 4 P2P passing; gold 6/6 passing. Local 187 ms; Docker 964 ms.
+- **async-cache**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 225 ms; Docker 1020 ms.
+- **nested-optional**: baseline 1 F2P failing / 4 P2P passing; gold 5/5 passing. Local 240 ms; Docker 992 ms.
+- **pagination-cursor**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 236 ms; Docker 924 ms.
+- **retry-backoff**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 201 ms; Docker 894 ms.
+- **shell-argument**: baseline 2 F2P failing / 4 P2P passing; gold 6/6 passing. Local 204 ms; Docker 1242 ms.
 
 Saved artifacts: [local validation JSON](verification/local-validation.json), [Docker validation JSON](verification/docker-validation.json), and [standalone HTML validation report](verification/validation-report.html). These are **reference-task validation results**, not a coding-agent leaderboard or a claim about AI performance.
 
@@ -36,7 +36,7 @@ Local host: Node 22.22.3, linux/x64; Python 3.14.4. The Python container and CI 
 
 [Reproducible script](../scripts/benchmark.mjs), run after `npm run build`; [raw measurements](verification/benchmark.json).
 
-On this warm host, 25 empty Node subprocesses took p50 **44.49 ms** and p95 **59.09 ms**, including process startup. Five-task validation took **910 ms** at concurrency 1 and **384 ms** at concurrency 3. These are host-specific measurements, not pure controller overhead, cold installation timings or demonstrated 10,000-task scale. Docker timings include container lifecycle overhead; image pull time is excluded.
+On this warm host, 25 empty Node subprocesses took p50 **41.18 ms** and p95 **50.57 ms**, including process startup. Five-task validation took **943 ms** at concurrency 1 and **389 ms** at concurrency 3. These are host-specific measurements, not pure controller overhead, cold installation timings or demonstrated 10,000-task scale. Docker timings include container lifecycle overhead; image pull time is excluded.
 
 ## Package and module map
 
@@ -59,7 +59,7 @@ One npm package, with five runtime dependencies: AgentTape core, Commander, YAML
 - `feat/spec2eval-v1-core`: architecture, schema, importers, runner, CLI, initial exports, starter pack and CI. The first published branch became the default branch because the repository was empty.
 - [PR #1 — starter task edge cases](https://github.com/stellalphatic/spec2eval/pull/1): `feat/starter-pack-edge-cases` → `feat/spec2eval-v1-core`.
 - [PR #2 — report exporter](https://github.com/stellalphatic/spec2eval/pull/2): `feat/report-exporter` → `feat/starter-pack-edge-cases`.
-- [PR #3 — launch verification](https://github.com/stellalphatic/spec2eval/pull/3): `docs/launch-verification` → `feat/report-exporter`; this report, reproducible benchmark and captured verification artifacts, stacked on the report exporter.
+- [PR #3 — patch boundaries and launch verification](https://github.com/stellalphatic/spec2eval/pull/3): `docs/launch-verification` → `feat/report-exporter`; the patch-created symlink/submodule guard, this report, reproducible benchmark and captured verification artifacts, stacked on the report exporter.
 
 The available GitHub CLI identity is **waqas-rashid1**, with push access but no repository administration permission. The connector identity has read-only access. All published commit author/committer metadata truthfully uses the authenticated collaborator account; no owner or collaborator contribution was fabricated.
 
@@ -78,71 +78,103 @@ The [v0.2 roadmap](roadmap.md) prioritizes independent verifier protocols, VM/gV
 Generated build output, dependencies, caches and `.git` are omitted. The source archive contains the following tracked deliverables:
 
 ```text
-.github/ISSUE_TEMPLATE/bug_report.yml
-.github/ISSUE_TEMPLATE/feature_request.yml
-.github/pull_request_template.md
-.github/workflows/ci.yml
-.gitignore
-CODE_OF_CONDUCT.md
-CONTRIBUTING.md
-LICENSE
-README.md
-SECURITY.md
-docs/architecture-decisions.md
-docs/launch-report.md
-docs/roadmap.md
-docs/task-authoring.md
-docs/verification/benchmark.json
-docs/verification/ci-summary.json
-docs/verification/docker-validation.json
-docs/verification/local-validation.json
-docs/verification/validation-report.html
-eslint.config.js
-examples/tasks/async-cache/fixture/subject.mjs
-examples/tasks/async-cache/problem.md
-examples/tasks/async-cache/solution/gold.patch
-examples/tasks/async-cache/task.yaml
-examples/tasks/async-cache/verify/test.mjs
-examples/tasks/nested-optional/fixture/subject.mjs
-examples/tasks/nested-optional/problem.md
-examples/tasks/nested-optional/solution/gold.patch
-examples/tasks/nested-optional/task.yaml
-examples/tasks/nested-optional/verify/test.mjs
-examples/tasks/pagination-cursor/fixture/subject.mjs
-examples/tasks/pagination-cursor/problem.md
-examples/tasks/pagination-cursor/solution/gold.patch
-examples/tasks/pagination-cursor/task.yaml
-examples/tasks/pagination-cursor/verify/test.mjs
-examples/tasks/retry-backoff/fixture/subject.mjs
-examples/tasks/retry-backoff/problem.md
-examples/tasks/retry-backoff/solution/gold.patch
-examples/tasks/retry-backoff/task.yaml
-examples/tasks/retry-backoff/verify/test.mjs
-examples/tasks/shell-argument/fixture/subject.py
-examples/tasks/shell-argument/problem.md
-examples/tasks/shell-argument/solution/gold.patch
-examples/tasks/shell-argument/task.yaml
-examples/tasks/shell-argument/verify/test.py
-package-lock.json
-package.json
-schema/task-v1.schema.json
-scripts/benchmark.mjs
-src/cli.ts
-src/export-schema.ts
-src/files.ts
-src/generators.ts
-src/index.ts
-src/process.ts
-src/redact.ts
-src/report.ts
-src/reporters.ts
-src/runner.ts
-src/schema.ts
-test/core.test.ts
-test/docker.test.ts
-test/imports.test.ts
-test/native.test.ts
-test/report.test.ts
-tsconfig.json
-tsconfig.tests.json
+spec2eval/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.yml
+│   │   └── feature_request.yml
+│   ├── workflows/
+│   │   └── ci.yml
+│   └── pull_request_template.md
+├── docs/
+│   ├── verification/
+│   │   ├── benchmark.json
+│   │   ├── ci-summary.json
+│   │   ├── docker-validation.json
+│   │   ├── local-validation.json
+│   │   └── validation-report.html
+│   ├── architecture-decisions.md
+│   ├── launch-report.md
+│   ├── roadmap.md
+│   └── task-authoring.md
+├── examples/
+│   └── tasks/
+│       ├── async-cache/
+│       │   ├── fixture/
+│       │   │   └── subject.mjs
+│       │   ├── solution/
+│       │   │   └── gold.patch
+│       │   ├── verify/
+│       │   │   └── test.mjs
+│       │   ├── problem.md
+│       │   └── task.yaml
+│       ├── nested-optional/
+│       │   ├── fixture/
+│       │   │   └── subject.mjs
+│       │   ├── solution/
+│       │   │   └── gold.patch
+│       │   ├── verify/
+│       │   │   └── test.mjs
+│       │   ├── problem.md
+│       │   └── task.yaml
+│       ├── pagination-cursor/
+│       │   ├── fixture/
+│       │   │   └── subject.mjs
+│       │   ├── solution/
+│       │   │   └── gold.patch
+│       │   ├── verify/
+│       │   │   └── test.mjs
+│       │   ├── problem.md
+│       │   └── task.yaml
+│       ├── retry-backoff/
+│       │   ├── fixture/
+│       │   │   └── subject.mjs
+│       │   ├── solution/
+│       │   │   └── gold.patch
+│       │   ├── verify/
+│       │   │   └── test.mjs
+│       │   ├── problem.md
+│       │   └── task.yaml
+│       └── shell-argument/
+│           ├── fixture/
+│           │   └── subject.py
+│           ├── solution/
+│           │   └── gold.patch
+│           ├── verify/
+│           │   └── test.py
+│           ├── problem.md
+│           └── task.yaml
+├── schema/
+│   └── task-v1.schema.json
+├── scripts/
+│   └── benchmark.mjs
+├── src/
+│   ├── cli.ts
+│   ├── export-schema.ts
+│   ├── files.ts
+│   ├── generators.ts
+│   ├── index.ts
+│   ├── process.ts
+│   ├── redact.ts
+│   ├── report.ts
+│   ├── reporters.ts
+│   ├── runner.ts
+│   └── schema.ts
+├── test/
+│   ├── core.test.ts
+│   ├── docker.test.ts
+│   ├── imports.test.ts
+│   ├── native.test.ts
+│   └── report.test.ts
+├── .gitignore
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+├── README.md
+├── SECURITY.md
+├── eslint.config.js
+├── package-lock.json
+├── package.json
+├── tsconfig.json
+└── tsconfig.tests.json
 ```

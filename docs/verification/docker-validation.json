@@ -2,7 +2,7 @@
   {
     "taskId": "async-cache",
     "verdict": "PASS",
-    "durationMs": 1018,
+    "durationMs": 1020,
     "exitCode": 0,
     "modifiedFiles": [],
     "diffSummary": "",
@@ -36,7 +36,7 @@
   {
     "taskId": "nested-optional",
     "verdict": "PASS",
-    "durationMs": 1019,
+    "durationMs": 992,
     "exitCode": 0,
     "modifiedFiles": [],
     "diffSummary": "",
@@ -70,7 +70,7 @@
   {
     "taskId": "pagination-cursor",
     "verdict": "PASS",
-    "durationMs": 793,
+    "durationMs": 924,
     "exitCode": 0,
     "modifiedFiles": [],
     "diffSummary": "",
@@ -104,7 +104,7 @@
   {
     "taskId": "retry-backoff",
     "verdict": "PASS",
-    "durationMs": 781,
+    "durationMs": 894,
     "exitCode": 0,
     "modifiedFiles": [],
     "diffSummary": "",
@@ -138,7 +138,7 @@
   {
     "taskId": "shell-argument",
     "verdict": "PASS",
-    "durationMs": 964,
+    "durationMs": 1242,
     "exitCode": 0,
     "modifiedFiles": [],
     "diffSummary": "",
