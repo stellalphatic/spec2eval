@@ -1,0 +1,25 @@
+# Releasing Spec2Eval
+
+The source tree prepares v0.2.0. Building a tarball or pushing code does not publish it. At implementation time `spec2eval` was not present in npm and the local CLI had no authenticated publishing account; availability must be checked again at release time.
+
+## Prepare and verify
+
+1. Merge the reviewed release changes into `main`. Check both Node CI jobs and the Docker/native test job.
+2. Keep `package.json`, the root entries in `package-lock.json`, `src/version.ts`, and `CHANGELOG.md` in agreement. Existing task packs remain schema v1; run/profile metadata has its own schema v1.
+3. Run `npm ci`, `npm run check`, `npm run format:check`, `npm run demo`, and `npm run test:package`. The package smoke check installs the actual tarball into a clean temporary project, preferring cached dependencies but allowing registry access for missing metadata/packages, then validates bundled tasks and the demo-agent smoke task. The benchmark demo itself needs no network or provider API.
+4. Review package contents with `npm pack --dry-run`. No credentials, private task packs, or private experiment records belong in the public package.
+5. Run the **Package release** workflow on `main`, providing the exact version and leaving `publish` false. It validates the package and uploads the tarball for review.
+
+## Publish
+
+Select one canonical publishing repository. `package.json` currently identifies `stellalphatic/spec2eval`; publishing provenance should match that repository. The fork is for collaboration and testing, not an independent package publisher under the same name.
+
+The maintainer needs an npm account with permission to publish the selected package name. For a first package, establish package ownership through npm's supported initial-publication flow, then configure the trusted publisher in package settings. Do not assume that a repository collaborator automatically has npm permissions.
+
+Configure the canonical repository's `release.yml` as the npm trusted publisher, with environment `npm-release` and direct publishing allowed. Configure that GitHub environment with maintainer approval and deployment restricted to `main`. The publish job has `id-token: write`, uses a GitHub-hosted runner, checks npm OIDC support, and publishes with provenance. It contains no long-lived npm token. See [npm's trusted publishing requirements](https://docs.npmjs.com/trusted-publishers/) for account-side setup.
+
+After the package and environment are configured, dispatch **Package release** on `main` with the exact version and `publish` true. A failed publish is not a release. Verify the registry version and provenance, then create the matching version tag/release notes from the published commit. Do not overwrite an existing published version.
+
+## Compatibility
+
+v0.2 reads existing task schema v1 packs and result arrays. `grading.testPaths` is optional and does not alter seals for older packs; older readers cannot load packs using the new field. Experiments use `run.json`/`attempts.jsonl` schemas distinct from task schema. Resume requires the recorded controller/tool version; changed tools or task content require a new experiment. Document future schema migrations rather than silently rewriting saved records.

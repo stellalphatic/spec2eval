@@ -7,14 +7,14 @@
 
 Build a benchmark from your own engineering failures. Prove that each bug test fails on the baseline and passes with the reference fix. Then give an agent the baseline, withhold the reference fix and hidden tests, and grade its changes in a fresh workspace.
 
-Spec2Eval is an initial **v0.1.0 implementation of task schema v1**. Imports produce reviewable drafts; a recording alone cannot manufacture a trustworthy reproduction or solution. No benchmark is guaranteed un-gameable or immune to training contamination. See the [threat model](SECURITY.md).
+Spec2Eval **v0.2.0** adds reusable agent profiles, authoring checks, test-ID discovery, saved repeated experiments, resume, and comparisons on identical task versions. Existing v1 task packs and result arrays remain supported. Imports produce reviewable drafts; a recording alone cannot manufacture a trustworthy reproduction or solution. See the [threat model](SECURITY.md).
 
 ## Five-minute quickstart
 
 Requires Linux/macOS, Node.js 22+, npm, Git, and Python 3.12+ for the Python starter. Windows requires WSL. The npm package has not been published; install from this repository:
 
 ```sh
-git clone https://github.com/stellalphatic/spec2eval.git
+git clone --branch main https://github.com/stellalphatic/spec2eval.git
 cd spec2eval
 npm ci
 npm run build
@@ -22,6 +22,29 @@ node dist/cli.js validate examples/tasks --concurrency 3
 ```
 
 All five tasks need no API key or additional task dependencies. Four run on Node; the shell-quoting task runs on Python. Optionally `npm link` to use the `spec2eval` command globally.
+
+## Compare two configurations
+
+Run the complete offline demonstration:
+
+```sh
+npm run demo
+```
+
+It evaluates two **deterministic fixture-specific demo agents**, with two attempts each on the five starter tasks, and saves experiment records plus an HTML comparison under the printed `runs/demo-*` directory. This verifies the pipeline; it is not a real-model benchmark.
+
+For your own agent, create a profile and use the experiment commands:
+
+```sh
+node dist/cli.js agent init
+# Edit spec2eval.agents.yaml with your agent's argv and named credential variables.
+node dist/cli.js doctor --agent your-agent
+node dist/cli.js experiment examples/tasks --agent your-agent --attempts 3 --out runs/before
+# Change your agent profile, then run the same tasks into runs/after.
+node dist/cli.js compare runs/before runs/after --format html --out comparison.html
+```
+
+An experiment exits 1 when attempts fail but still saves completed results. `resume runs/before` continues unfinished attempts with unchanged settings. `compare` exits 1 when regressions exceed `--max-regressions` (default 0), or when infrastructure/tampering errors make the comparison inconclusive. Read the [complete v0.2 tutorial](docs/experiments.md) for credentials, costs, cancellation, imports, and CI.
 
 Try the runner with a deterministic source-editing command:
 
@@ -40,10 +63,18 @@ The `--cmd` process runs with the task workspace as its working directory. Read 
 spec2eval init [dir]
 spec2eval from-tape failure.tape.jsonl --out tasks/new-failure
 spec2eval from-git /path/to/repo --commit FIX_SHA --out tasks/new-fix
+spec2eval check tasks/new-fix
+spec2eval discover-tests tasks/new-fix --out discovery.json
 spec2eval seal tasks/new-fix
 spec2eval validate tasks/new-fix [--docker] [--concurrency 3]
 spec2eval run examples/tasks --cmd "agent-command" [--docker] [--concurrency 3]
 spec2eval report results.json --format markdown|html [--out report.html]
+spec2eval agent init [file]
+spec2eval agent list [--profiles file]
+spec2eval doctor --agent NAME [--smoke]
+spec2eval experiment tasks --agent NAME --attempts 3 --out runs/before
+spec2eval resume runs/before [--recover-lock]
+spec2eval compare runs/before runs/after --max-regressions 0
 ```
 
 Every command supports `--json`, including parse errors. `run` and `validate` support `--out`, `--timeout <milliseconds>` and `--concurrency 1..64`. Any non-PASS result exits 1. `seal` is an explicit author operation that accepts reviewed file changes; evaluation never repairs or silently replaces manifests.
@@ -69,7 +100,7 @@ The AgentTape bridge uses the published `@agent-tape/core@0.1.1` parser. It acce
 
 ## Compared with SWE-bench
 
-| Dimension | SWE-bench / Verified | Spec2Eval v0.1 |
+| Dimension | SWE-bench / Verified | Spec2Eval v0.2 |
 | --- | --- | --- |
 | Primary input | Curated repository issues and fixes | Your git fixes and AgentTape failures |
 | Dataset lifecycle | Published evaluation datasets | Continuously authored task packs |
@@ -108,4 +139,4 @@ SPEC2EVAL_DOCKER_TESTS=1 npm test
 SPEC2EVAL_NATIVE_TESTS=1 npm test
 ```
 
-[Architecture and research](docs/architecture-decisions.md) · [Authoring guide](docs/task-authoring.md) · [Launch verification](docs/launch-report.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [v0.2 roadmap](docs/roadmap.md)
+[Experiment tutorial](docs/experiments.md) · [Architecture and research](docs/architecture-decisions.md) · [Authoring guide](docs/task-authoring.md) · [Initial launch verification](docs/launch-report.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](docs/roadmap.md) · [Releasing](docs/releasing.md)

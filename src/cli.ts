@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { readFile, writeFile } from "node:fs/promises";
+import { lstat, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { init, fromTape, fromGit } from "./generators.js";
 import { discover, seal } from "./files.js";
 import { batch } from "./runner.js";
 import { report } from "./report.js";
 import { redact } from "./redact.js";
+import { experimentCommands } from "./commands.js";
+import { loadRun, runResults } from "./experiments.js";
+import { VERSION } from "./version.js";
+import { z } from "zod";
+import { taskSchema } from "./schema.js";
 
 const cli = new Command()
   .name("spec2eval")
   .description("Sealed coding evaluation tasks from real failures")
-  .version("0.1.0");
+  .version(VERSION);
 cli
   .configureOutput({
     writeErr: (s) => {
@@ -49,14 +54,43 @@ cli
   .command("from-git")
   .argument("<repo>")
   .requiredOption("--commit <sha>")
+  .option(
+    "--test-path <paths...>",
+    "Additional exact changed file paths to classify as tests",
+  )
+  .option("--test-command <json>", "Test command as a JSON argv array")
+  .option("--reporter <name>", "json, jest, junit, go, or rust")
+  .option("--result-file <path>", "Native reporter output path")
   .requiredOption("--out <dir>")
   .option("--json")
   .action(
     async (
       repo: string,
-      o: { commit: string; out: string; json?: boolean },
+      o: {
+        commit: string;
+        out: string;
+        json?: boolean;
+        testPath?: string[];
+        testCommand?: string;
+        reporter?: string;
+        resultFile?: string;
+      },
     ) => {
-      await fromGit(repo, o.commit, o.out);
+      const grading = taskSchema.shape.grading.shape;
+      await fromGit(repo, o.commit, o.out, {
+        ...(o.testPath
+          ? { testPaths: z.array(z.string()).parse(o.testPath) }
+          : {}),
+        ...(o.testCommand
+          ? {
+              testCommand: grading.testCommand.parse(JSON.parse(o.testCommand)),
+            }
+          : {}),
+        ...(o.reporter ? { reporter: grading.reporter.parse(o.reporter) } : {}),
+        ...(o.resultFile
+          ? { resultFile: grading.resultFile.parse(o.resultFile) }
+          : {}),
+      });
       output({ created: resolve(o.out), status: "draft" }, !!o.json);
     },
   );
@@ -152,14 +186,21 @@ cli
     ) => {
       if (o.format !== "markdown" && o.format !== "html")
         throw new Error("Format must be markdown or html");
-      const content = report(
-        JSON.parse(await readFile(path, "utf8")),
-        o.format,
-      );
+      let results: unknown;
+      if ((await lstat(path)).isDirectory()) {
+        const saved = await loadRun(path);
+        if (!saved.complete)
+          throw new Error(
+            "Experiment is incomplete; resume before rendering its final report",
+          );
+        results = runResults(saved);
+      } else results = JSON.parse(await readFile(path, "utf8"));
+      const content = report(results, o.format);
       if (o.out) await writeFile(o.out, content);
       output(o.json ? { format: o.format, content } : content, !!o.json);
     },
   );
+experimentCommands(cli, output);
 try {
   await cli.parseAsync();
 } catch (error) {

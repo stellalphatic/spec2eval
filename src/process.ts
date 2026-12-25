@@ -9,18 +9,30 @@ export interface ProcessResult {
   timedOut: boolean;
   overflow: boolean;
   durationMs: number;
+  cancelled?: boolean;
 }
 export interface ProcessOptions {
   cwd: string;
   timeoutMs?: number;
   env?: Record<string, string>;
   maxBytes?: number;
+  signal?: AbortSignal;
 }
 /** Bounded subprocess execution, with process-group cleanup on POSIX. */
 export async function execute(
   argv: string[],
   options: ProcessOptions,
 ): Promise<ProcessResult> {
+  if (options.signal?.aborted)
+    return {
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      timedOut: false,
+      overflow: false,
+      durationMs: 0,
+      cancelled: true,
+    };
   const started = performance.now(),
     max = options.maxBytes ?? 2 * 1024 * 1024;
   const env: NodeJS.ProcessEnv = {
@@ -42,6 +54,7 @@ export async function execute(
       bytes = 0,
       timedOut = false,
       overflow = false;
+    let cancelled = false;
     const kill = (): void => {
       try {
         if (child.pid && process.platform !== "win32")
@@ -55,6 +68,12 @@ export async function execute(
       timedOut = true;
       kill();
     }, options.timeoutMs ?? 60000);
+    const abort = (): void => {
+      cancelled = true;
+      kill();
+    };
+    options.signal?.addEventListener("abort", abort, { once: true });
+    if (options.signal?.aborted) abort();
     const outDecoder = new StringDecoder("utf8"),
       errDecoder = new StringDecoder("utf8");
     const collect =
@@ -73,12 +92,14 @@ export async function execute(
     child.stderr.on("data", collect(false));
     child.on("error", (error) => {
       clearTimeout(timer);
+      options.signal?.removeEventListener("abort", abort);
       kill();
       reject(error);
     });
     child.on("exit", kill);
     child.on("close", (code) => {
       clearTimeout(timer);
+      options.signal?.removeEventListener("abort", abort);
       kill();
       stdout += outDecoder.end();
       stderr += errDecoder.end();
@@ -89,6 +110,7 @@ export async function execute(
         timedOut,
         overflow,
         durationMs: performance.now() - started,
+        cancelled,
       });
     });
   });
@@ -111,6 +133,7 @@ export interface ContainerOptions {
   verify?: string;
   timeoutMs: number;
   argv: string[];
+  signal?: AbortSignal;
 }
 /** Separate non-root, offline container per command. Never mount a task pack. */
 export async function dockerExecute(
@@ -158,7 +181,11 @@ export async function dockerExecute(
     );
   args.push(o.image, ...o.argv);
   try {
-    return await execute(args, { cwd: o.workspace, timeoutMs: o.timeoutMs });
+    return await execute(args, {
+      cwd: o.workspace,
+      timeoutMs: o.timeoutMs,
+      ...(o.signal ? { signal: o.signal } : {}),
+    });
   } finally {
     await execute(["docker", "rm", "-f", name], {
       cwd: o.workspace,

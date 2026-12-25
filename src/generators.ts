@@ -187,6 +187,7 @@ export interface GitImportOptions {
   resultFile?: string;
   failToPass?: string[];
   passToPass?: string[];
+  testPaths?: string[];
 }
 /** Split a single-parent bugfix into a source patch and withheld test patch. */
 export async function fromGit(
@@ -217,8 +218,16 @@ export async function fromGit(
   )
     .split("\0")
     .filter(Boolean);
-  const tests = paths.filter(isTestPath),
-    source = paths.filter((p) => !isTestPath(p));
+  for (const path of options.testPaths ?? []) {
+    if (!paths.includes(path))
+      throw new Error(
+        `Configured test path is not changed in this commit: ${path}`,
+      );
+  }
+  const testPath = (p: string): boolean =>
+    isTestPath(p) || (options.testPaths ?? []).includes(p);
+  const tests = paths.filter(testPath),
+    source = paths.filter((p) => !testPath(p));
   if (!tests.length || !source.length)
     throw new Error(
       "Fix must contain separate test and implementation changes",
@@ -253,6 +262,7 @@ export async function fromGit(
     if (options.resultFile) task.grading.resultFile = options.resultFile;
     if (options.failToPass) task.grading.failToPass = options.failToPass;
     if (options.passToPass) task.grading.passToPass = options.passToPass;
+    if (options.testPaths?.length) task.grading.testPaths = options.testPaths;
     if (source.some((p) => p.endsWith(".py"))) {
       task.metadata.language = "python";
       task.environment.runtime = "python312";

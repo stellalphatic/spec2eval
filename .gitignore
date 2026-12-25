@@ -6,3 +6,5 @@ coverage/
 *.log
 __pycache__/
 .test-dist/
+runs/
+spec2eval.agents.yaml

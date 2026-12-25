@@ -15,3 +15,27 @@ export {
 } from "./generators.js";
 export { parseResults, type TestStatus } from "./reporters.js";
 export { report, summarize, type ReportSummary } from "./report.js";
+export {
+  agentProfileSchema,
+  profilesSchema,
+  loadProfile,
+  doctor,
+  type AgentProfile,
+} from "./profiles.js";
+export { checkTask, discoverTests } from "./authoring.js";
+export {
+  experiment,
+  resumeExperiment,
+  loadRun,
+  runResults,
+  runManifestSchema,
+  attemptSchema,
+  type SavedRun,
+  type ExperimentOptions,
+} from "./experiments.js";
+export {
+  compareRuns,
+  compareDirectories,
+  comparisonReport,
+  type Comparison,
+} from "./compare.js";

@@ -1,0 +1,12 @@
+schemaVersion: 1
+profiles:
+  demo-noop:
+    command: [node, "{profileDir}/demo.mjs", noop]
+    model: deterministic-demo
+    timeoutMs: 10000
+    inputs: [demo.mjs]
+  demo-fixer:
+    command: [node, "{profileDir}/demo.mjs", fix]
+    model: deterministic-demo
+    timeoutMs: 10000
+    inputs: [demo.mjs]

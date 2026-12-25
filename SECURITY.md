@@ -1,6 +1,6 @@
 # Security policy
 
-Spec2Eval executes task-provided commands and agent code. The initial 0.1.x line receives fixes on `main`; no commercial support SLA is provided.
+Spec2Eval executes task-provided commands and agent code. The current 0.2.x line receives fixes on `main`; no commercial support SLA is provided.
 
 ## Report a vulnerability
 
@@ -17,3 +17,9 @@ Test results are not an unforgeable behavioral oracle. Candidate code may run in
 Manifest hashes detect changes relative to a trusted manifest; they are not signatures. Re-sealing accepts changes. Secret redaction recognizes common patterns, not arbitrary credentials. Git imports reject secret-like diff/baseline content instead of silently changing executable code. Tape output is redacted before storage, but should still be reviewed. Subprocess environments omit host tokens by default; do not embed credentials in command strings, fixtures, reports or task files.
 
 Public benchmarks can become contaminated. Private new tasks reduce memorization risk but do not establish zero contamination. Leakage scanning detects selected literal overlap only, with possible false positives and false negatives. Task authors remain responsible for valid, independent tests.
+
+## Agent profiles and saved experiments
+
+Profiles are trusted executable configuration. `doctor --smoke`, `discover-tests`, and experiments execute code; `check` does not. Explicitly named environment values reach only the local agent process, not setup/grading, and are redacted from persisted result strings. The agent can still exfiltrate credentials or read local files because local mode is not an OS boundary. Use dedicated accounts/workers and provider-side spending limits for real evaluations. Do not put provider secrets in profiles, wrapper inputs, or task packs. Budget flags delegate enforcement to the agent; reported usage is not independent billing evidence.
+
+Saved runs omit credential values but include task locations, configured commands, model metadata and test identities. Treat run directories and CI artifacts as private unless reviewed. Run manifests and JSONL logs are trusted local records, not authenticated audit logs. Resume prevents accidental changes and duplicate completed attempts; it cannot prevent a same-user adversary from modifying both records and their inputs. An interrupted paid attempt may be retried and charged again.
