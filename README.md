@@ -7,7 +7,9 @@
 
 Build a benchmark from your own engineering failures. Prove that each bug test fails on the baseline and passes with the reference fix. Then give an agent the baseline, withhold the reference fix and hidden tests, and grade its changes in a fresh workspace.
 
-Spec2Eval **v0.2.0** adds reusable agent profiles, authoring checks, test-ID discovery, saved repeated experiments, resume, and comparisons on identical task versions. Existing v1 task packs and result arrays remain supported. Imports produce reviewable drafts; a recording alone cannot manufacture a trustworthy reproduction or solution. See the [threat model](SECURITY.md).
+Spec2Eval **v0.3.0** includes ten real, attributed bugfix tasks, offline container profile experiments, explicit statistical assumptions, task sharding, JSONL exports and conservative run-budget reservations. The ten tasks pass baseline/reference-fix checks locally and in Docker; **real-agent performance has not yet been measured**. See [pilot workflows and remaining limits](docs/pilot.md).
+
+Existing task/result formats remain readable. Imports still require review; a recording or PR alone cannot establish a trustworthy benchmark. See the [threat model](SECURITY.md).
 
 ## Five-minute quickstart
 
@@ -100,7 +102,7 @@ The AgentTape bridge uses the published `@agent-tape/core@0.1.1` parser. It acce
 
 ## Compared with SWE-bench
 
-| Dimension | SWE-bench / Verified | Spec2Eval v0.2 |
+| Dimension | SWE-bench / Verified | Spec2Eval v0.3 |
 | --- | --- | --- |
 | Primary input | Curated repository issues and fixes | Your git fixes and AgentTape failures |
 | Dataset lifecycle | Published evaluation datasets | Continuously authored task packs |

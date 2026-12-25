@@ -1,6 +1,6 @@
 # Repeatable coding-agent experiments
 
-Spec2Eval v0.2 supports local, reviewed task packs and cooperative agent commands. It does not install an agent, choose a model, or supply cloud credentials. The experiment workflow validates every task's baseline/reference-fix contract before invoking an agent.
+Spec2Eval v0.3 supports reviewed task packs, local cooperative agent commands, and offline Docker profile experiments. It does not install an agent, choose a model, or supply cloud credentials. The experiment workflow validates every task's baseline/reference-fix contract before invoking an agent.
 
 ## 1. Try the complete offline workflow
 
@@ -95,7 +95,7 @@ The directory contains:
 
 Task packs remain at their recorded paths; the run is not a self-contained source archive. Keep the exact task packs and declared agent inputs alongside your experiment records. Hashes detect changed content relative to these local records; they do not authenticate a publisher or protect against a hostile local user.
 
-Experiments currently run locally. `run --docker`, `validate --docker`, and `discover-tests --docker` retain the offline Docker driver. Profile experiments do not combine cloud credentials with Docker or claim adversarial isolation.
+Experiments can run locally or with `--docker`. Offline container profiles reject credential variables and mount declared inputs read-only. `--sandbox-runtime runsc` requires a preinstalled gVisor runtime; it never falls back silently. See [v0.3 pilot workflows](pilot.md) for limits and sharding.
 
 ## 5. Interrupt and resume
 
@@ -120,7 +120,7 @@ node dist/cli.js compare runs/before runs/after --format html --out comparison.h
 
 Comparison requires complete runs with identical task IDs/content versions and equal attempt/seed schedules. It reports per-task pass counts and observed rates, newly solved tasks, regressions, unchanged failures, duration percentiles, known cost and coverage. ERROR/CHEAT_DETECTED attempts make a task inconclusive and cause a nonzero CI exit; timeouts remain failed attempts. A regression is a lower observed number of passes, not a statistical significance claim.
 
-Requested seeds are provided as `SPEC2EVAL_SEED`; the agent must honor them. Repeated samples are not assumed independent. v0.2 does not calculate pass@k or claim confidence intervals. Changes in controller/runtime, concurrency, and timeout/budget settings are shown as warnings; assess fairness before interpreting results.
+Requested seeds are provided as `SPEC2EVAL_SEED`; the agent must honor them. Repeated samples are not assumed independent. The separate v0.3 `stats` command calculates per-task Wilson intervals and pass@k only with an explicit justified `--iid` declaration; comparison itself makes no significance claim. Changes in controller/runtime, concurrency, and timeout/budget settings are shown as warnings; assess fairness before interpreting results.
 
 ## Costs and budgets
 
@@ -139,4 +139,4 @@ Use the flags actually supported by your agent. The pairing is required so a bud
 
 [The example workflow](../.github/workflows/benchmark.yml) runs a deterministic comparison and uploads reports. Adapt it for reviewed agent profiles on trusted branches, with explicitly scoped credentials. Do not run untrusted fork code with provider credentials. The main CI also exercises the complete offline workflow and installs the packed npm artifact in a clean temporary project.
 
-For the first real pilot, select 10–20 licensed/authorized bugfixes, record source commits and attribution, review independent tests, and compare two pinned agent configurations with equal task sets and budgets. Inspect unexpected outcomes and repeat runs before publishing claims. This pilot requires source selection, agent access, and a spending decision; the bundled five-task demo is not a substitute for that evidence.
+The bundled `pilot/more-itertools` corpus provides ten real licensed bugfixes with recorded source commits, upstream tests and baseline/gold evidence. Obtain independent maintainer review and compare two pinned agent configurations with equal task sets and budgets. Inspect unexpected outcomes and repeat runs before publishing claims. This pilot requires source selection, agent access, and a spending decision; the bundled five-task demo is not a substitute for that evidence.

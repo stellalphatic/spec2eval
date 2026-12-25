@@ -31,6 +31,17 @@ try {
     process.execPath,
     [
       join(pkg, "dist/cli.js"),
+      "validate",
+      join(pkg, "pilot/more-itertools"),
+      "--concurrency",
+      "3",
+    ],
+    { cwd: temporary, stdio: "inherit" },
+  );
+  execFileSync(
+    process.execPath,
+    [
+      join(pkg, "dist/cli.js"),
       "doctor",
       "--profiles",
       join(pkg, "examples/agents/profiles.yaml"),

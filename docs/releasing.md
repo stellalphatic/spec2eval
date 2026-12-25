@@ -1,6 +1,6 @@
 # Releasing Spec2Eval
 
-The source tree prepares v0.2.0. Building a tarball or pushing code does not publish it. At implementation time `spec2eval` was not present in npm and the local CLI had no authenticated publishing account; availability must be checked again at release time.
+The source tree prepares v0.3.0. Building a tarball or pushing code does not publish it. At implementation time `spec2eval` was not present in npm and the local CLI had no authenticated publishing account; availability must be checked again at release time.
 
 ## Prepare and verify
 

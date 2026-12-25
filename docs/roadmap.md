@@ -1,26 +1,31 @@
-# Roadmap and v0.2 status
+# Roadmap and v0.3 status
 
-## Implemented in the v0.2 source tree
+## Implemented and verified
 
-- Reusable local agent profiles, explicit credential-variable names, declared input fingerprints, doctor and opt-in smoke checks.
-- Static authoring checks, configurable exact test paths in git imports, and execution-based F2P/P2P ID suggestions from reviewed sealed drafts.
-- Saved experiments with baseline/gold evidence, repeated attempts, requested seed schedules, durable incremental results, cancellation and guarded resume.
-- Complete-run comparisons on matching task versions, observed success rates, per-task regressions, duration/cost coverage and CI thresholds.
-- Offline deterministic demonstration, clean-package smoke tests, a regression workflow, a complete tutorial and manual release automation.
+- Reusable local agent profiles, configurable scaffolding, input fingerprints, doctor and opt-in smoke checks.
+- Static authoring checks, exact test-path imports, draft PR import and execution-based F2P/P2P ID discovery.
+- Ten real MIT-licensed more-itertools bugfix tasks, pinned parent/fix commits, original regression tests, licenses and baseline/reference-fix evidence: 18 F2P and 117 P2P identities, passing locally and in Docker.
+- Durable repeated experiments, cancellation, guarded resume, comparisons and CI regression thresholds.
+- Offline Docker profile execution with isolated declared inputs and explicit installed-runsc selection. Standard runc is tested; gVisor provisioning is not implemented or tested on the current host.
+- Per-task Wilson intervals and unbiased pass@k under an explicit caller-declared IID assumption, with invalid-sample suppression.
+- Durable conservative run-budget reservations independent of agent-reported usage. Provider billing enforcement remains external.
+- Deterministic task sharding, strict full-coverage merge, agent/private JSONL export and synthetic scaling scripts. These are building blocks, not a managed distributed queue.
+- Package smoke tests, manual provenance release automation and a complete pilot tutorial.
 
-## Inputs needed to complete the first real pilot and release
+## Required before a real performance claim
 
-- Select 10–20 authorized real bugfixes with source commits, licenses/attribution and independently reviewed tests. The current five starters and deterministic demo do not establish real-agent performance.
-- Supply two pinned real-agent configurations and an explicit provider spending limit. Run matched experiments, inspect unexpected results and preserve the exact task packs/configuration inputs.
-- Establish npm package ownership and trusted-publisher configuration, then publish the reviewed version. Prepared source/tarballs are not a published npm release.
+1. Independent maintainer review of the ten-task corpus; diversify beyond one public Python library and assess possible contamination.
+2. Two pinned real-agent configurations, usable credentials and an explicitly authorized total spending limit. No real-agent benchmark has been run.
+3. Run matched experiments, inspect failures/invalid attempts, retain inputs and document sampling assumptions before statistical interpretation.
 
-## Subsequent work
+## Remaining engineering and deployment gaps
 
-1. **Statistical evaluation and pass@k.** Extend the recorded attempts with justified sampling protocols. Compute the unbiased estimator only when its assumptions are met; publish uncertainty and invalid-run counts. Repeated attempts alone do not establish independence or significance.
-2. **Remote sandbox drivers.** Add an explicit driver interface and VM/gVisor-backed workers, network allowlists, per-agent credential injection and provider cleanup tests. Move trusted assertions to independently controlled processes or services.
-3. **Reproducible environments.** Add dependency/image provenance, signed task-pack manifests, deterministic runtime compatibility checks, cache keys and source archive support for larger repositories. Current content hashes do not authenticate publishers.
-4. **Dataset export.** Hugging Face JSONL/Parquet export with private/public artifact separation, versioned licenses, source attribution, redaction metadata and a no-gold agent-facing view.
-5. **GitHub PR bot.** Generate draft tasks from selected bugfix PRs, show F2P/P2P evidence, require maintainer review, and avoid publishing hidden assertions or private source automatically.
-6. **Richer importers.** AgentTape schema migration tests, explicit reproduction hints and task minimization. Never infer a trustworthy fix from a tape alone. Exact test-path rules and native reporter test discovery are implemented in v0.2.
-7. **Measured scale.** Queue-backed jobs, task sharding, aggregate resource limits and runner-overhead benchmarks at 100/1,000/10,000 tasks. Local incremental output, resume and cancellation are implemented; current limits are not a demonstrated scaling claim.
-8. **Release lifecycle.** The manual npm provenance workflow, changelog and compatibility policy are implemented. Trusted-publisher account setup and actual package publication remain maintainer actions; signed tags and automated changelog generation can follow.
+- Provisioned remote VM/gVisor workers, network allowlists, credential brokers, external assertions and hostile-agent isolation tests.
+- Independent provider billing enforcement with trusted usage/pricing and an exclusive constrained gateway; scheduling reservations alone are insufficient.
+- Queue-backed worker orchestration, cross-worker aggregate resource limits and real-agent scale measurements at 100/1,000/10,000 tasks. Record-processing and synthetic no-op execution measurements are labeled separately.
+- Self-contained source archives, signed task provenance and stronger dependency/runtime reproducibility.
+- Installed GitHub bot automation, deeper multi-commit task minimization and AgentTape migrations. Current PR import remains a draft command.
+- Parquet exports and optional dataset-hosting integration. JSONL export is implemented without automatic publication.
+- npm ownership/trusted publisher configuration and actual publication. The current environment has no authenticated npm publisher.
+
+See [pilot workflows](pilot.md) and [release setup](releasing.md).

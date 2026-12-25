@@ -1,0 +1,35 @@
+{
+  "measuredAt": "2026-12-25T19:12:58.755Z",
+  "node": "22.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 7 PRO 4750U with Radeon Graphics",
+  "measurementKind": "synthetic-artifact-processing",
+  "measurements": [
+    {
+      "tasks": 100,
+      "events": 100,
+      "loadMs": 15.064097000000004,
+      "compareMs": 2.7065729999999917,
+      "processRssBytes": 79032320,
+      "manifestDigest": "c1181cc122ae85308f9fbad477fb4906cd8914e3b4edfaa89fb3072ed9cb447f"
+    },
+    {
+      "tasks": 1000,
+      "events": 1000,
+      "loadMs": 27.71333100000001,
+      "compareMs": 15.271908999999994,
+      "processRssBytes": 89550848,
+      "manifestDigest": "01b2a9c67067abf60c1687fddbe4c9084455149d89a9c7edd6d0ba37a2667aa6"
+    },
+    {
+      "tasks": 10000,
+      "events": 10000,
+      "loadMs": 163.79871199999997,
+      "compareMs": 50.45071400000006,
+      "processRssBytes": 143933440,
+      "manifestDigest": "3d8d303d8ef03a6cb56ca3f81c301977e4a6e5c311e521bc0f32854f1043781a"
+    }
+  ],
+  "limitations": "Measures parsing, validation and comparison of synthetic records only. It does not execute agents or tasks, measure distributed throughput, or demonstrate sandbox capacity. RSS includes the Node process and prior measurements."
+}

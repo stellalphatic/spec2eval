@@ -1,0 +1,63 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: mi-zero-cache-peek
+  title: zero cache peek
+  difficulty: medium
+  tags:
+    - real-bugfix
+    - more-itertools
+    - pilot
+  language: python
+  source: git-commit
+  createdAt: 2026-12-25T19:10:16.158Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:b6fe4d0231a388bef21bd53703878046f5a675ef5b46e5a9a1b2b6c3c9227156
+  runtime: python312
+  setupCommands: []
+  dockerImage: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+problem: problem.md
+grading:
+  testCommand:
+    - python3
+    - verify/run.py
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - test_more.SeekableTest.test_maxlen_zero_bool_does_not_drop_items
+    - test_more.SeekableTest.test_maxlen_zero_peek_does_not_drop_items
+  passToPass:
+    - test_more.SeekableTest.test_elements
+    - test_more.SeekableTest.test_exhaustion_reset
+    - test_more.SeekableTest.test_forward
+    - test_more.SeekableTest.test_getitem
+    - test_more.SeekableTest.test_getitem_maxlen
+    - test_more.SeekableTest.test_maxlen
+    - test_more.SeekableTest.test_maxlen_zero
+    - test_more.SeekableTest.test_partial_reset
+    - test_more.SeekableTest.test_passthrough
+    - test_more.SeekableTest.test_past_end
+    - test_more.SeekableTest.test_peek_default
+    - test_more.SeekableTest.test_relative_seek
+    - test_more.SeekableTest.test_simple_peeking
+    - test_more.SeekableTest.test_truthiness
+  goldPatch: solution/gold.patch
+  timeoutMs: 30000
+provenance:
+  importedFrom: https://github.com/more-itertools/more-itertools/commit/6b1907de293a655fb77881bf81948f95fd15bd7c
+  contextFile: provenance/source.json
+integrity:
+  algorithm: sha256
+  definition: 31253d7e56658d16bf26805c80822ad7bd65456a15976b1f10a3a7495bca4a16
+  files:
+    fixture/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    fixture/more_itertools/__init__.py: 19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b
+    fixture/more_itertools/more.py: b2aab5df2633cef2df950aacb0e26da9ab0b3d4ea1da9d7079362afa7cd383de
+    fixture/more_itertools/recipes.py: e73ba8f1d785f6e3c3b5222bf5ec499977c53555b85970f625cf986d5f4be4db
+    problem.md: 232e345c00cb6c2bb916f1df6380c033a40ec14b6494042f2cc66186c15ac58c
+    provenance/source.json: 4b4161f2885d0f0c9130160e901ba29ada103ced0056b6cfc02553e50ec826a2
+    solution/gold.patch: 9ce55c9bdc6ad156811e5edb7745c6a3b0052a971e14b5a971bc0dc5460f1335
+    verify/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    verify/run.py: 63d4b4858cfa3461c8a6307b29e730fd55946cefb6ae2185bc687b2e695f0f2a
+    verify/test_more.py: 09f764992437c413581f59626c3f2f6ae4a064e2cd3dff585d7dce013042e598

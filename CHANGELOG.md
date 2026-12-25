@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- Add ten MIT-licensed real more-itertools bugfix tasks with pinned provenance, original regression tests and validated reference fixes.
+- Add offline Docker profile experiments and explicit installed-gVisor runtime selection, without credential injection or runtime fallback.
+- Add opt-in IID per-task Wilson intervals and pass@k, suppressing inference on invalid attempts.
+- Add deterministic whole-task sharding, complete-run merging and bounded JSONL dataset exports.
+- Add public GitHub PR draft import, configurable agent-profile scaffolding and durable conservative scheduling reservations.
+- Improve result loading/comparison indexing and add clearly labeled synthetic scale measurements.
+- Real-agent pilot results, independent billing enforcement, remote worker provisioning, maintainer task review and npm publication remain pending.
+
+
 ## 0.2.0
 
 - Reusable argv-based agent profiles, explicit environment-variable injection, declared input fingerprints, setup checks, and opt-in smoke tasks.

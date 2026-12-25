@@ -1,0 +1,57 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: mi-replace-empty
+  title: replace empty
+  difficulty: medium
+  tags:
+    - real-bugfix
+    - more-itertools
+    - pilot
+  language: python
+  source: git-commit
+  createdAt: 2026-12-25T19:10:12.111Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:8136a751e7048cd515128949b3748ae3b47780fd8d8ace2fe21ba194fd6d9c48
+  runtime: python312
+  setupCommands: []
+  dockerImage: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+problem: problem.md
+grading:
+  testCommand:
+    - python3
+    - verify/run.py
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - test_more.ReplaceTests.test_empty_iterable_window_size
+    - test_more.ReplaceTests.test_empty_iterable_window_size_match
+  passToPass:
+    - test_more.ReplaceTests.test_basic
+    - test_more.ReplaceTests.test_count
+    - test_more.ReplaceTests.test_iterable_substitutes
+    - test_more.ReplaceTests.test_window_size
+    - test_more.ReplaceTests.test_window_size_count
+    - test_more.ReplaceTests.test_window_size_end
+    - test_more.ReplaceTests.test_window_size_large
+    - test_more.ReplaceTests.test_window_size_zero
+  goldPatch: solution/gold.patch
+  timeoutMs: 30000
+provenance:
+  importedFrom: https://github.com/more-itertools/more-itertools/commit/af341af7fd98bd77246930eed7260ee64f83201e
+  contextFile: provenance/source.json
+integrity:
+  algorithm: sha256
+  definition: fd2762225f2f0a197a18641263a42647b9dafea41f5feee92baf81624874e589
+  files:
+    fixture/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    fixture/more_itertools/__init__.py: e7988a22d707340f59eb4cc01a4a534994fdcfb8420c01f768b42fd5e9caeccc
+    fixture/more_itertools/more.py: 1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e
+    fixture/more_itertools/recipes.py: 468ab191bbb5fd62e8603d741e6983acdfa9d697d0ff9252b0c56ffdd24ca9bc
+    problem.md: 00a804e9ea20b38d4242efeb6e8977e642cd24e89d13e938780f9de78b8a11ac
+    provenance/source.json: 49078c9a533bfdec795e6a38c57ef9c10fcb2ae8050b15402152f0272bcb601a
+    solution/gold.patch: b62661e4f5850a5933d20acbc8ad2cfea66db3a135e76629bd528bf9ff7d12ba
+    verify/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    verify/run.py: dbba720fd3f1c7bf3143f6a1f23cdbdd64bbfa5845ef91c6a060c67206f264fe
+    verify/test_more.py: aa5ad600ff04ba78b59ee241024a7a26b54f6c816e1ad48d70b92755cfcd6a08

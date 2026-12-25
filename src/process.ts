@@ -134,6 +134,9 @@ export interface ContainerOptions {
   timeoutMs: number;
   argv: string[];
   signal?: AbortSignal;
+  runtime?: "runc" | "runsc";
+  agentInputs?: string;
+  metadataEnv?: Record<string, string>;
 }
 /** Separate non-root, offline container per command. Never mount a task pack. */
 export async function dockerExecute(
@@ -145,6 +148,8 @@ export async function dockerExecute(
   const args = [
     "docker",
     "run",
+    "--runtime",
+    o.runtime ?? "runc",
     "--rm",
     "--name",
     name,
@@ -174,6 +179,20 @@ export async function dockerExecute(
     "--env",
     "PYTHONDONTWRITEBYTECODE=1",
   ];
+  for (const [key, value] of Object.entries(o.metadataEnv ?? {})) {
+    if (
+      !["SPEC2EVAL_SEED", "SPEC2EVAL_ATTEMPT", "SPEC2EVAL_USAGE_FILE"].includes(
+        key,
+      )
+    )
+      throw new Error("Offline containers accept controller metadata only");
+    args.push("--env", `${key}=${value}`);
+  }
+  if (o.agentInputs)
+    args.push(
+      "--mount",
+      `type=bind,src=${o.agentInputs},dst=/agent-inputs,readonly`,
+    );
   if (o.verify)
     args.push(
       "--mount",

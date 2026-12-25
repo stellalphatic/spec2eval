@@ -1,6 +1,6 @@
 # Security policy
 
-Spec2Eval executes task-provided commands and agent code. The current 0.2.x line receives fixes on `main`; no commercial support SLA is provided.
+Spec2Eval executes task-provided commands and agent code. The current 0.3.x line receives fixes on `main`; no commercial support SLA is provided.
 
 ## Report a vulnerability
 
@@ -23,3 +23,11 @@ Public benchmarks can become contaminated. Private new tasks reduce memorization
 Profiles are trusted executable configuration. `doctor --smoke`, `discover-tests`, and experiments execute code; `check` does not. Explicitly named environment values reach only the local agent process, not setup/grading, and are redacted from persisted result strings. The agent can still exfiltrate credentials or read local files because local mode is not an OS boundary. Use dedicated accounts/workers and provider-side spending limits for real evaluations. Do not put provider secrets in profiles, wrapper inputs, or task packs. Budget flags delegate enforcement to the agent; reported usage is not independent billing evidence.
 
 Saved runs omit credential values but include task locations, configured commands, model metadata and test identities. Treat run directories and CI artifacts as private unless reviewed. Run manifests and JSONL logs are trusted local records, not authenticated audit logs. Resume prevents accidental changes and duplicate completed attempts; it cannot prevent a same-user adversary from modifying both records and their inputs. An interrupted paid attempt may be retried and charged again.
+
+## v0.3 additions
+
+Profile experiments support offline Docker with declared agent inputs mounted read-only and controller metadata only. Credentials are rejected in this mode. `--sandbox-runtime runsc` selects an already installed gVisor runtime; there is no silent fallback. gVisor is not bundled, provisioned or verified by the standard CI. Docker contexts pointing to a remote daemon are not supported by the bind-mount driver; run the controller on the worker host.
+
+Exact baseline-overlap exceptions require a path, snippet SHA-256 and review reason in sealed provenance. They address inherited source text matching a short reference-fix line; they cannot exempt TASK.md. They are author declarations, not evidence of benchmark integrity. Review them with source provenance.
+
+`--max-run-cost-usd` is a controller-owned scheduling reservation limit, not independent provider billing enforcement. Reservations are durable before launch and never refunded based on agent reports. Interrupted retries reserve again. Missing/torn ledgers fail closed. Agents/providers must enforce each configured per-attempt cap; a malicious agent with credentials can exceed it.

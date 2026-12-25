@@ -1,0 +1,20 @@
+{
+  "measurementKind": "synthetic-local-execution",
+  "measuredAt": "2026-12-25T19:14:39.179Z",
+  "tasks": 100,
+  "attempts": 100,
+  "complete": true,
+  "wallMs": 20066.014889,
+  "concurrency": 4,
+  "node": "22.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "verdictCounts": {
+    "PASS": 0,
+    "FAIL": 100,
+    "ERROR": 0,
+    "TIMEOUT": 0,
+    "CHEAT_DETECTED": 0
+  },
+  "limitations": "Repeated copies of one tiny fixture and a deterministic no-op, including baseline/gold validation. Not real-agent performance, diverse tasks, remote execution, or production capacity. No paid APIs invoked."
+}

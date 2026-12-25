@@ -47,6 +47,8 @@ export interface RunOptions {
   agentTimeoutMs?: number;
   signal?: AbortSignal;
   usageFile?: string;
+  sandboxRuntime?: "runc" | "runsc";
+  agentInputs?: string;
 }
 /** Snapshot tracked regular blobs without copying git history, hooks or credentials. */
 export async function exportCommit(
@@ -184,7 +186,16 @@ export async function leakage(
   }
   for (const f of await files(workspace)) {
     const text = await readFile(join(workspace, f), "utf8");
-    if (needles.some((n) => text.includes(n)))
+    if (
+      needles.some(
+        (n) =>
+          text.includes(n) &&
+          !task.provenance.allowedBaselineOverlaps?.some(
+            (a) =>
+              f !== "TASK.md" && a.path === f && a.snippetSha256 === sha256(n),
+          ),
+      )
+    )
       throw new Error(`Possible solution or assertion leakage in ${f}`);
   }
   if (/goldPatch|BEGIN (?:GOLD|SOLUTION)|diff --git/i.test(prompt))
@@ -204,10 +215,18 @@ async function command(
     task.grading.timeoutMs;
   if (opts.signal?.aborted) throw new Error("Evaluation cancelled");
   if (opts.docker) {
-    if (agent && Object.keys(opts.agentEnv ?? {}).length)
-      throw new Error(
-        "Docker profiles cannot inject environment variables; use a configured local agent",
-      );
+    if (
+      agent &&
+      Object.keys(opts.agentEnv ?? {}).some(
+        (k) =>
+          ![
+            "SPEC2EVAL_SEED",
+            "SPEC2EVAL_ATTEMPT",
+            "SPEC2EVAL_USAGE_FILE",
+          ].includes(k),
+      )
+    )
+      throw new Error("Offline Docker profiles cannot inject credentials");
     if (!task.environment.dockerImage)
       throw new Error("Docker mode requires environment.dockerImage");
     return dockerExecute({
@@ -215,6 +234,9 @@ async function command(
       workspace,
       argv,
       timeoutMs,
+      ...(opts.sandboxRuntime ? { runtime: opts.sandboxRuntime } : {}),
+      ...(agent && opts.agentInputs ? { agentInputs: opts.agentInputs } : {}),
+      ...(agent && opts.agentEnv ? { metadataEnv: opts.agentEnv } : {}),
       ...(verify ? { verify } : {}),
       ...(opts.signal ? { signal: opts.signal } : {}),
     });

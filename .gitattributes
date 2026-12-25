@@ -1,0 +1,2 @@
+# Unified patches contain required whitespace-only context lines.
+*.patch -whitespace

@@ -1,0 +1,57 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: mi-falsey-validator
+  title: falsey validator
+  difficulty: medium
+  tags:
+    - real-bugfix
+    - more-itertools
+    - pilot
+  language: python
+  source: git-commit
+  createdAt: 2026-12-25T19:10:14.827Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:92485c550c1dd8d0fc48a051d9c533342d094a9acb8ea9f0ae82deb1b011e4ee
+  runtime: python312
+  setupCommands: []
+  dockerImage: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+problem: problem.md
+grading:
+  testCommand:
+    - python3
+    - verify/run.py
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - test_more.BucketTests.test_falsey_validator_is_honoured
+  passToPass:
+    - test_more.BucketTests.test_basic
+    - test_more.BucketTests.test_getitem_miss_does_not_add_key
+    - test_more.BucketTests.test_in
+    - test_more.BucketTests.test_in_does_not_add_key
+    - test_more.BucketTests.test_in_does_not_add_key_with_validator
+    - test_more.BucketTests.test_keys_are_only_those_seen
+    - test_more.BucketTests.test_list
+    - test_more.BucketTests.test_list_validator
+    - test_more.BucketTests.test_validator
+  goldPatch: solution/gold.patch
+  timeoutMs: 30000
+provenance:
+  importedFrom: https://github.com/more-itertools/more-itertools/commit/67fcf640477c78605580f5ee703a54c73c1e7a8a
+  contextFile: provenance/source.json
+integrity:
+  algorithm: sha256
+  definition: 414afa2e004f9d41b421ac89d0ce05630c6068e22cbb9d1c9ade012148a5ecbd
+  files:
+    fixture/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    fixture/more_itertools/__init__.py: 19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b
+    fixture/more_itertools/more.py: bc51d6f1c05613084fb566a8310771ab946864f0bb4815d26d4c6bb8d44bf9ff
+    fixture/more_itertools/recipes.py: ea9ac19767d3949d72bd0fc24f51aff33f24a693201b5d8e595a0d58ef8f4b1c
+    problem.md: c34c2eb1b76f5b590723bf6213326722e9f2005d6a14d1784fd563af29c97649
+    provenance/source.json: 2f8d521bd3973df4ae7d9781e6405a8a02bfe5fb34c7c2df4a921e0786bed79a
+    solution/gold.patch: 0875f39f2dbad47c6fd28b48d71d172120ec3be84634819db0518d24b00181dd
+    verify/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    verify/run.py: 949af0a919fa347b47179f1a9475a1d1d98c99e70dfffc6e6c6b8ee7dc4ac3ac
+    verify/test_more.py: c7c87a4a99c16059ce3e6400ce86ef2a3c6c5d84dcfba0e04783136a84f2ed03

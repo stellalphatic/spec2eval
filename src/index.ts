@@ -23,6 +23,8 @@ export {
   type AgentProfile,
 } from "./profiles.js";
 export { checkTask, discoverTests } from "./authoring.js";
+export { runStatistics, wilson95, passAtK } from "./statistics.js";
+export { selectShard, mergeRuns, exportDataset } from "./distribution.js";
 export {
   experiment,
   resumeExperiment,
