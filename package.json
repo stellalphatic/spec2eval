@@ -1,0 +1,56 @@
+{
+  "name": "spec2eval",
+  "version": "0.1.0",
+  "description": "Turn real coding failures into sealed, reproducible evaluation tasks",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "spec2eval": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "schema",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stellalphatic/spec2eval.git"
+  },
+  "scripts": {
+    "build": "tsc && node dist/export-schema.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/test/*.test.js",
+    "validate:examples": "node dist/cli.js validate examples/tasks --json",
+    "check": "npm run lint && npm run typecheck && npm run build && npm test && npm run validate:examples",
+    "prepack": "npm run build",
+    "format": "prettier --write src test",
+    "format:check": "prettier --check src test"
+  },
+  "dependencies": {
+    "@agent-tape/core": "0.1.1",
+    "commander": "^14.0.0",
+    "fast-xml-parser": "^5.0.0",
+    "yaml": "^2.8.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}

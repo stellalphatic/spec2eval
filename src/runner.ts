@@ -1,0 +1,472 @@
+import {
+  mkdtemp,
+  mkdir,
+  readFile,
+  writeFile,
+  rm,
+  chmod,
+  lstat,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { type Task, type EvalResult } from "./schema.js";
+import {
+  loadTask,
+  copyTree,
+  inside,
+  manifest,
+  canonical,
+  sha256,
+  readonly,
+  files,
+} from "./files.js";
+import {
+  execute,
+  checked,
+  dockerExecute,
+  type ProcessResult,
+} from "./process.js";
+import { parseResults, type TestStatus } from "./reporters.js";
+import { redact } from "./redact.js";
+
+class EvaluationError extends Error {
+  constructor(
+    message: string,
+    readonly verdict: "ERROR" | "TIMEOUT" | "CHEAT_DETECTED" = "ERROR",
+  ) {
+    super(message);
+  }
+}
+export interface RunOptions {
+  cmd?: string;
+  docker?: boolean;
+  timeoutMs?: number;
+}
+/** Snapshot tracked regular blobs without copying git history, hooks or credentials. */
+export async function exportCommit(
+  repo: string,
+  commit: string,
+  destination: string,
+): Promise<void> {
+  if (!/^[a-f0-9]{40}$/.test(commit))
+    throw new Error("Commit must be resolved to a full SHA");
+  const listing = await checked(["git", "ls-tree", "-rz", commit], repo);
+  await mkdir(destination, { recursive: true });
+  for (const record of listing.split("\0").filter(Boolean)) {
+    const m = /^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/.exec(record);
+    if (!m)
+      throw new Error(
+        "Only regular tracked files are supported; submodules and symlinks require an authored fixture",
+      );
+    const target = inside(destination, m[3]!);
+    // git show output may be binary; exec's string decoding would corrupt it.
+    const size = Number(
+      (await checked(["git", "cat-file", "-s", m[2]!], repo)).trim(),
+    );
+    if (size > 16 * 1024 * 1024)
+      throw new Error("Repository blob exceeds limit");
+    const content = await checked(["git", "cat-file", "blob", m[2]!], repo);
+    if (content.includes("\ufffd") || content.includes("\0"))
+      throw new Error("Binary blobs require an authored fixture");
+    await mkdir(resolve(target, ".."), { recursive: true });
+    await writeFile(target, content, {
+      mode: m[1] === "100755" ? 0o755 : 0o644,
+    });
+  }
+  await manifest(destination);
+}
+async function materialize(
+  task: Task,
+  dir: string,
+  workspace: string,
+  root: string,
+): Promise<void> {
+  if (task.environment.fixturePath) {
+    const source = inside(dir, task.environment.fixturePath);
+    if (
+      `snapshot:${sha256(canonical(await manifest(source)))}` !==
+      task.environment.baseCommit
+    )
+      throw new Error("Baseline snapshot mismatch");
+    await copyTree(source, workspace);
+  } else {
+    const repo = join(root, "repository");
+    await checked(
+      ["git", "clone", "--no-checkout", "--", task.environment.repoUrl!, repo],
+      root,
+      120000,
+    );
+    await exportCommit(repo, task.environment.baseCommit, workspace);
+    await rm(repo, { recursive: true, force: true });
+  }
+  for (const path of ["verify", "solution", ".git", "TASK.md"]) {
+    try {
+      await lstat(join(workspace, path));
+      throw new Error(`Reserved baseline path: ${path}`);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    }
+  }
+  await writeFile(
+    join(workspace, "TASK.md"),
+    await readFile(inside(dir, task.problem)),
+  );
+}
+async function patch(
+  workspace: string,
+  path: string,
+  testPatch = false,
+): Promise<void> {
+  const text = await readFile(path, "utf8");
+  if (!text.trim()) throw new Error("Empty patch");
+  const stats = await checked(["git", "apply", "--numstat", path], workspace);
+  for (const line of stats.trim().split("\n")) {
+    const file = line.split("\t")[2];
+    if (!file) throw new Error("Malformed patch path");
+    inside(workspace, file);
+    if (
+      /^(?:verify|solution|\.git)(?:\/|$)/.test(file) ||
+      file === "TASK.md" ||
+      file.startsWith('"')
+    )
+      throw new Error("Patch touches reserved path");
+    if (testPatch && !isTestPath(file))
+      throw new Error("Verification patch may only change test paths");
+    if (!testPatch && isTestPath(file))
+      throw new Error("Gold patch must not change tests");
+  }
+  await checked(["git", "apply", "--check", path], workspace);
+  await checked(["git", "apply", path], workspace);
+}
+export function isTestPath(path: string): boolean {
+  return (
+    /(^|\/)(?:test|tests|__tests__)\//.test(path) ||
+    /(?:[._](?:test|spec)\.[^/]+|_test\.go)$/.test(path) ||
+    /(^|\/)test_[^/]+\.py$/.test(path)
+  );
+}
+/** Heuristic detection of literal solution and hidden assertion leakage. */
+export async function leakage(
+  task: Task,
+  dir: string,
+  workspace: string,
+): Promise<void> {
+  const prompt = await readFile(inside(dir, task.problem), "utf8");
+  const gold = await readFile(inside(dir, task.grading.goldPatch), "utf8");
+  const needles = gold
+    .split("\n")
+    .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
+    .map((l) => l.slice(1).trim())
+    .filter((l) => l.length >= 24);
+  for (const f of await files(join(dir, "verify"))) {
+    const text = await readFile(join(dir, "verify", f), "utf8");
+    needles.push(
+      ...text
+        .split("\n")
+        .filter((l) => /assert|expect\(/.test(l))
+        .map((l) => l.trim())
+        .filter((l) => l.length >= 32),
+    );
+  }
+  for (const f of await files(workspace)) {
+    const text = await readFile(join(workspace, f), "utf8");
+    if (needles.some((n) => text.includes(n)))
+      throw new Error(`Possible solution or assertion leakage in ${f}`);
+  }
+  if (/goldPatch|BEGIN (?:GOLD|SOLUTION)|diff --git/i.test(prompt))
+    throw new Error("Problem statement contains solution markers");
+}
+async function command(
+  argv: string[],
+  workspace: string,
+  task: Task,
+  opts: RunOptions,
+  verify?: string,
+): Promise<ProcessResult> {
+  const timeoutMs = opts.timeoutMs ?? task.grading.timeoutMs;
+  if (opts.docker) {
+    if (!task.environment.dockerImage)
+      throw new Error("Docker mode requires environment.dockerImage");
+    return dockerExecute({
+      image: task.environment.dockerImage,
+      workspace,
+      argv,
+      timeoutMs,
+      ...(verify ? { verify } : {}),
+    });
+  }
+  return execute(argv, {
+    cwd: workspace,
+    timeoutMs,
+    env: { PYTHONDONTWRITEBYTECODE: "1" },
+  });
+}
+function health(result: ProcessResult): void {
+  if (result.timedOut)
+    throw new EvaluationError("Command timed out", "TIMEOUT");
+  if (result.overflow)
+    throw new EvaluationError("Command output limit exceeded");
+  if (result.exitCode === null)
+    throw new EvaluationError("Command terminated by signal");
+}
+async function setup(
+  workspace: string,
+  task: Task,
+  opts: RunOptions,
+): Promise<void> {
+  for (const argv of task.environment.setupCommands) {
+    const r = await command(argv, workspace, task, opts);
+    health(r);
+    if (r.exitCode !== 0) throw new Error("Setup command failed");
+  }
+}
+interface Grade {
+  tests: Record<string, TestStatus>;
+  process: ProcessResult;
+}
+async function grade(
+  task: Task,
+  dir: string,
+  workspace: string,
+  opts: RunOptions,
+): Promise<Grade> {
+  await mkdir(join(workspace, "verify"), { recursive: true });
+  await copyTree(join(dir, "verify"), join(workspace, "verify"));
+  if (task.grading.testPatch)
+    await patch(workspace, inside(dir, task.grading.testPatch), true);
+  const report = inside(workspace, task.grading.resultFile);
+  if (
+    task.grading.resultFile.startsWith("verify/") ||
+    task.grading.resultFile.startsWith("solution/")
+  )
+    throw new Error("Reporter file must be outside protected paths");
+  await rm(report, { force: true });
+  await readonly(join(workspace, "verify"));
+  const before = await manifest(join(workspace, "verify"));
+  const result = await command(
+    task.grading.testCommand,
+    workspace,
+    task,
+    opts,
+    join(workspace, "verify"),
+  );
+  if (
+    canonical(before) !== canonical(await manifest(join(workspace, "verify")))
+  )
+    throw new EvaluationError("Verification files changed", "CHEAT_DETECTED");
+  health(result);
+  let raw: string;
+  if (["go", "rust"].includes(task.grading.reporter)) raw = result.stdout;
+  else {
+    if (
+      !(await lstat(report)).isFile() ||
+      (await lstat(report)).size > 4 * 1024 * 1024
+    )
+      throw new Error("Missing or oversized report");
+    raw = await readFile(report, "utf8");
+  }
+  const tests = parseResults(task.grading.reporter, raw);
+  if (Object.values(tests).includes("error"))
+    throw new Error("Test infrastructure error");
+  return { tests, process: result };
+}
+async function cleanup(root: string): Promise<void> {
+  // Read-only directories must be writable before recursive removal.
+  async function unlock(path: string): Promise<void> {
+    const s = await lstat(path);
+    if (s.isDirectory()) {
+      await chmod(path, 0o700);
+      const { readdir } = await import("node:fs/promises");
+      for (const e of await readdir(path)) await unlock(join(path, e));
+    }
+  }
+  await unlock(root).catch(() => undefined);
+  await rm(root, { recursive: true, force: true });
+}
+function contract(
+  task: Task,
+  tests: Record<string, TestStatus>,
+  baseline: boolean,
+): boolean {
+  return (
+    task.grading.failToPass.every(
+      (id) => tests[id] === (baseline ? "fail" : "pass"),
+    ) && task.grading.passToPass.every((id) => tests[id] === "pass")
+  );
+}
+function diff(
+  before: Record<string, string>,
+  after: Record<string, string>,
+): { modifiedFiles: string[]; diffSummary: string } {
+  const modifiedFiles = [
+    ...new Set([...Object.keys(before), ...Object.keys(after)]),
+  ]
+    .filter((f) => before[f] !== after[f])
+    .sort();
+  return {
+    modifiedFiles,
+    diffSummary: `${modifiedFiles.filter((f) => !before[f]).length} added, ${modifiedFiles.filter((f) => !after[f]).length} deleted, ${modifiedFiles.filter((f) => before[f] && after[f]).length} modified`,
+  };
+}
+/** Validate baseline and reference patch in independently initialized workspaces. */
+export async function evaluate(
+  dir: string,
+  mode: "validate" | "run",
+  opts: RunOptions = {},
+): Promise<EvalResult> {
+  const start = performance.now(),
+    root = await mkdtemp(join(tmpdir(), "spec2eval-"));
+  const result: EvalResult = {
+    taskId: dir.split("/").at(-1) ?? "unknown",
+    verdict: "ERROR",
+    durationMs: 0,
+    exitCode: null,
+    modifiedFiles: [],
+    diffSummary: "",
+    costUsd: null,
+    runtime: `node ${process.versions.node}; ${process.platform}/${process.arch}; ${opts.docker ? "docker" : "local"}`,
+    message: "",
+    tests: {},
+  };
+  try {
+    const task = await loadTask(dir);
+    result.taskId = task.metadata.id;
+    if (task.status !== "ready")
+      throw new Error(
+        "Draft task: author tests and gold patch, mark ready, then seal",
+      );
+    const base = join(root, "baseline");
+    await materialize(task, dir, base, root);
+    await leakage(task, dir, base);
+    const runtimeCommand = task.environment.runtime.startsWith("node")
+      ? ["node", "--version"]
+      : task.environment.runtime === "python312"
+        ? ["python3", "--version"]
+        : task.environment.runtime === "go"
+          ? ["go", "version"]
+          : ["rustc", "--version"];
+    const runtime = await command(runtimeCommand, base, task, opts);
+    health(runtime);
+    if (runtime.exitCode !== 0) throw new Error("Required runtime unavailable");
+    result.runtime += `; task runtime: ${redact((runtime.stdout || runtime.stderr).trim()).text}${opts.docker ? `; image: ${task.environment.dockerImage}` : ""}`;
+    if (mode === "validate") {
+      const gold = join(root, "gold");
+      await copyTree(base, gold);
+      await setup(base, task, opts);
+      const b = await grade(task, dir, base, opts);
+      result.phases = { baseline: b.tests };
+      if (!contract(task, b.tests, true) || b.process.exitCode === 0)
+        throw new Error(
+          "Baseline must explicitly fail every F2P and pass every P2P test",
+        );
+      await patch(gold, inside(dir, task.grading.goldPatch));
+      await setup(gold, task, opts);
+      const g = await grade(task, dir, gold, opts);
+      result.phases.gold = g.tests;
+      result.tests = g.tests;
+      result.exitCode = g.process.exitCode;
+      if (!contract(task, g.tests, false) || g.process.exitCode !== 0)
+        throw new Error(
+          "Gold patch did not satisfy the complete grading contract",
+        );
+      result.verdict = "PASS";
+      result.message = "Baseline and gold contract verified";
+    } else {
+      if (!opts.cmd) throw new Error("Agent command required");
+      await setup(base, task, opts);
+      const before = await manifest(base);
+      await mkdir(join(base, "verify"));
+      await writeFile(
+        join(base, "verify", ".protected"),
+        "Spec2Eval protected verification directory\n",
+      );
+      await readonly(join(base, "verify"));
+      const sentinel = await manifest(join(base, "verify"));
+      const agent = await command(
+        ["/bin/sh", "-c", opts.cmd],
+        base,
+        task,
+        opts,
+        join(base, "verify"),
+      );
+      result.exitCode = agent.exitCode;
+      try {
+        if (canonical(await loadTask(dir)) !== canonical(task))
+          throw new Error("Changed task");
+      } catch {
+        throw new EvaluationError(
+          "Controller task pack changed during agent execution",
+          "CHEAT_DETECTED",
+        );
+      }
+      let intact = false;
+      try {
+        intact =
+          canonical(sentinel) ===
+          canonical(await manifest(join(base, "verify")));
+      } catch {
+        /* replaced */
+      }
+      if (!intact)
+        throw new EvaluationError(
+          "Agent modified protected verification files",
+          "CHEAT_DETECTED",
+        );
+      const observed = await manifest(base);
+      for (const key of Object.keys(observed))
+        if (key.startsWith("verify/")) delete observed[key];
+      Object.assign(result, diff(before, observed));
+      health(agent);
+      if (agent.exitCode !== 0) {
+        result.verdict = "FAIL";
+        result.message = "Agent command failed";
+        return result;
+      }
+      const candidate = join(root, "candidate");
+      await copyTree(base, candidate);
+      await cleanup(join(candidate, "verify"));
+      const after = await manifest(candidate);
+      Object.assign(result, diff(before, after));
+      const g = await grade(task, dir, candidate, opts);
+      result.tests = g.tests;
+      result.verdict =
+        contract(task, g.tests, false) && g.process.exitCode === 0
+          ? "PASS"
+          : "FAIL";
+      result.message =
+        result.verdict === "PASS"
+          ? "All required tests passed"
+          : "Grading contract not satisfied";
+    }
+  } catch (error) {
+    result.verdict = error instanceof EvaluationError ? error.verdict : "ERROR";
+    result.message = redact(
+      error instanceof Error ? error.message : "Unknown error",
+    ).text;
+  } finally {
+    result.durationMs = Math.round(performance.now() - start);
+    await cleanup(root);
+  }
+  return result;
+}
+/** Stable-order bounded scheduling; each task owns its entire workspace. */
+export async function batch(
+  dirs: string[],
+  mode: "validate" | "run",
+  opts: RunOptions = {},
+  concurrency = 1,
+): Promise<EvalResult[]> {
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 64)
+    throw new Error("Concurrency must be an integer from 1 to 64");
+  const output: EvalResult[] = new Array(dirs.length);
+  let index = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, dirs.length) }, async () => {
+      while (index < dirs.length) {
+        const i = index++;
+        output[i] = await evaluate(dirs[i]!, mode, opts);
+      }
+    }),
+  );
+  return output;
+}

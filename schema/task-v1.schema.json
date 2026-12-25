@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "ready"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ]
+        },
+        "tags": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "typescript",
+            "javascript",
+            "python",
+            "go",
+            "rust"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "agenttape",
+            "git-commit",
+            "manual"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "difficulty",
+        "tags",
+        "language",
+        "source",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "fixturePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "repoUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "baseCommit": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|snapshot:[a-f0-9]{64}|DRAFT)$"
+        },
+        "runtime": {
+          "type": "string",
+          "enum": [
+            "node22",
+            "node24",
+            "python312",
+            "go",
+            "rust"
+          ]
+        },
+        "setupCommands": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "minItems": 1,
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 8192
+            }
+          }
+        },
+        "dockerImage": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/:@-]{0,250}$"
+        }
+      },
+      "required": [
+        "baseCommit",
+        "runtime",
+        "setupCommands"
+      ],
+      "additionalProperties": false
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "grading": {
+      "type": "object",
+      "properties": {
+        "testCommand": {
+          "minItems": 1,
+          "maxItems": 128,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 8192
+          }
+        },
+        "reporter": {
+          "type": "string",
+          "enum": [
+            "json",
+            "jest",
+            "junit",
+            "go",
+            "rust"
+          ]
+        },
+        "resultFile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "failToPass": {
+          "minItems": 1,
+          "maxItems": 10000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "passToPass": {
+          "maxItems": 10000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "goldPatch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "testPatch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 3600000
+        }
+      },
+      "required": [
+        "testCommand",
+        "reporter",
+        "resultFile",
+        "failToPass",
+        "passToPass",
+        "goldPatch",
+        "timeoutMs"
+      ],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "importedFrom": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "contextFile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "redaction": {
+          "type": "object",
+          "properties": {
+            "replacements": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "replacements"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "integrity": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "sha256"
+        },
+        "definition": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "required": [
+        "algorithm",
+        "definition",
+        "files"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "status",
+    "metadata",
+    "environment",
+    "problem",
+    "grading",
+    "provenance",
+    "integrity"
+  ],
+  "additionalProperties": false
+}
