@@ -14,4 +14,4 @@ export {
   type GitImportOptions,
 } from "./generators.js";
 export { parseResults, type TestStatus } from "./reporters.js";
-export { report } from "./report.js";
+export { report, summarize, type ReportSummary } from "./report.js";
