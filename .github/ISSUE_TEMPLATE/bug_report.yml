@@ -1,0 +1,21 @@
+name: Bug report
+description: Report incorrect behavior with a minimal reproduction
+title: "bug: "
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction and redacted output
+      description: Include commands, runtime versions and task schema version. Never paste credentials or private tapes.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Spec2Eval version or commit

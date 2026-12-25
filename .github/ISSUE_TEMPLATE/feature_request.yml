@@ -1,0 +1,13 @@
+name: Feature request
+description: Propose a concrete evaluation workflow improvement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Engineering problem and desired behavior
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and compatibility considerations
