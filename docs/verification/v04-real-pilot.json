@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-26",
+  "kind": "real-local-model-pilot",
+  "inferenceWorkflow": "https://github.com/waqas-rashid1/spec2eval/actions/runs/51839786370",
+  "gradingWorkflow": "https://github.com/waqas-rashid1/spec2eval/actions/runs/51840906833",
+  "inferenceCommit": "47c02f77001f97ef4a0159138f266c2d16f38b75",
+  "gradingCommit": "a9a60828441b0ee7ed17105c1fcfdac72a0666f3",
+  "providerSpendUsd": 0,
+  "sandbox": "gVisor runsc on ephemeral standard GitHub-hosted Ubuntu 24.04 VMs; offline candidate and verifier containers",
+  "models": [
+    {
+      "profile": "qwen-0-5b",
+      "model": {
+        "name": "Qwen2.5-Coder-0.5B-Instruct Q4_K_M",
+        "revision": "ebb2015119c907b064c512bf053e945850b5875f",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/ebb2015119c907b064c512bf053e945850b5875f/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+        "sha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32"
+      },
+      "runtime": {
+        "revision": "7b923e60af99239b876f33c192b736623ab573cf",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-x64.tar.gz",
+        "sha256": "20bc773e5520fd593df1cd7f51d9845f4b7e565296fbda940db739727358ba83",
+        "directory": "llama-b13368"
+      },
+      "sampling": {
+        "temperature": 0,
+        "seed": 42,
+        "contextTokens": 8192,
+        "maxOutputTokens": 1536,
+        "maxContextCharacters": 20000,
+        "timeoutSeconds": 300
+      },
+      "attempts": 10,
+      "verdicts": {
+        "FAIL": 10
+      },
+      "generationDurationMs": 231805,
+      "replayAndGradeDurationMs": 7670,
+      "failureCategories": {
+        "Search text must match exactly once": 6,
+        "invalid JSON": 2,
+        "no-op replacement; grading failed": 2
+      },
+      "perTask": [
+        {
+          "taskId": "mi-empty-interleave",
+          "category": "Search text must match exactly once"
+        },
+        {
+          "taskId": "mi-empty-split",
+          "category": "Search text must match exactly once"
+        },
+        {
+          "taskId": "mi-falsey-exception",
+          "category": "Search text must match exactly once"
+        },
+        {
+          "taskId": "mi-falsey-key",
+          "category": "invalid JSON"
+        },
+        {
+          "taskId": "mi-falsey-validator",
+          "category": "Search text must match exactly once"
+        },
+        {
+          "taskId": "mi-large-range",
+          "category": "no-op replacement; grading failed"
+        },
+        {
+          "taskId": "mi-negative-sliced",
+          "category": "Search text must match exactly once"
+        },
+        {
+          "taskId": "mi-replace-empty",
+          "category": "Search text must match exactly once"
+        },
+        {
+          "taskId": "mi-seek-past-end",
+          "category": "invalid JSON"
+        },
+        {
+          "taskId": "mi-zero-cache-peek",
+          "category": "no-op replacement; grading failed"
+        }
+      ],
+      "originalCandidatesUnchanged": true,
+      "candidatesSha256": "046ec71a1d6d6421e6929924a0a6bf233cc4db53c1961d39cb4fd9c1f3414497"
+    },
+    {
+      "profile": "qwen-1-5b",
+      "model": {
+        "name": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+        "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/f86cb2c1fa58255f8052cc32aeede1b7482d4361/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+        "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046"
+      },
+      "runtime": {
+        "revision": "7b923e60af99239b876f33c192b736623ab573cf",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-x64.tar.gz",
+        "sha256": "20bc773e5520fd593df1cd7f51d9845f4b7e565296fbda940db739727358ba83",
+        "directory": "llama-b13368"
+      },
+      "sampling": {
+        "temperature": 0,
+        "seed": 42,
+        "contextTokens": 8192,
+        "maxOutputTokens": 1536,
+        "maxContextCharacters": 20000,
+        "timeoutSeconds": 300
+      },
+      "attempts": 10,
+      "verdicts": {
+        "FAIL": 10
+      },
+      "generationDurationMs": 886232,
+      "replayAndGradeDurationMs": 6609,
+      "failureCategories": {
+        "Malformed edit": 5,
+        "invalid JSON": 1,
+        "valid replacement; grading failed": 4
+      },
+      "perTask": [
+        {
+          "taskId": "mi-empty-interleave",
+          "category": "Malformed edit"
+        },
+        {
+          "taskId": "mi-empty-split",
+          "category": "invalid JSON"
+        },
+        {
+          "taskId": "mi-falsey-exception",
+          "category": "valid replacement; grading failed"
+        },
+        {
+          "taskId": "mi-falsey-key",
+          "category": "Malformed edit"
+        },
+        {
+          "taskId": "mi-falsey-validator",
+          "category": "valid replacement; grading failed"
+        },
+        {
+          "taskId": "mi-large-range",
+          "category": "Malformed edit"
+        },
+        {
+          "taskId": "mi-negative-sliced",
+          "category": "Malformed edit"
+        },
+        {
+          "taskId": "mi-replace-empty",
+          "category": "valid replacement; grading failed"
+        },
+        {
+          "taskId": "mi-seek-past-end",
+          "category": "valid replacement; grading failed"
+        },
+        {
+          "taskId": "mi-zero-cache-peek",
+          "category": "Malformed edit"
+        }
+      ],
+      "originalCandidatesUnchanged": true,
+      "candidatesSha256": "e2b3643ddf0dab45d062461f4ec8f8eabb801392d30ecf5b0497b07353c25db8"
+    }
+  ],
+  "limitations": [
+    "One greedy sample per task, no IID confidence intervals or significance claims",
+    "A public single-project Python convenience sample; unknown training contamination",
+    "Small models with a generic source retriever and exact-edit adapter, not full coding agents",
+    "Inference timing is separate from replay and grading",
+    "Original responses preserved through an infrastructure retry; no resampling or human repair",
+    "Independent human maintainer corpus approval is still absent"
+  ]
+}

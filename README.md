@@ -7,7 +7,7 @@
 
 Build a benchmark from your own engineering failures. Prove that each bug test fails on the baseline and passes with the reference fix. Then give an agent the baseline, withhold the reference fix and hidden tests, and grade its changes in a fresh workspace.
 
-Spec2Eval **v0.4.0** adds a $0 local-model pilot, GitHub-hosted worker orchestration with gVisor, a merged-PR draft workflow, and stricter run/budget integrity checks. Ten attributed bugfix tasks include baseline/reference-fix evidence. See [zero-cost operation](docs/zero-cost-pilot.md) and the [detailed review](docs/reviews/v0.4.md).
+Spec2Eval **v0.4.0** adds a $0 local-model pilot, GitHub-hosted worker orchestration with gVisor, a merged-PR draft workflow, and stricter run/budget integrity checks. Ten attributed bugfix tasks include baseline/reference-fix evidence. The [completed real-model pilot](docs/reviews/real-pilot-v0.4.md) records 0/10 solved for each small-model configuration, with no runner errors; this is a negative configuration result, not a broad model ranking. See [zero-cost operation](docs/zero-cost-pilot.md) and the [detailed review](docs/reviews/v0.4.md).
 
 Existing task/result formats remain readable. Imports still require review; a recording or PR alone cannot establish a trustworthy benchmark. See the [threat model](SECURITY.md).
 

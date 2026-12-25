@@ -2,6 +2,8 @@
 
 This workflow uses Qwen2.5-Coder 0.5B and 1.5B Instruct Q4_K_M through a checksum-pinned llama.cpp CPU binary. It makes no paid API calls and receives no provider keys. `scripts/local-pilot/assets.json` pins model revisions, SHA-256 digests, runtime, decoding settings, context and output limits. The models are from [Qwen's official GGUF repositories](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF); the runtime is from [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13368).
 
+The [completed pilot report](reviews/real-pilot-v0.4.md) records the observed results and limitations.
+
 ## What is being compared
 
 Each configuration receives the same ten solution-free problem statements and baseline source. A generic Python AST retriever selects up to five definitions matching the prompt, within 20,000 characters. Each model gets one fresh greedy turn and returns exact text replacements. No model response is repaired by a human. Malformed or syntactically invalid replacements are failed attempts, not silently retried until they pass.

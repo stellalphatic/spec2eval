@@ -1,6 +1,8 @@
 # Releasing Spec2Eval
 
-The source tree prepares v0.4.0. Building a tarball or pushing code does not publish it. The publisher account for the initial release is `waqas-rashid`; confirm `npm whoami` and registry ownership before publishing. Registry availability and successful publication must be verified, not inferred from a local tarball.
+Version **0.4.0 is published on npm** by `waqas-rashid`. A fresh registry install reports 0.4.0, and the registry's SHA-512 integrity matches the exact tested tarball built from commit `e6074fb3ece95527c91ff1bf14f67f560aec2dc6`. See [publication evidence](verification/v04-review.json). This initial release used authenticated CLI publication; it does not claim OIDC provenance. Later result-documentation commits do not change the already published tarball.
+
+For subsequent releases, confirm `npm whoami` and registry ownership before publishing. Building a tarball or pushing code does not publish it; verify registry availability and the installed artifact after publication.
 
 ## Prepare and verify
 
@@ -17,6 +19,8 @@ Select one canonical publishing repository. `package.json` currently identifies 
 The maintainer needs an npm account with permission to publish the selected package name. For a first package, establish package ownership through npm's supported initial-publication flow, then configure the trusted publisher in package settings. Do not assume that a repository collaborator automatically has npm permissions.
 
 Configure the canonical repository's `release.yml` as the npm trusted publisher, with environment `npm-release` and direct publishing allowed. Configure that GitHub environment with maintainer approval and deployment restricted to `main`. The publish job has `id-token: write`, uses a GitHub-hosted runner, checks npm OIDC support, and publishes with provenance. It publishes the exact verified tarball artifact with lifecycle scripts disabled and contains no long-lived npm token. See [npm's trusted publishing requirements](https://docs.npmjs.com/trusted-publishers/) for account-side setup.
+
+**Account-side setup remains open:** the upstream default branch is still `feat/spec2eval-v1-core`, and it has no release environment configured. The current GitHub account has WRITE but not ADMIN access there, so the upstream owner must select `main` and configure the environment. npm also requires fresh account authentication to inspect or configure trusted-publisher settings. The successful CLI release does not complete these administration steps.
 
 After the package and environment are configured, dispatch **Package release** on `main` with the exact version and `publish` true. A failed publish is not a release. Verify the registry version and provenance, then create the matching version tag/release notes from the published commit. Do not overwrite an existing published version.
 

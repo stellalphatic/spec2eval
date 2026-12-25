@@ -10,13 +10,13 @@
 - Per-task Wilson intervals and unbiased pass@k under an explicit caller-declared IID assumption, with invalid-sample suppression.
 - Durable conservative run-budget reservations independent of agent-reported usage. Provider billing enforcement remains external.
 - Deterministic task sharding, strict full-coverage merge, agent/private JSONL export and synthetic scaling scripts. These are building blocks, not a managed distributed queue.
-- Package smoke tests, manual provenance release automation and a complete pilot tutorial.
+- Published npm package `spec2eval@0.4.0`, fresh registry install and exact tarball integrity verification, package smoke tests and a complete pilot tutorial. OIDC release automation still requires account-side setup.
 
 ## Required before a real performance claim
 
 1. Independent maintainer review of the ten-task corpus; diversify beyond one public Python library and assess possible contamination.
-2. A completed matched real-model run with pinned configurations and explicit spending policy. v0.4 supplies a two-configuration, zero-dollar local-model workflow; its recorded results define the claim.
-3. Run matched experiments, inspect failures/invalid attempts, retain inputs and document sampling assumptions before statistical interpretation.
+2. Expand beyond the completed two-configuration, zero-dollar pilot before making broader performance claims. Both small-model configurations solved 0/10 tasks; the records support that narrow observation.
+3. Use an appropriate repeated-sampling design and document assumptions before statistical interpretation. The completed pilot retained and inspected every response, but one greedy sample per task does not justify IID confidence intervals or useful pass@k estimates.
 
 ## v0.4 additions
 
@@ -25,7 +25,7 @@
 - Label-triggered and manual merged-PR draft import automation without executing imported source.
 - Stronger manifest/input/run/budget checks and a [detailed implementation review](reviews/v0.4.md).
 
-See [zero-cost operation](zero-cost-pilot.md) for the exact supported workflow and execution evidence. Workflow installation is not itself proof of a successful cloud run.
+See [zero-cost operation](zero-cost-pilot.md) for the exact supported workflow and execution evidence. The [completed pilot](reviews/real-pilot-v0.4.md) provides actual cloud-worker evidence: 20 real model attempts, zero runner errors, and 0/10 tasks solved by each configuration.
 
 ## Remaining boundaries requiring separate evidence or access
 

@@ -1,14 +1,14 @@
 {
   "reviewDate": "2026-12-26",
-  "implementationCommit": "47c02f77001f97ef4a0159138f266c2d16f38b75",
+  "implementationCommit": "e6074fb3ece95527c91ff1bf14f67f560aec2dc6",
   "nativeCI": {
-    "url": "https://github.com/waqas-rashid1/spec2eval/actions/runs/51839719670",
+    "url": "https://github.com/waqas-rashid1/spec2eval/actions/runs/51841377836",
     "tests": 83,
     "pass": 83,
     "fail": 0,
     "skipped": 0
   },
-  "upstreamCI": "https://github.com/stellalphatic/spec2eval/actions/runs/51839726079",
+  "upstreamCI": "https://github.com/stellalphatic/spec2eval/actions/runs/51841383038",
   "pythonAdapterTests": 4,
   "productionDependencyAudit": {
     "knownAdvisories": 0,
@@ -19,5 +19,22 @@
     "status": "success"
   },
   "independentMaintainerReview": "not supplied",
-  "paidProviderGateway": "not implemented; pilot uses zero-dollar local inference"
+  "paidProviderGateway": "not implemented; pilot uses zero-dollar local inference",
+  "profileHelperTests": 1,
+  "publication": {
+    "version": "0.4.0",
+    "publisher": "waqas-rashid",
+    "integrity": "sha512-yYFrw/FkjGKQU4RRC6fQkAp46zCbtnhmn51oRL6c8SvVikEyTwnpYqECf+XHRcW12neIwc/hlIbJKqGoW/fgyw==",
+    "registry": "https://registry.npmjs.org",
+    "sourceCommit": "e6074fb3ece95527c91ff1bf14f67f560aec2dc6",
+    "freshRegistryInstall": true,
+    "installedVersion": "0.4.0",
+    "registryIntegrityMatchesTestedTarball": true,
+    "installedCorpusStaticChecksPassed": 10,
+    "installedProfileHelperTestsPassed": 1,
+    "installedPythonAdapterTestsPassed": 4,
+    "method": "authenticated npm CLI; no OIDC provenance claim"
+  },
+  "realPilot": "https://github.com/waqas-rashid1/spec2eval/actions/runs/51840906833",
+  "trustedPublishing": "not configured in this session; npm requires account authentication and upstream administration is unavailable"
 }
