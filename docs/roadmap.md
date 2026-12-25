@@ -6,7 +6,7 @@
 - Static authoring checks, exact test-path imports, draft PR import and execution-based F2P/P2P ID discovery.
 - Ten real MIT-licensed more-itertools bugfix tasks, pinned parent/fix commits, original regression tests, licenses and baseline/reference-fix evidence: 18 F2P and 117 P2P identities, passing locally and in Docker.
 - Durable repeated experiments, cancellation, guarded resume, comparisons and CI regression thresholds.
-- Offline Docker profile execution with isolated declared inputs and explicit installed-runsc selection. Standard runc is tested; gVisor provisioning is not implemented or tested on the current host.
+- Offline Docker profile execution with isolated declared inputs and explicit installed-runsc selection. Standard runc is tested locally; the v0.4 remote pilot provisions pinned gVisor on ephemeral GitHub VMs and verifies its isolation probes.
 - Per-task Wilson intervals and unbiased pass@k under an explicit caller-declared IID assumption, with invalid-sample suppression.
 - Durable conservative run-budget reservations independent of agent-reported usage. Provider billing enforcement remains external.
 - Deterministic task sharding, strict full-coverage merge, agent/private JSONL export and synthetic scaling scripts. These are building blocks, not a managed distributed queue.

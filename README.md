@@ -13,7 +13,7 @@ Existing task/result formats remain readable. Imports still require review; a re
 
 ## Five-minute quickstart
 
-Requires Linux/macOS, Node.js 22+, npm, Git, and Python 3.12+ for the Python starter. Windows requires WSL. The npm package has not been published; install from this repository:
+Requires Linux/macOS, Node.js 22+, npm, Git, and Python 3.12+ for the Python starter. Windows requires WSL. Install the release with `npm install -g spec2eval@0.4.0`, or build from source:
 
 ```sh
 git clone --branch main https://github.com/stellalphatic/spec2eval.git
@@ -102,7 +102,7 @@ The AgentTape bridge uses the published `@agent-tape/core@0.1.1` parser. It acce
 
 ## Compared with SWE-bench
 
-| Dimension | SWE-bench / Verified | Spec2Eval v0.3 |
+| Dimension | SWE-bench / Verified | Spec2Eval v0.4 |
 | --- | --- | --- |
 | Primary input | Curated repository issues and fixes | Your git fixes and AgentTape failures |
 | Dataset lifecycle | Published evaluation datasets | Continuously authored task packs |

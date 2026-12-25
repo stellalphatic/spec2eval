@@ -1,8 +1,10 @@
-# v0.3 pilot workflows and limits
+# Pilot authoring, statistics and distribution
+
+For the v0.4 real local-model workflow, managed queue and remote gVisor workers, see [zero-cost operation](zero-cost-pilot.md).
 
 The source contains ten real bugfix tasks in `pilot/more-itertools`. Each uses a pinned upstream parent, original upstream tests, a source-only upstream reference patch, and MIT license copies. All ten passed baseline/reference-fix validation locally and with the pinned Python Docker image. The corpus contains 18 fail-to-pass and 117 pass-to-pass test identities.
 
-This is a convenience sample from one public Python library. Related tasks are not independent domains; fixes may already be in model training data. Source/test inspection and executable contracts are complete, but independent maintainer review and two real-agent configurations are still needed. There is no real-agent score yet.
+This is a convenience sample from one public Python library. Related tasks are not independent domains; fixes may already be in model training data. Source/test inspection and executable contracts are complete; independent maintainer review remains necessary. The v0.4 workflow supplies two pinned local-model configurations. Performance claims must refer to completed run evidence.
 
 ## Run the real corpus
 
@@ -36,7 +38,7 @@ node dist/cli.js experiment TASKS --profiles AGENTS.yaml --agent AGENT --docker 
 
 Each task still needs an appropriate pinned image containing its runtime and the chosen agent executable/dependencies. Only declared profile inputs are copied into a read-only `/agent-inputs` mount. `{profileDir}` command references are mapped there. Inputs outside this declaration are unavailable. Shell scripts should be launched through their interpreter. Setup, agent and grading use separate containers; the original task pack and Docker socket are not mounted.
 
-This mode is offline and rejects credential variables. It is useful for agents baked into images, not cloud-API agents. `runsc` is selected explicitly and errors if unavailable; our host and ordinary CI only exercised runc. No remote VM worker was provisioned. Run the controller on a dedicated worker with local Docker; remote Docker bind mounts are unsupported. A hostile-agent service still needs independent assertions, controlled network access, provider isolation and operational hardening.
+This mode is offline and rejects credential variables. It is useful for agents baked into images, not cloud-API agents. `runsc` is selected explicitly and errors if unavailable; the developer host and ordinary CI exercise runc; the optional v0.4 workflow provisions remote gVisor workers. Run the controller on a dedicated worker with local Docker; remote Docker bind mounts are unsupported. A hostile-agent service still needs independent assertions, controlled network access, provider isolation and operational hardening.
 
 ## Statistical reports
 
