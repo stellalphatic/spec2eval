@@ -18,6 +18,7 @@ Primary sources: [SWE-bench harness](https://www.swebench.com/SWE-bench/api/harn
 - Full CI native/container job: **46 passed, 0 failed, 0 skipped**. This includes actual pytest JUnit, Go JSON and stable Cargo/libtest output.
 - Ordinary CI quality jobs: 40 passed, 6 environment-specific tests skipped; the dedicated job runs all six.
 - [Verified CI run](https://github.com/stellalphatic/spec2eval/actions/runs/51776844226) tested implementation commit `9d76041dee226e1befdb0374879cf0d69f334c3b`. [Machine-readable CI summary](verification/ci-summary.json).
+- Generated npm tarball: installed in a clean temporary project; its packaged CLI validated all five bundled tasks successfully. The tarball is built, not published to npm.
 - All five task packs validate locally and in independent Docker baseline/gold containers. **9 F2P assertions fail on baseline, 17 P2P assertions pass on baseline, and all 26 pass on gold.**
 - Runner coverage includes unchanged-candidate failure, source-only candidate success, absent gold/tests/history during agent execution, protected-file mutation and removal, stale report removal, process timeout, nonzero agent exit, missing test IDs, invalid gold, leakage, symlinks, integrity changes, bounded output, secret environment omission, malformed reporter data and Unicode output boundaries.
 
@@ -58,7 +59,7 @@ One npm package, with five runtime dependencies: AgentTape core, Commander, YAML
 - `feat/spec2eval-v1-core`: architecture, schema, importers, runner, CLI, initial exports, starter pack and CI. The first published branch became the default branch because the repository was empty.
 - [PR #1 — starter task edge cases](https://github.com/stellalphatic/spec2eval/pull/1): `feat/starter-pack-edge-cases` → `feat/spec2eval-v1-core`.
 - [PR #2 — report exporter](https://github.com/stellalphatic/spec2eval/pull/2): `feat/report-exporter` → `feat/starter-pack-edge-cases`.
-- `docs/launch-verification`: this report, reproducible benchmark and captured verification artifacts, stacked on the report exporter.
+- [PR #3 — launch verification](https://github.com/stellalphatic/spec2eval/pull/3): `docs/launch-verification` → `feat/report-exporter`; this report, reproducible benchmark and captured verification artifacts, stacked on the report exporter.
 
 The available GitHub CLI identity is **waqas-rashid1**, with push access but no repository administration permission. The connector identity has read-only access. All published commit author/committer metadata truthfully uses the authenticated collaborator account; no owner or collaborator contribution was fabricated.
 
