@@ -1,0 +1,4 @@
+# Unified patches contain required whitespace-only context lines.
+*.patch -whitespace
+# Preserve upstream corpus attribution without counting it as implementation code.
+pilot/more-itertools/** linguist-vendored

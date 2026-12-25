@@ -8,6 +8,7 @@ import { batch } from "./runner.js";
 import { report } from "./report.js";
 import { redact } from "./redact.js";
 import { experimentCommands } from "./commands.js";
+import { readinessCommands } from "./readiness-commands.js";
 import { loadRun, runResults } from "./experiments.js";
 import { VERSION } from "./version.js";
 import { z } from "zod";
@@ -33,6 +34,7 @@ const output = (data: unknown, json: boolean): void => {
         : JSON.stringify(data, null, 2) + "\n",
   );
 };
+readinessCommands(cli, output);
 cli
   .command("init")
   .argument("[dir]", "New task directory", "my-task")

@@ -76,6 +76,19 @@ export const taskSchema = z
         "Test IDs must be unique and disjoint",
       ),
     provenance: z.strictObject({
+      allowedBaselineOverlaps: z
+        .array(
+          z.strictObject({
+            path: safePath.refine(
+              (p) => p !== "TASK.md",
+              "Problem prompts cannot allow solution overlap",
+            ),
+            snippetSha256: digest,
+            reason: z.string().min(1).max(500),
+          }),
+        )
+        .max(100)
+        .optional(),
       importedFrom: z.string().max(1024).optional(),
       contextFile: safePath.optional(),
       redaction: z

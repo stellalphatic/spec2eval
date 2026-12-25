@@ -7,12 +7,13 @@ import {
   rm,
   truncate,
   writeFile,
+  mkdtemp,
 } from "node:fs/promises";
-import { hostname } from "node:os";
+import { hostname, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { canonical, loadTask, sha256 } from "./files.js";
+import { canonical, inside, loadTask, sha256 } from "./files.js";
 import {
   agentProfileSchema,
   loadProfile,
@@ -23,6 +24,7 @@ import {
 import { evaluate, type RunOptions } from "./runner.js";
 import { resultSchema, type EvalResult } from "./schema.js";
 import { VERSION } from "./version.js";
+import { openBudget } from "./budget.js";
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const taskRefSchema = z.strictObject({
@@ -56,8 +58,32 @@ export const runManifestSchema = z
     concurrency: z.number().int().min(1).max(16),
     seed: z.number().int().min(0).max(0xffffffff),
     docker: z.boolean(),
+    maxRunCostUsd: z.number().positive().max(1000000).optional(),
+    sandboxRuntime: z.enum(["runc", "runsc"]).optional(),
+    shard: z
+      .strictObject({
+        index: z.number().int().positive(),
+        count: z.number().int().min(1).max(10000),
+        taskSetHash: digest,
+      })
+      .refine((s) => s.index <= s.count)
+      .optional(),
   })
   .superRefine((m, c) => {
+    if (m.sandboxRuntime && !m.docker)
+      c.addIssue({
+        code: "custom",
+        message: "Sandbox runtime requires Docker",
+      });
+    if (
+      m.maxRunCostUsd !== undefined &&
+      m.agent.profile.maxCostUsd === undefined
+    )
+      c.addIssue({
+        code: "custom",
+        message:
+          "Run reservation budget requires an agent-enforced per-attempt maxCostUsd",
+      });
     if (
       new Set(m.tasks.map((t) => t.id)).size !== m.tasks.length ||
       m.tasks.length * m.attemptsPerTask > 10000
@@ -128,9 +154,10 @@ export async function loadRun(dir: string): Promise<SavedRun> {
   const interruptedTail = boundary !== raw.length;
   const attempts: Attempt[] = [];
   const seen = new Set<string>();
+  const taskById = new Map(manifest.tasks.map((t) => [t.id, t]));
   for (const line of raw.slice(0, boundary).split("\n").filter(Boolean)) {
     const attempt = attemptSchema.parse(JSON.parse(line));
-    const task = manifest.tasks.find((t) => t.id === attempt.result.taskId);
+    const task = taskById.get(attempt.result.taskId);
     if (
       !task ||
       task.version !== attempt.taskVersion ||
@@ -226,6 +253,9 @@ export interface ExperimentOptions {
   concurrency?: number;
   seed?: number;
   docker?: boolean;
+  maxRunCostUsd?: number;
+  sandboxRuntime?: "runc" | "runsc";
+  shard?: RunManifest["shard"];
   signal?: AbortSignal;
 }
 /** Create a new no-clobber experiment; completed attempts are durable JSONL records. */
@@ -235,10 +265,12 @@ export async function experiment(
 ): Promise<SavedRun> {
   const agent = await loadProfile(options.profilesFile, options.agent);
   profileEnvironment(agent);
-  if (options.docker)
+  if (options.docker && agent.profile.env.length)
     throw new Error(
-      "Profile experiments currently use local agents. Offline Docker remains available through run/validate --docker",
+      "Offline Docker experiments do not accept credential environment variables",
     );
+  if (options.sandboxRuntime && !options.docker)
+    throw new Error("Sandbox runtime requires --docker");
   const manifest = runManifestSchema.parse({
     schemaVersion: 1,
     id: randomUUID(),
@@ -260,7 +292,14 @@ export async function experiment(
     attemptsPerTask: options.attempts ?? 1,
     concurrency: options.concurrency ?? 1,
     seed: options.seed ?? 0,
-    docker: false,
+    docker: !!options.docker,
+    ...(options.maxRunCostUsd !== undefined
+      ? { maxRunCostUsd: options.maxRunCostUsd }
+      : {}),
+    ...(options.sandboxRuntime
+      ? { sandboxRuntime: options.sandboxRuntime }
+      : {}),
+    ...(options.shard ? { shard: options.shard } : {}),
   });
   const dir = resolve(options.out);
   for (const t of manifest.tasks)
@@ -275,6 +314,11 @@ export async function experiment(
       flag: "wx",
       mode: 0o600,
     });
+    if (manifest.maxRunCostUsd !== undefined)
+      await writeFile(join(dir, "budget.jsonl"), "", {
+        flag: "wx",
+        mode: 0o600,
+      });
     return await executeRun(dir, agent, options.signal);
   } finally {
     await unlock();
@@ -324,8 +368,8 @@ async function executeRun(
   let saved = await loadRun(dir);
   const m = saved.manifest,
     secrets = profileEnvironment(agent);
-  if (m.docker)
-    throw new Error("Profile experiments currently require local mode");
+  if (m.docker && agent.profile.env.length)
+    throw new Error("Offline Docker experiments do not accept credentials");
   for (const t of m.tasks)
     if ((await taskRef(t.path)).version !== t.version)
       throw new Error(`Task ${t.id} changed; start a new experiment`);
@@ -337,7 +381,11 @@ async function executeRun(
     );
     saved = await loadRun(dir);
   }
-  const opts: RunOptions = { ...(signal ? { signal } : {}) };
+  const opts: RunOptions = {
+    docker: m.docker,
+    ...(m.sandboxRuntime ? { sandboxRuntime: m.sandboxRuntime } : {}),
+    ...(signal ? { signal } : {}),
+  };
   const validationPath = join(dir, "validation.json");
   const validationSchema = z.array(
     z.strictObject({ taskVersion: digest, result: resultSchema }),
@@ -371,6 +419,10 @@ async function executeRun(
       "Baseline/gold validation failed; inspect validation.json, repair the task, then start a new experiment",
     );
   const done = new Set(saved.attempts.map((a) => a.id));
+  const budget =
+    m.maxRunCostUsd !== undefined
+      ? await openBudget(dir, m.maxRunCostUsd, m.agent.profile.maxCostUsd!)
+      : undefined;
   const jobs = m.tasks
     .flatMap((task) =>
       Array.from({ length: m.attemptsPerTask }, (_, i) => ({
@@ -402,18 +454,43 @@ async function executeRun(
               throw new Error(`Task ${task.id} changed during the experiment`);
             const requestedSeed = seedFor(m, task.id, index),
               startedAt = new Date().toISOString();
-            const result = await evaluate(task.path, "run", {
-              ...opts,
-              agentCommand: agent.command,
-              agentTimeoutMs: agent.profile.timeoutMs,
-              agentEnv: {
-                ...secrets,
-                SPEC2EVAL_SEED: String(requestedSeed),
-                SPEC2EVAL_ATTEMPT: String(index),
-                SPEC2EVAL_USAGE_FILE: ".spec2eval-usage.json",
-              },
-              usageFile: ".spec2eval-usage.json",
-            });
+            await budget?.reserve(`${task.id}:${index}`);
+            const inputDir = m.docker
+              ? await mkdtemp(join(tmpdir(), "spec2eval-agent-inputs-"))
+              : undefined;
+            let result: EvalResult;
+            try {
+              if (inputDir)
+                for (const path of Object.keys(agent.inputDigests)) {
+                  const source = inside(dirname(agent.path), path),
+                    target = inside(inputDir, path);
+                  const bytes = await readFile(source);
+                  if (sha256(bytes) !== agent.inputDigests[path])
+                    throw new Error("Agent input changed during copy");
+                  await mkdir(dirname(target), { recursive: true });
+                  await writeFile(target, bytes, { mode: 0o444 });
+                }
+              result = await evaluate(task.path, "run", {
+                ...opts,
+                agentCommand: inputDir
+                  ? agent.command.map((a) =>
+                      a.replaceAll(dirname(agent.path) + "/", "/agent-inputs/"),
+                    )
+                  : agent.command,
+                ...(inputDir ? { agentInputs: inputDir } : {}),
+                agentTimeoutMs: agent.profile.timeoutMs,
+                agentEnv: {
+                  ...secrets,
+                  SPEC2EVAL_SEED: String(requestedSeed),
+                  SPEC2EVAL_ATTEMPT: String(index),
+                  SPEC2EVAL_USAGE_FILE: ".spec2eval-usage.json",
+                },
+                usageFile: ".spec2eval-usage.json",
+              });
+            } finally {
+              if (inputDir)
+                await rm(inputDir, { recursive: true, force: true });
+            }
             if (signal?.aborted) return;
             if (
               (await loadProfile(agent.path, agent.name)).fingerprint !==

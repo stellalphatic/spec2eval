@@ -1,0 +1,58 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: mi-empty-interleave
+  title: empty interleave
+  difficulty: medium
+  tags:
+    - real-bugfix
+    - more-itertools
+    - pilot
+  language: python
+  source: git-commit
+  createdAt: 2026-12-25T19:10:20.247Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:90558818d4a634c6785e73d5ab04f5ea67dca0e045daa765d1ea4a3f94166d7f
+  runtime: python312
+  setupCommands: []
+  dockerImage: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+problem: problem.md
+grading:
+  testCommand:
+    - python3
+    - verify/run.py
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - test_more.InterleaveEvenlyTests.test_no_iterables
+  passToPass:
+    - test_more.InterleaveEvenlyTests.test_argument_mismatch_raises
+    - test_more.InterleaveEvenlyTests.test_degenerate_empty
+    - test_more.InterleaveEvenlyTests.test_degenerate_one
+    - test_more.InterleaveEvenlyTests.test_equal_lengths
+    - test_more.InterleaveEvenlyTests.test_manual_lengths
+    - test_more.InterleaveEvenlyTests.test_many_iters
+    - test_more.InterleaveEvenlyTests.test_no_length_raises
+    - test_more.InterleaveEvenlyTests.test_not_proportional
+    - test_more.InterleaveEvenlyTests.test_proportional
+    - test_more.InterleaveEvenlyTests.test_three_iters
+  goldPatch: solution/gold.patch
+  timeoutMs: 30000
+provenance:
+  importedFrom: https://github.com/more-itertools/more-itertools/commit/f51a53bfd2fe9504063a33ef5f4a73e30d82d0e2
+  contextFile: provenance/source.json
+integrity:
+  algorithm: sha256
+  definition: 93ccd3f4cfa3e0a4637353e79525ba263d4746cfc747af79fc51096feeb47105
+  files:
+    fixture/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    fixture/more_itertools/__init__.py: 19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b
+    fixture/more_itertools/more.py: 95e9af91c2d706004b7a1189607e708badf702018a1386ebfc1811131ec28d18
+    fixture/more_itertools/recipes.py: e32043683f5f718de35ee4c27293f2c32f9ca6666437fe5659e68258490efb54
+    problem.md: b2960389940cb25619ae7da6542ca3f90269aa65708e7e2656847888c686521b
+    provenance/source.json: f314adc82a773b6ada3ecd80e197573a95fdde13777159c852fd1d55b590dfe5
+    solution/gold.patch: 8a0e283e297dcbb1e300ec0a87008f771dcbf2194efaca5e746a3ac3f5007698
+    verify/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    verify/run.py: d4c8746cce1f01cbb6217a15715db9699eb3ffcb68dca7fec74d38b2a995ec10
+    verify/test_more.py: 104cfa27f49775dddb99475c6c2f472b99240179cc1a5e15f81397e815b265e0

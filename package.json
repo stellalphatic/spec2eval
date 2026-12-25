@@ -1,6 +1,6 @@
 {
   "name": "spec2eval",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Turn real coding failures into sealed, reproducible evaluation tasks",
   "type": "module",
   "license": "Apache-2.0",
@@ -26,7 +26,9 @@
     "scripts",
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "pilot",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "repository": {
     "type": "git",
@@ -43,7 +45,9 @@
     "format": "prettier --write src test scripts examples/agents",
     "format:check": "prettier --check src test scripts examples/agents",
     "demo": "npm run build && node scripts/pilot.mjs",
-    "test:package": "node scripts/package-smoke.mjs"
+    "test:package": "node scripts/package-smoke.mjs",
+    "validate:pilot": "node dist/cli.js validate pilot/more-itertools --concurrency 3 --json",
+    "benchmark:records": "node scripts/scale.mjs"
   },
   "dependencies": {
     "@agent-tape/core": "0.1.1",

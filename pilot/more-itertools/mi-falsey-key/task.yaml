@@ -1,0 +1,53 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: mi-falsey-key
+  title: falsey key
+  difficulty: medium
+  tags:
+    - real-bugfix
+    - more-itertools
+    - pilot
+  language: python
+  source: git-commit
+  createdAt: 2026-12-25T19:10:13.486Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:4b31fe723530bfa96d4c8c08dc10b8d23e816137fd5bbedf6393eb50a6c72a92
+  runtime: python312
+  setupCommands: []
+  dockerImage: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+problem: problem.md
+grading:
+  testCommand:
+    - python3
+    - verify/run.py
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - test_more.AllUniqueTests.test_falsey_key_is_honoured
+  passToPass:
+    - test_more.AllUniqueTests.test_basic
+    - test_more.AllUniqueTests.test_infinite
+    - test_more.AllUniqueTests.test_key
+    - test_more.AllUniqueTests.test_non_hashable
+    - test_more.AllUniqueTests.test_partially_hashable
+  goldPatch: solution/gold.patch
+  timeoutMs: 30000
+provenance:
+  importedFrom: https://github.com/more-itertools/more-itertools/commit/71e070b35d8c136484e91189719c2a4eccd36fc3
+  contextFile: provenance/source.json
+integrity:
+  algorithm: sha256
+  definition: 2c82f7f44bdaa6b69b0b17f3e667b271ae5993627f255369e634e50dd634ce41
+  files:
+    fixture/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    fixture/more_itertools/__init__.py: 19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b
+    fixture/more_itertools/more.py: 1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e
+    fixture/more_itertools/recipes.py: ea9ac19767d3949d72bd0fc24f51aff33f24a693201b5d8e595a0d58ef8f4b1c
+    problem.md: a556730e466d1fb6900d15d6c151111c2b3f3a153a5478c80a6c65f4d54cb7b2
+    provenance/source.json: 8ae0e6b921877acc38466bb9faff70986101fe9d549f502495dae7f374f194c3
+    solution/gold.patch: 6ab8379ee90463559e8e853a6704b173cd317839cba0326065b43532bc62bd65
+    verify/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    verify/run.py: 62c86384b9aa945d334f8780b9537e016105c6749da26f9c3cee46c8fa5ad2e1
+    verify/test_more.py: 27d73da82ec2078bd9d38c1a6d3d2fe9f864d51e6584b0a9feb41ea20906dcea

@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/more-itertools/more-itertools",
+  "commit": "f51a53bfd2fe9504063a33ef5f4a73e30d82d0e2",
+  "base": "5d946b3590bfe92f1465c1b9b9830dd434745c84",
+  "license": "MIT",
+  "sourceFiles": [
+    "more_itertools/__init__.py",
+    "more_itertools/more.py",
+    "more_itertools/recipes.py"
+  ],
+  "tests": "tests/test_more.py",
+  "classes": [
+    "InterleaveEvenlyTests"
+  ],
+  "review": "Automated baseline/gold validation plus source/test inspection; independent maintainer review pending",
+  "limitations": "Single-project convenience sample; public fixes may be in model training data; related tasks are not independent benchmark domains"
+}

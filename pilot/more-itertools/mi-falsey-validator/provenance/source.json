@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/more-itertools/more-itertools",
+  "commit": "67fcf640477c78605580f5ee703a54c73c1e7a8a",
+  "base": "1ea82a711c69f590054987b5cb194157f8ce8ac4",
+  "license": "MIT",
+  "sourceFiles": [
+    "more_itertools/__init__.py",
+    "more_itertools/more.py",
+    "more_itertools/recipes.py"
+  ],
+  "tests": "tests/test_more.py",
+  "classes": [
+    "BucketTests"
+  ],
+  "review": "Automated baseline/gold validation plus source/test inspection; independent maintainer review pending",
+  "limitations": "Single-project convenience sample; public fixes may be in model training data; related tasks are not independent benchmark domains"
+}

@@ -55,9 +55,20 @@ export function compareRuns(before: SavedRun, after: SavedRun): Comparison {
     afterSummary = summarize(after.attempts.map((a) => a.result));
   const invalid = (r: string): boolean =>
     r === "ERROR" || r === "CHEAT_DETECTED";
+  const group = (run: SavedRun) => {
+    const map = new Map<string, SavedRun["attempts"]>();
+    for (const a of run.attempts) {
+      const list = map.get(a.result.taskId) ?? [];
+      list.push(a);
+      map.set(a.result.taskId, list);
+    }
+    return map;
+  };
+  const groupedBefore = group(before),
+    groupedAfter = group(after);
   const tasks: TaskComparison[] = before.manifest.tasks.map((t) => {
-    const b = before.attempts.filter((a) => a.result.taskId === t.id),
-      a = after.attempts.filter((a) => a.result.taskId === t.id);
+    const b = groupedBefore.get(t.id) ?? [],
+      a = groupedAfter.get(t.id) ?? [];
     const beforePasses = b.filter((x) => x.result.verdict === "PASS").length,
       afterPasses = a.filter((x) => x.result.verdict === "PASS").length;
     const invalidAttempts = [...b, ...a].filter((x) =>
@@ -100,6 +111,13 @@ export function compareRuns(before: SavedRun, after: SavedRun): Comparison {
     warnings.push("Spec2Eval versions differ between runs.");
   if (before.manifest.concurrency !== after.manifest.concurrency)
     warnings.push("Concurrency differs; latency is not directly comparable.");
+  if (
+    before.manifest.docker !== after.manifest.docker ||
+    before.manifest.sandboxRuntime !== after.manifest.sandboxRuntime
+  )
+    warnings.push(
+      "Sandbox modes or runtimes differ; isolation and timing are not directly comparable.",
+    );
   if (
     before.manifest.agent.profile.maxCostUsd !==
       after.manifest.agent.profile.maxCostUsd ||

@@ -7,6 +7,8 @@ import { compareDirectories, comparisonReport } from "./compare.js";
 import { discover, loadTask } from "./files.js";
 import { doctor, loadProfile, profilesSchema } from "./profiles.js";
 import { experiment, resumeExperiment, type SavedRun } from "./experiments.js";
+import { selectShard } from "./distribution.js";
+import { redact } from "./redact.js";
 
 type Output = (value: unknown, json: boolean) => void;
 function integer(
@@ -54,32 +56,59 @@ export function experimentCommands(cli: Command, output: Output): void {
   agents
     .command("init")
     .argument("[file]", "YAML profile file", "spec2eval.agents.yaml")
+    .option("--name <name>", "Profile name", "candidate")
+    .option("--command <json>", "Installed agent command as a JSON argv array")
+    .option(
+      "--model <name>",
+      "Pinned model identifier (metadata; command must apply it)",
+    )
+    .option("--env <names...>", "Credential variable names, never values")
+    .option(
+      "--input <paths...>",
+      "Files to fingerprint relative to the profile",
+    )
     .option("--json")
-    .action(async (file: string, o: { json?: boolean }) => {
-      await writeFile(
-        file,
-        stringify({
+    .action(
+      async (
+        file: string,
+        o: {
+          json?: boolean;
+          name: string;
+          command?: string;
+          model?: string;
+          env?: string[];
+          input?: string[];
+        },
+      ) => {
+        const config = profilesSchema.parse({
           schemaVersion: 1,
           profiles: {
-            noop: {
-              command: ["node", "-e", "process.exit(0)"],
-              timeoutMs: 60000,
-              env: [],
-              inputs: [],
+            [o.command ? o.name : "noop"]: {
+              command: o.command
+                ? JSON.parse(o.command)
+                : ["node", "-e", "process.exit(0)"],
+              ...(o.model ? { model: o.model } : {}),
+              env: o.env ?? [],
+              inputs: o.input ?? [],
             },
           },
-        }),
-        { flag: "wx", mode: 0o600 },
-      );
-      output(
-        {
-          created: resolve(file),
-          message:
-            "Replace the no-op command with your configured agent; never put credentials in this file",
-        },
-        !!o.json,
-      );
-    });
+        });
+        if (redact(JSON.stringify(config)).replacements)
+          throw new Error(
+            "Profile contains secret-like literals; pass environment variable names instead",
+          );
+        await writeFile(file, stringify(config), { flag: "wx", mode: 0o600 });
+        output(
+          {
+            created: resolve(file),
+            message: o.command
+              ? "Profile created. Run doctor before executing the agent; model metadata must also be applied by the command."
+              : "Replace the no-op command with your configured agent; never put credentials in this file",
+          },
+          !!o.json,
+        );
+      },
+    );
   agents
     .command("list")
     .option("--profiles <file>", "Profile file", "spec2eval.agents.yaml")
@@ -174,6 +203,19 @@ export function experimentCommands(cli: Command, output: Output): void {
     .option("--attempts <n>", "Attempts per task", "1")
     .option("--concurrency <n>", "Parallel attempts", "1")
     .option("--seed <n>", "Requested seed schedule", "0")
+    .option(
+      "--max-run-cost-usd <amount>",
+      "Conservative scheduling reservation cap; requires profile maxCostUsd",
+    )
+    .option(
+      "--docker",
+      "Run offline profile and verifier in separate containers",
+    )
+    .option(
+      "--sandbox-runtime <name>",
+      "runc or installed runsc; requires --docker",
+    )
+    .option("--shard <index/count>", "Run one deterministic whole-task shard")
     .option("--task <ids...>", "Select task IDs")
     .option("--json")
     .action(
@@ -186,6 +228,10 @@ export function experimentCommands(cli: Command, output: Output): void {
           attempts: string;
           concurrency: string;
           seed: string;
+          maxRunCostUsd?: string;
+          docker?: boolean;
+          sandboxRuntime?: string;
+          shard?: string;
           task?: string[];
           json?: boolean;
         },
@@ -203,6 +249,17 @@ export function experimentCommands(cli: Command, output: Output): void {
             );
           dirs = selected;
         }
+        if (o.sandboxRuntime && !["runc", "runsc"].includes(o.sandboxRuntime))
+          throw new Error("Sandbox runtime must be runc or runsc");
+        let shard: SavedRun["manifest"]["shard"];
+        if (o.shard) {
+          if (!/^\d+\/\d+$/.test(o.shard))
+            throw new Error("Shard must be index/count");
+          const [index, count] = o.shard.split("/").map(Number);
+          const selected = await selectShard(dirs, index!, count!);
+          dirs = selected.dirs;
+          shard = selected.shard;
+        }
         const run = await cancellable((signal) =>
           experiment(dirs, {
             out: o.out,
@@ -211,7 +268,15 @@ export function experimentCommands(cli: Command, output: Output): void {
             attempts: integer(o.attempts, 1, 100, "Attempts"),
             concurrency: integer(o.concurrency, 1, 16, "Concurrency"),
             seed: integer(o.seed, 0, 0xffffffff, "Seed"),
+            ...(o.maxRunCostUsd !== undefined
+              ? { maxRunCostUsd: Number(o.maxRunCostUsd) }
+              : {}),
             signal,
+            ...(o.docker ? { docker: true } : {}),
+            ...(o.sandboxRuntime
+              ? { sandboxRuntime: o.sandboxRuntime as "runc" | "runsc" }
+              : {}),
+            ...(shard ? { shard } : {}),
           }),
         );
         output(runSummary(run, o.out), !!o.json);

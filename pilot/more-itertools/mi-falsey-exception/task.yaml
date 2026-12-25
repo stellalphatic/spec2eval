@@ -1,0 +1,59 @@
+schemaVersion: 1
+status: ready
+metadata:
+  id: mi-falsey-exception
+  title: falsey exception
+  difficulty: medium
+  tags:
+    - real-bugfix
+    - more-itertools
+    - pilot
+  language: python
+  source: git-commit
+  createdAt: 2026-12-25T19:10:23.071Z
+environment:
+  fixturePath: fixture
+  baseCommit: snapshot:6354b36c7389047ecd49acd6b5bc953fe1f7889a4f9fce271fbc5ae26697cbaa
+  runtime: python312
+  setupCommands: []
+  dockerImage: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+problem: problem.md
+grading:
+  testCommand:
+    - python3
+    - verify/run.py
+  reporter: json
+  resultFile: results.json
+  failToPass:
+    - test_more.OneTests.test_falsy_custom_exception
+    - test_more.OneTests.test_too_long_does_not_evaluate_repr
+    - test_more.OnlyTests.test_falsy_custom_exception
+    - test_more.OnlyTests.test_too_long_does_not_evaluate_repr
+  passToPass:
+    - test_more.OneTests.test_basic
+    - test_more.OneTests.test_too_long
+    - test_more.OneTests.test_too_long_default_message
+    - test_more.OneTests.test_too_short_new
+    - test_more.OnlyTests.test_custom_exception
+    - test_more.OnlyTests.test_custom_value
+    - test_more.OnlyTests.test_default_exception_message
+    - test_more.OnlyTests.test_defaults
+  goldPatch: solution/gold.patch
+  timeoutMs: 30000
+provenance:
+  importedFrom: https://github.com/more-itertools/more-itertools/commit/def2dabea858b6ecb84ee0c52e6e07929f2c409c
+  contextFile: provenance/source.json
+integrity:
+  algorithm: sha256
+  definition: d3d208a560c12ceee5a0a997bfdf44b1dde652ee03449b6ccbe8e28bf0208238
+  files:
+    fixture/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    fixture/more_itertools/__init__.py: 19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b
+    fixture/more_itertools/more.py: 660aa64c4c42429b8b6f6f042f6abfdbfdbbadd47195535d8c9b384f6d40f301
+    fixture/more_itertools/recipes.py: e73ba8f1d785f6e3c3b5222bf5ec499977c53555b85970f625cf986d5f4be4db
+    problem.md: 5ed152b2ee66eb060afdb7a83ef401d00c2997b7e80baf2d057763fa6daa8669
+    provenance/source.json: 9d2d717f2db6495edefadb893c8e8cb72ae4fd1af50721b6bdd1d4ebc7a7d3d6
+    solution/gold.patch: 5ca429685c8a3a5e91d7f1e858bf283492df03856980d3e0d68b066dd7417d3c
+    verify/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
+    verify/run.py: a2ecd98089013345b95365c8d3136e89b314f2bb95514502eabddea304705670
+    verify/test_more.py: 6d4611b71709693c734a8f375b92ad9a17e42aec2d5e0782fe71dc9506f83694
