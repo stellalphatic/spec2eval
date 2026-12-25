@@ -1,0 +1,38 @@
+{
+  "url": "https://github.com/stellalphatic/spec2eval/actions/runs/51777599845",
+  "headSha": "b05fd033c14c9a9812ff865765db1503eb70715b",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "containers-and-native",
+      "conclusion": "success",
+      "url": "https://github.com/stellalphatic/spec2eval/actions/runs/51777599845/job/160069285015"
+    },
+    {
+      "name": "quality (22)",
+      "conclusion": "success",
+      "url": "https://github.com/stellalphatic/spec2eval/actions/runs/51777599845/job/160069285273"
+    },
+    {
+      "name": "quality (24)",
+      "conclusion": "success",
+      "url": "https://github.com/stellalphatic/spec2eval/actions/runs/51777599845/job/160069285446"
+    }
+  ],
+  "nativeIntegrationTests": {
+    "total": 47,
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0
+  },
+  "qualityMatrix": {
+    "nodeVersions": [
+      22,
+      24
+    ],
+    "total": 47,
+    "passed": 41,
+    "failed": 0,
+    "skipped": 6
+  }
+}

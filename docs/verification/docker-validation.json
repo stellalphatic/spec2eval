@@ -1,0 +1,175 @@
+[
+  {
+    "taskId": "async-cache",
+    "verdict": "PASS",
+    "durationMs": 1020,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; docker; task runtime: v22.24.0; image: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "concurrent-miss": "pass",
+      "cached-hit": "pass",
+      "failed-load-retry": "pass",
+      "different-keys-independent": "pass",
+      "concurrent-rejection-coalesced": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "concurrent-miss": "fail",
+        "cached-hit": "pass",
+        "failed-load-retry": "pass",
+        "different-keys-independent": "pass",
+        "concurrent-rejection-coalesced": "fail"
+      },
+      "gold": {
+        "concurrent-miss": "pass",
+        "cached-hit": "pass",
+        "failed-load-retry": "pass",
+        "different-keys-independent": "pass",
+        "concurrent-rejection-coalesced": "pass"
+      }
+    }
+  },
+  {
+    "taskId": "nested-optional",
+    "verdict": "PASS",
+    "durationMs": 992,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; docker; task runtime: v22.24.0; image: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "explicit-null-rejected": "pass",
+      "omitted-optional": "pass",
+      "valid-nested": "pass",
+      "invalid-nested": "pass",
+      "invalid-container-types": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "explicit-null-rejected": "fail",
+        "omitted-optional": "pass",
+        "valid-nested": "pass",
+        "invalid-nested": "pass",
+        "invalid-container-types": "pass"
+      },
+      "gold": {
+        "explicit-null-rejected": "pass",
+        "omitted-optional": "pass",
+        "valid-nested": "pass",
+        "invalid-nested": "pass",
+        "invalid-container-types": "pass"
+      }
+    }
+  },
+  {
+    "taskId": "pagination-cursor",
+    "verdict": "PASS",
+    "durationMs": 924,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; docker; task runtime: v22.24.0; image: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "next-page-no-gap": "pass",
+      "first-page": "pass",
+      "empty-page": "pass",
+      "complete-traversal": "pass",
+      "oversized-page": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "next-page-no-gap": "fail",
+        "first-page": "pass",
+        "empty-page": "pass",
+        "complete-traversal": "fail",
+        "oversized-page": "pass"
+      },
+      "gold": {
+        "next-page-no-gap": "pass",
+        "first-page": "pass",
+        "empty-page": "pass",
+        "complete-traversal": "pass",
+        "oversized-page": "pass"
+      }
+    }
+  },
+  {
+    "taskId": "retry-backoff",
+    "verdict": "PASS",
+    "durationMs": 894,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; docker; task runtime: v22.24.0; image: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "two-transient-retries": "pass",
+      "success-no-retry": "pass",
+      "zero-retries": "pass",
+      "persistent-429-budget": "pass",
+      "permanent-error-no-retry": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "two-transient-retries": "fail",
+        "success-no-retry": "pass",
+        "zero-retries": "pass",
+        "persistent-429-budget": "fail",
+        "permanent-error-no-retry": "pass"
+      },
+      "gold": {
+        "two-transient-retries": "pass",
+        "success-no-retry": "pass",
+        "zero-retries": "pass",
+        "persistent-429-budget": "pass",
+        "permanent-error-no-retry": "pass"
+      }
+    }
+  },
+  {
+    "taskId": "shell-argument",
+    "verdict": "PASS",
+    "durationMs": 1242,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "embedded-single-quote": "pass",
+      "plain-argument": "pass",
+      "metacharacters": "pass",
+      "empty-argument": "pass",
+      "unicode-newline-quote": "pass",
+      "unicode-plain": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "embedded-single-quote": "fail",
+        "plain-argument": "pass",
+        "metacharacters": "pass",
+        "empty-argument": "pass",
+        "unicode-newline-quote": "fail",
+        "unicode-plain": "pass"
+      },
+      "gold": {
+        "embedded-single-quote": "pass",
+        "plain-argument": "pass",
+        "metacharacters": "pass",
+        "empty-argument": "pass",
+        "unicode-newline-quote": "pass",
+        "unicode-plain": "pass"
+      }
+    }
+  }
+]
