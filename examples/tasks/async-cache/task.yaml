@@ -25,17 +25,19 @@ grading:
   resultFile: results.json
   failToPass:
     - concurrent-miss
+    - concurrent-rejection-coalesced
   passToPass:
     - cached-hit
     - failed-load-retry
+    - different-keys-independent
   goldPatch: solution/gold.patch
   timeoutMs: 10000
 provenance: {}
 integrity:
   algorithm: sha256
-  definition: 475d19baf4b132db5ed49a5b7ed9b23fca8bdbc7c00d750e4a1e5cea6ccc800d
+  definition: ba8ffd591791041a84d94ef19801de5c0629d140c7ce8975b8cdfe66415b4a07
   files:
     fixture/subject.mjs: f402c2a4b6f687baf562e54e808b4bf0d9c23f89fc652b9faf2c01aa07ab8f3e
     problem.md: 285b2778efa91a1ff428ac0627d43e7c91bb4585705bfd2c98e26e0c6f06e611
     solution/gold.patch: ebbd25ea9eccafe3bda8efcc9370953e65c26989d7aa495b84e882ea6e441819
-    verify/test.mjs: 865aafc70786fbc1766b1072d1b7ea04a867621323740ed3b32428346d9c5228
+    verify/test.mjs: 3cc0a877eb2b70f69a0202dfb54d85fcf3b12539be9c077c59befbba3e1d5473

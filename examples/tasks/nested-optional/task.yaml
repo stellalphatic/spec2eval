@@ -29,14 +29,15 @@ grading:
     - omitted-optional
     - valid-nested
     - invalid-nested
+    - invalid-container-types
   goldPatch: solution/gold.patch
   timeoutMs: 10000
 provenance: {}
 integrity:
   algorithm: sha256
-  definition: 267f4f8adf4d11a557566f6470143b1e2b7d670ec5440604cea6989f1128b37e
+  definition: c96d4f0823b37109d333f0427b20180e3d9faa26e32182d3dd721f1ba8de694a
   files:
     fixture/subject.mjs: c54611532e76330a6b47f4088bcaae3a516b8296bbf5b96b86c65ce2dd757fbe
     problem.md: ed6c42ca7c60f864f956b2bfd8cddcb0cf76051a9eb7f5ca64d53ba841660920
     solution/gold.patch: c19fe057645fd07372eacaace6afae31efe9e9744345d543fad8f9ce4094a2b9
-    verify/test.mjs: 83e45eb96149dcc50266232801eeb7fc747e68c5b7d8bf52953315a741c2ef79
+    verify/test.mjs: 6d39fc8f060e1e7e8e9e3c802df6b1d02a6d8b861f028efdcafba635ddd8488c

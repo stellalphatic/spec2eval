@@ -20,5 +20,15 @@ await check('failed-load-retry', async () => {
   const cache=subject.createCache(); await assert.rejects(cache('x',async()=>{throw Error('temporary');}));
   assert.equal(await cache('x',async()=>8),8);
 });
+await check('different-keys-independent', async () => {
+  const cache=subject.createCache();
+  assert.deepEqual(await Promise.all([cache('a',async()=>1),cache('b',async()=>2)]),[1,2]);
+});
+await check('concurrent-rejection-coalesced', async () => {
+  const cache=subject.createCache();let calls=0;
+  const load=async()=>{calls++;throw Error('temporary');};
+  const results=await Promise.allSettled([cache('x',load),cache('x',load)]);
+  assert.deepEqual(results.map(r=>r.status),['rejected','rejected']);assert.equal(calls,1);
+});
 await writeFileSync('results.json',JSON.stringify({tests}));
 process.exitCode=tests.every(t=>t.status==='pass')?0:1;

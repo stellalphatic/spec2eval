@@ -25,17 +25,19 @@ grading:
   resultFile: results.json
   failToPass:
     - next-page-no-gap
+    - complete-traversal
   passToPass:
     - first-page
     - empty-page
+    - oversized-page
   goldPatch: solution/gold.patch
   timeoutMs: 10000
 provenance: {}
 integrity:
   algorithm: sha256
-  definition: d1fc565d9042fead499b98102e26a4fc663dcd732f831137cdce77ec9a8a6d91
+  definition: 861841268a38e52197663a3fa5ca8f8ca349b825e59965606619894cf703e246
   files:
     fixture/subject.mjs: 77390c95334def357a4cfce02d3196498a32db93e2a7db76343797843da908f6
     problem.md: 817748235915c88d39c1eed0cecb67964032da07d83ec4cb98c5394c651f325c
     solution/gold.patch: f63c57aa3f4b91f8976e6002f8c31e043f8dc6b080107adf3e5c0e2a3d729e83
-    verify/test.mjs: 99507d289af6fa11079644bb823caaf630e3a3a0160429f8bca699850ccafb63
+    verify/test.mjs: 348a4b09a1d319c5f976e489240e11f1e4ec437d07cda49b7ffa40479d76aaa8
