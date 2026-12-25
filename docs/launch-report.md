@@ -1,0 +1,147 @@
+# Spec2Eval launch report — 2026-12-25
+
+Implementation: package v0.1.0, task schema v1. Repository: [stellalphatic/spec2eval](https://github.com/stellalphatic/spec2eval). The implementation and two scoped feature PRs are published; owner-side `main` setup and squash merging remain outstanding. No npm release has been published.
+
+## Architecture and research
+
+[Architecture decisions](architecture-decisions.md) documents the TypeScript/Node 22 choice, language-neutral argv/report contracts, AgentTape's actual sealed v1 wire format, baseline/gold independence, content manifests, leakage checks, security limits and sharding strategy. Go/Rust would add an installation boundary without evidence that control-plane CPU is a bottleneck. Execution remains native subprocesses; hashes use Node's native SHA-256 implementation.
+
+Primary sources: [SWE-bench harness](https://www.swebench.com/SWE-bench/api/harness/), [Harbor tasks](https://docs.harborframework.com/tasks/overview), [Inspect sandboxing](https://inspect.aisi.org.uk/sandboxing.html), [AgentTape](https://github.com/waqas-rashid1/agent-tape), [Vitest](https://vitest.dev/guide/reporters), [pytest](https://docs.pytest.org/en/stable/how-to/output.html), [Go test2json](https://pkg.go.dev/cmd/test2json), and [Cargo test](https://doc.rust-lang.org/cargo/commands/cargo-test.html).
+
+`@agent-tape/core@0.1.1` was inspected directly from its published package. It has `snapshotId` in its header, not standardized `gitSha`/`workspaceHash` fields. Those values are extracted only when recorded call context contains them. Tape and git imports remain drafts until an author supplies/reviews independent tests, the prompt and the gold fix.
+
+## Verification evidence
+
+- Clean `npm ci`: passed; npm reported zero dependency vulnerabilities at installation time.
+- Lint, strict typecheck, formatting, build and generated-schema consistency: passed in GitHub CI on Node 22 and 24.
+- Local suite with Docker enabled: **43 passed, 0 failed, 3 skipped**. The skipped checks require pytest/Go/Rust, which were exercised in CI.
+- Full CI native/container job: **46 passed, 0 failed, 0 skipped**. This includes actual pytest JUnit, Go JSON and stable Cargo/libtest output.
+- Ordinary CI quality jobs: 40 passed, 6 environment-specific tests skipped; the dedicated job runs all six.
+- [Verified CI run](https://github.com/stellalphatic/spec2eval/actions/runs/51776844226) tested implementation commit `9d76041dee226e1befdb0374879cf0d69f334c3b`. [Machine-readable CI summary](verification/ci-summary.json).
+- All five task packs validate locally and in independent Docker baseline/gold containers. **9 F2P assertions fail on baseline, 17 P2P assertions pass on baseline, and all 26 pass on gold.**
+- Runner coverage includes unchanged-candidate failure, source-only candidate success, absent gold/tests/history during agent execution, protected-file mutation and removal, stale report removal, process timeout, nonzero agent exit, missing test IDs, invalid gold, leakage, symlinks, integrity changes, bounded output, secret environment omission, malformed reporter data and Unicode output boundaries.
+
+- **async-cache**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 242 ms; Docker 1018 ms.
+- **nested-optional**: baseline 1 F2P failing / 4 P2P passing; gold 5/5 passing. Local 228 ms; Docker 1019 ms.
+- **pagination-cursor**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 234 ms; Docker 793 ms.
+- **retry-backoff**: baseline 2 F2P failing / 3 P2P passing; gold 5/5 passing. Local 181 ms; Docker 781 ms.
+- **shell-argument**: baseline 2 F2P failing / 4 P2P passing; gold 6/6 passing. Local 187 ms; Docker 964 ms.
+
+Saved artifacts: [local validation JSON](verification/local-validation.json), [Docker validation JSON](verification/docker-validation.json), and [standalone HTML validation report](verification/validation-report.html). These are **reference-task validation results**, not a coding-agent leaderboard or a claim about AI performance.
+
+Local host: Node 22.22.3, linux/x64; Python 3.14.4. The Python container and CI use Python 3.12. Runtime image digests are fixed in every starter task and reported in Docker results. Local runtime labels are descriptive requirements; actual versions are recorded.
+
+## Illustrative runner timings
+
+[Reproducible script](../scripts/benchmark.mjs), run after `npm run build`; [raw measurements](verification/benchmark.json).
+
+On this warm host, 25 empty Node subprocesses took p50 **44.49 ms** and p95 **59.09 ms**, including process startup. Five-task validation took **910 ms** at concurrency 1 and **384 ms** at concurrency 3. These are host-specific measurements, not pure controller overhead, cold installation timings or demonstrated 10,000-task scale. Docker timings include container lifecycle overhead; image pull time is excluded.
+
+## Package and module map
+
+One npm package, with five runtime dependencies: AgentTape core, Commander, YAML, Zod and fast-xml-parser. TypeScript, ESLint and Prettier are development dependencies; no native build toolchain is needed to install the CLI.
+
+- `schema.ts`: strict canonical task and result contracts; `export-schema.ts`: structural JSON Schema artifact.
+- `files.ts`: safe traversal, regular-file policy, manifest hashing, explicit sealing and task discovery.
+- `generators.ts`: no-clobber draft scaffolding, bounded AgentTape import and git fix/test splitting.
+- `process.ts`: bounded subprocess supervision, sanitized environments and restricted Docker execution.
+- `runner.ts`: history-free materialization, leakage guardrails, patch boundaries, dual-phase validation, candidate grading and bounded concurrency.
+- `reporters.ts`: normalized JSON, Jest/Vitest JSON, pytest JUnit, Go test JSON and stable Rust libtest normalization.
+- `redact.ts`: common-secret pattern redaction. Git executable material fails closed on detected secrets.
+- `report.ts`: escaped Markdown/HTML exports, verdict distribution, nearest-rank percentiles and honest cost totals.
+- `cli.ts` / `index.ts`: all required commands, JSON errors, batch exit codes and public library exports.
+- `examples/tasks/`: five dependency-free starters; `test/`: unit, integration, Docker and real-native-reporter tests.
+- `.github/`: commit-pinned CI actions, issue templates and PR template; repository root: Apache-2.0/community/security documentation.
+
+## Branches, contribution history and remaining owner action
+
+- `feat/spec2eval-v1-core`: architecture, schema, importers, runner, CLI, initial exports, starter pack and CI. The first published branch became the default branch because the repository was empty.
+- [PR #1 — starter task edge cases](https://github.com/stellalphatic/spec2eval/pull/1): `feat/starter-pack-edge-cases` → `feat/spec2eval-v1-core`.
+- [PR #2 — report exporter](https://github.com/stellalphatic/spec2eval/pull/2): `feat/report-exporter` → `feat/starter-pack-edge-cases`.
+- `docs/launch-verification`: this report, reproducible benchmark and captured verification artifacts, stacked on the report exporter.
+
+The available GitHub CLI identity is **waqas-rashid1**, with push access but no repository administration permission. The connector identity has read-only access. All published commit author/committer metadata truthfully uses the authenticated collaborator account; no owner or collaborator contribution was fabricated.
+
+Automatic approval review rejected the proposed direct `main` publication combined with `stellalphatic` author attribution from collaborator authentication. The safe feature-branch workflow was approved and completed. Therefore, the requested majority-owner commit authorship and owner squash merges are **not fulfilled**. No `main` branch or merges were created, and no exposed credential was saved or used.
+
+Owner next steps: review the published core, establish `main` from the approved core commit, set it as the default branch, retarget PR #1 to `main`, then squash-merge PR #1 and retarget/merge PR #2 and the launch evidence in dependency order. Squash operations may require rebasing the later stacked branches. The owner should choose accurate author metadata and enable branch protection/private vulnerability reporting. Default-branch changes require an owner/admin account. Do not rewrite collaborator history merely to manufacture contribution credit.
+
+## Material limits and v0.2
+
+Local mode is not an adversarial sandbox. Docker has tested filesystem/process boundaries, but candidate code can still interact with the test interpreter; neither mode is universally un-gameable. Manifests require a trusted original; leakage/secret scanners are heuristic. Docker is offline with fixed resource limits; live cloud-agent credential/network integration needs a future driver. Large/binary git histories, submodules and unusual test layouts require authored fixtures. Native Jest/Vitest parsing is fixture-tested; real pytest/Go/Rust executions are CI-tested. Costs are nullable and not inferred; pass@k is not computed. See [SECURITY.md](../SECURITY.md).
+
+The [v0.2 roadmap](roadmap.md) prioritizes independent verifier protocols, VM/gVisor remote drivers, repeated trials and pass@k, signed provenance, larger source snapshots, Hugging Face export, a review-gated GitHub PR bot, queue-backed scale and npm trusted publishing.
+
+## Complete deliverable file tree
+
+Generated build output, dependencies, caches and `.git` are omitted. The source archive contains the following tracked deliverables:
+
+```text
+.github/ISSUE_TEMPLATE/bug_report.yml
+.github/ISSUE_TEMPLATE/feature_request.yml
+.github/pull_request_template.md
+.github/workflows/ci.yml
+.gitignore
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+LICENSE
+README.md
+SECURITY.md
+docs/architecture-decisions.md
+docs/launch-report.md
+docs/roadmap.md
+docs/task-authoring.md
+docs/verification/benchmark.json
+docs/verification/ci-summary.json
+docs/verification/docker-validation.json
+docs/verification/local-validation.json
+docs/verification/validation-report.html
+eslint.config.js
+examples/tasks/async-cache/fixture/subject.mjs
+examples/tasks/async-cache/problem.md
+examples/tasks/async-cache/solution/gold.patch
+examples/tasks/async-cache/task.yaml
+examples/tasks/async-cache/verify/test.mjs
+examples/tasks/nested-optional/fixture/subject.mjs
+examples/tasks/nested-optional/problem.md
+examples/tasks/nested-optional/solution/gold.patch
+examples/tasks/nested-optional/task.yaml
+examples/tasks/nested-optional/verify/test.mjs
+examples/tasks/pagination-cursor/fixture/subject.mjs
+examples/tasks/pagination-cursor/problem.md
+examples/tasks/pagination-cursor/solution/gold.patch
+examples/tasks/pagination-cursor/task.yaml
+examples/tasks/pagination-cursor/verify/test.mjs
+examples/tasks/retry-backoff/fixture/subject.mjs
+examples/tasks/retry-backoff/problem.md
+examples/tasks/retry-backoff/solution/gold.patch
+examples/tasks/retry-backoff/task.yaml
+examples/tasks/retry-backoff/verify/test.mjs
+examples/tasks/shell-argument/fixture/subject.py
+examples/tasks/shell-argument/problem.md
+examples/tasks/shell-argument/solution/gold.patch
+examples/tasks/shell-argument/task.yaml
+examples/tasks/shell-argument/verify/test.py
+package-lock.json
+package.json
+schema/task-v1.schema.json
+scripts/benchmark.mjs
+src/cli.ts
+src/export-schema.ts
+src/files.ts
+src/generators.ts
+src/index.ts
+src/process.ts
+src/redact.ts
+src/report.ts
+src/reporters.ts
+src/runner.ts
+src/schema.ts
+test/core.test.ts
+test/docker.test.ts
+test/imports.test.ts
+test/native.test.ts
+test/report.test.ts
+tsconfig.json
+tsconfig.tests.json
+```
