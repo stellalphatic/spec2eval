@@ -6,7 +6,7 @@ The source tree prepares v0.2.0. Building a tarball or pushing code does not pub
 
 1. Merge the reviewed release changes into `main`. Check both Node CI jobs and the Docker/native test job.
 2. Keep `package.json`, the root entries in `package-lock.json`, `src/version.ts`, and `CHANGELOG.md` in agreement. Existing task packs remain schema v1; run/profile metadata has its own schema v1.
-3. Run `npm ci`, `npm run check`, `npm run format:check`, `npm run demo`, and `npm run test:package`. The package smoke check installs the actual tarball offline using dependencies already cached by `npm ci`, then validates bundled tasks and the demo-agent smoke task.
+3. Run `npm ci`, `npm run check`, `npm run format:check`, `npm run demo`, and `npm run test:package`. The package smoke check installs the actual tarball into a clean temporary project, preferring cached dependencies but allowing registry access for missing metadata/packages, then validates bundled tasks and the demo-agent smoke task. The benchmark demo itself needs no network or provider API.
 4. Review package contents with `npm pack --dry-run`. No credentials, private task packs, or private experiment records belong in the public package.
 5. Run the **Package release** workflow on `main`, providing the exact version and leaving `publish` false. It validates the package and uploads the tarball for review.
 

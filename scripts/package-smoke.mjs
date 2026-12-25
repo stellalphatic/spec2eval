@@ -14,7 +14,7 @@ try {
     [
       "install",
       "--ignore-scripts",
-      "--offline",
+      "--prefer-offline",
       "--no-audit",
       "--no-fund",
       join(root, packed[0].filename),
