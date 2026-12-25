@@ -1,6 +1,6 @@
 # Spec2Eval launch report — 2026-12-25
 
-Implementation: package v0.1.0, task schema v1. Repository: [stellalphatic/spec2eval](https://github.com/stellalphatic/spec2eval). The implementation and three scoped PRs are published; owner-side `main` setup and squash merging remain outstanding. No npm release has been published.
+Implementation: package v0.1.0, task schema v1. Repository: [stellalphatic/spec2eval](https://github.com/stellalphatic/spec2eval). The three initial PRs are merged. A follow-up integration branch brings their complete contents into the current default branch, `feat/spec2eval-v1-core`. No npm release has been published.
 
 ## Architecture and research
 
@@ -10,7 +10,9 @@ Primary sources: [SWE-bench harness](https://www.swebench.com/SWE-bench/api/harn
 
 `@agent-tape/core@0.1.1` was inspected directly from its published package. It has `snapshotId` in its header, not standardized `gitSha`/`workspaceHash` fields. Those values are extracted only when recorded call context contains them. Tape and git imports remain drafts until an author supplies/reviews independent tests, the prompt and the gold fix.
 
-## Verification evidence
+## Initial launch verification evidence
+
+The measurements and saved artifacts below describe the initial launch revision identified by the linked CI run. For subsequent revisions, consult the [current CI runs](https://github.com/stellalphatic/spec2eval/actions/workflows/ci.yml).
 
 - Clean `npm ci`: passed; npm reported zero dependency vulnerabilities at installation time.
 - Lint, strict typecheck, formatting, build and generated-schema consistency: passed in GitHub CI on Node 22 and 24.
@@ -61,11 +63,11 @@ One npm package, with five runtime dependencies: AgentTape core, Commander, YAML
 - [PR #2 — report exporter](https://github.com/stellalphatic/spec2eval/pull/2): `feat/report-exporter` → `feat/starter-pack-edge-cases`.
 - [PR #3 — patch boundaries and launch verification](https://github.com/stellalphatic/spec2eval/pull/3): `docs/launch-verification` → `feat/report-exporter`; the patch-created symlink/submodule guard, this report, reproducible benchmark and captured verification artifacts, stacked on the report exporter.
 
-The available GitHub CLI identity is **waqas-rashid1**, with push access but no repository administration permission. The connector identity has read-only access. All published commit author/committer metadata truthfully uses the authenticated collaborator account; no owner or collaborator contribution was fabricated.
+All three PRs were merged on 2026-12-25, in the order #3, #1, #2. Because #2 entered its intermediate base after #1 was merged, the default branch did not receive the reporter enhancements, patch boundary fix or launch evidence. `fix/default-branch-integration` merges the updated intermediate branch into the current default branch without rewriting the existing history. It also enables push CI for the current default branch as well as `main`, and adds manual workflow dispatch.
 
-Automatic approval review rejected the proposed direct `main` publication combined with `stellalphatic` author attribution from collaborator authentication. The safe feature-branch workflow was approved and completed. Therefore, the requested majority-owner commit authorship and owner squash merges are **not fulfilled**. No `main` branch or merges were created, and no exposed credential was saved or used.
+The public collaborator fork is [waqas-rashid1/spec2eval](https://github.com/waqas-rashid1/spec2eval). Contributions can continue through upstream pull requests while the linked fork presents the project on the collaborator's profile. Commit attribution reflects the actual contributor.
 
-Owner next steps: review the published core, establish `main` from the approved core commit, set it as the default branch, retarget PR #1 to `main`, then squash-merge PR #1 and retarget/merge PR #2 and the launch evidence in dependency order. Squash operations may require rebasing the later stacked branches. The owner should choose accurate author metadata and enable branch protection/private vulnerability reporting. Default-branch changes require an owner/admin account. Do not rewrite collaborator history merely to manufacture contribution credit.
+Remaining maintainer action: review and merge the integration PR into `feat/spec2eval-v1-core`. An owner/admin can optionally rename the default branch to `main` and configure branch protection and private vulnerability reporting. Existing PRs #1–#3 require no further retargeting or merging. npm publication is a separate release step.
 
 ## Material limits and v0.2
 
