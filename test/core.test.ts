@@ -325,3 +325,15 @@ test("subprocess output preserves UTF-8 split across chunks", async () => {
   );
   assert.equal(r.stdout, "é");
 });
+
+test("patch-created symlinks are rejected before gold execution", async () =>
+  fixture(async (dir) => {
+    await writeFile(
+      join(dir, "solution/gold.patch"),
+      "diff --git a/link b/link\nnew file mode 120000\n--- /dev/null\n+++ b/link\n@@ -0,0 +1 @@\n+/tmp\n",
+    );
+    await seal(dir);
+    const result = await evaluate(dir, "validate");
+    assert.equal(result.verdict, "ERROR");
+    assert.match(result.message, /symlinks/);
+  }));

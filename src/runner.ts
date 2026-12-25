@@ -119,6 +119,12 @@ async function patch(
 ): Promise<void> {
   const text = await readFile(path, "utf8");
   if (!text.trim()) throw new Error("Empty patch");
+  if (
+    /^(?:new file mode|deleted file mode|new mode|old mode) (?:120000|160000)$/m.test(
+      text,
+    )
+  )
+    throw new Error("Patch may not introduce or modify symlinks or submodules");
   const stats = await checked(["git", "apply", "--numstat", path], workspace);
   for (const line of stats.trim().split("\n")) {
     const file = line.split("\t")[2];
@@ -137,6 +143,7 @@ async function patch(
   }
   await checked(["git", "apply", "--check", path], workspace);
   await checked(["git", "apply", path], workspace);
+  await manifest(workspace);
 }
 export function isTestPath(path: string): boolean {
   return (

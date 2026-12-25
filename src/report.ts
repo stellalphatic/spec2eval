@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { resultSchema } from "./schema.js";
+import { resultSchema, type EvalResult, type Verdict } from "./schema.js";
 const escapeHtml = (s: string): string =>
   s.replace(
     /[&<>"']/g,
@@ -12,12 +12,61 @@ const escapeMarkdown = (s: string): string =>
   escapeHtml(s)
     .replace(/[|\\`[\]*_]/g, "\\$&")
     .replace(/[\r\n]/g, " ");
+const resultList = z.array(resultSchema).min(1);
+export interface ReportSummary {
+  attempts: number;
+  verdicts: Record<Verdict, number>;
+  totalDurationMs: number;
+  p50DurationMs: number;
+  p95DurationMs: number;
+  knownCostUsd: number;
+  costReportedAttempts: number;
+  modifiedFileCount: number;
+}
+/** Aggregate attempts without treating missing costs as zero or estimating pass@k. */
+export function summarize(input: unknown): ReportSummary {
+  const results = resultList.parse(input),
+    durations = results.map((r) => r.durationMs).sort((a, b) => a - b);
+  const summary: ReportSummary = {
+    attempts: results.length,
+    verdicts: { PASS: 0, FAIL: 0, TIMEOUT: 0, ERROR: 0, CHEAT_DETECTED: 0 },
+    totalDurationMs: 0,
+    p50DurationMs: durations[Math.ceil(results.length * 0.5) - 1]!,
+    p95DurationMs: durations[Math.ceil(results.length * 0.95) - 1]!,
+    knownCostUsd: 0,
+    costReportedAttempts: 0,
+    modifiedFileCount: 0,
+  };
+  for (const r of results) {
+    summary.verdicts[r.verdict]++;
+    summary.totalDurationMs += r.durationMs;
+    summary.modifiedFileCount += r.modifiedFiles.length;
+    if (r.costUsd !== null) {
+      summary.costReportedAttempts++;
+      summary.knownCostUsd += r.costUsd;
+    }
+  }
+  return summary;
+}
+function costLabel(s: ReportSummary): string {
+  return s.costReportedAttempts === 0
+    ? "not reported"
+    : `$${s.knownCostUsd.toFixed(4)} reported for ${s.costReportedAttempts}/${s.attempts} attempts${s.costReportedAttempts < s.attempts ? " (partial total)" : ""}`;
+}
+function testCounts(r: EvalResult): string {
+  const statuses = Object.values(r.tests);
+  return `${statuses.filter((s) => s === "pass").length}/${statuses.length} passing`;
+}
 /** Render validated results without trusting model-generated HTML or Markdown. */
 export function report(input: unknown, format: "markdown" | "html"): string {
-  const results = z.array(resultSchema).min(1).parse(input),
-    passed = results.filter((r) => r.verdict === "PASS").length,
-    total = results.reduce((n, r) => n + r.durationMs, 0);
+  const results = resultList.parse(input),
+    summary = summarize(results);
+  const headline = `${summary.verdicts.PASS}/${summary.attempts} attempts passed. Total task time: ${(summary.totalDurationMs / 1000).toFixed(2)} s.`;
+  const latency = `Latency (nearest-rank): p50 ${summary.p50DurationMs} ms; p95 ${summary.p95DurationMs} ms.`;
+  const verdicts = Object.entries(summary.verdicts)
+    .map(([v, n]) => `${v}: ${n}`)
+    .join(" · ");
   if (format === "markdown")
-    return `# Spec2Eval results\n\n${passed}/${results.length} passed. Total task time: ${(total / 1000).toFixed(2)} s. Cost: not reported.\n\n| Task | Verdict | Duration (ms) | Changed files |\n| --- | --- | ---: | ---: |\n${results.map((r) => `| ${escapeMarkdown(r.taskId)} | ${r.verdict} | ${r.durationMs} | ${r.modifiedFiles.length} |`).join("\n")}\n\nSingle-attempt outcomes; these are not pass@k estimates.\n`;
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Spec2Eval results</title><style>body{font:16px system-ui;max-width:960px;margin:4rem auto;padding:0 1rem;color:#182435}table{border-collapse:collapse;width:100%}td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}th{background:#eef3f8}</style><h1>Spec2Eval results</h1><p>${passed}/${results.length} passed · ${(total / 1000).toFixed(2)} seconds · Cost not reported</p><table><thead><tr><th>Task</th><th>Verdict</th><th>Duration (ms)</th><th>Changed files</th></tr></thead><tbody>${results.map((r) => `<tr><td>${escapeHtml(r.taskId)}</td><td>${r.verdict}</td><td>${r.durationMs}</td><td>${r.modifiedFiles.length}</td></tr>`).join("")}</tbody></table><p>Single-attempt outcomes; not pass@k estimates.</p></html>\n`;
+    return `# Spec2Eval results\n\n${headline}\n\n${latency}\n\n${verdicts}\n\nCost: ${costLabel(summary)}.\n\n| Task | Verdict | Duration (ms) | Tests | Changed files |\n| --- | --- | ---: | --- | ---: |\n${results.map((r) => `| ${escapeMarkdown(r.taskId)} | ${r.verdict} | ${r.durationMs} | ${testCounts(r)} | ${r.modifiedFiles.length} |`).join("\n")}\n\n## Attempt details\n\n${results.map((r) => `- **${escapeMarkdown(r.taskId)}**: ${escapeMarkdown(r.message)}. Exit: ${r.exitCode === null ? "unavailable" : r.exitCode}. Diff: ${escapeMarkdown(r.diffSummary || "none")}.`).join("\n")}\n\nSingle-attempt outcomes; these are not pass@k estimates. Infrastructure errors and timeouts remain visible. Total task time is summed duration, not batch wall time.\n`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Spec2Eval results</title><style>body{font:16px system-ui;max-width:1100px;margin:4rem auto;padding:0 1rem;color:#182435}table{border-collapse:collapse;width:100%}td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}th{background:#eef3f8}details{margin:1rem 0;padding:1rem;background:#f5f7fa}code{overflow-wrap:anywhere}.table-wrap{overflow-x:auto}</style><main><h1>Spec2Eval results</h1><p>${headline}</p><p>${latency}</p><p>${verdicts}</p><p>Cost: ${costLabel(summary)}</p><div class="table-wrap"><table><caption>All recorded attempts, including infrastructure outcomes</caption><thead><tr><th scope="col">Task</th><th scope="col">Verdict</th><th scope="col">Duration (ms)</th><th scope="col">Tests</th><th scope="col">Changed files</th></tr></thead><tbody>${results.map((r) => `<tr><td>${escapeHtml(r.taskId)}</td><td>${r.verdict}</td><td>${r.durationMs}</td><td>${testCounts(r)}</td><td>${r.modifiedFiles.length}</td></tr>`).join("")}</tbody></table></div><h2>Attempt details</h2>${results.map((r) => `<details><summary>${escapeHtml(r.taskId)} — ${r.verdict}</summary><p>${escapeHtml(r.message)}</p><p>Exit: ${r.exitCode === null ? "unavailable" : r.exitCode}. ${escapeHtml(r.diffSummary || "No source diff recorded.")}</p><p>Runtime: <code>${escapeHtml(r.runtime)}</code></p><ul>${r.modifiedFiles.map((f) => `<li><code>${escapeHtml(f)}</code></li>`).join("")}</ul></details>`).join("")}<p>Single-attempt outcomes; not pass@k estimates. Total task time is summed duration, not batch wall time.</p></main></html>\n`;
 }

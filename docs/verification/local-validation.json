@@ -1,0 +1,175 @@
+[
+  {
+    "taskId": "async-cache",
+    "verdict": "PASS",
+    "durationMs": 225,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; local; task runtime: v22.22.3",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "concurrent-miss": "pass",
+      "cached-hit": "pass",
+      "failed-load-retry": "pass",
+      "different-keys-independent": "pass",
+      "concurrent-rejection-coalesced": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "concurrent-miss": "fail",
+        "cached-hit": "pass",
+        "failed-load-retry": "pass",
+        "different-keys-independent": "pass",
+        "concurrent-rejection-coalesced": "fail"
+      },
+      "gold": {
+        "concurrent-miss": "pass",
+        "cached-hit": "pass",
+        "failed-load-retry": "pass",
+        "different-keys-independent": "pass",
+        "concurrent-rejection-coalesced": "pass"
+      }
+    }
+  },
+  {
+    "taskId": "nested-optional",
+    "verdict": "PASS",
+    "durationMs": 240,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; local; task runtime: v22.22.3",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "explicit-null-rejected": "pass",
+      "omitted-optional": "pass",
+      "valid-nested": "pass",
+      "invalid-nested": "pass",
+      "invalid-container-types": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "explicit-null-rejected": "fail",
+        "omitted-optional": "pass",
+        "valid-nested": "pass",
+        "invalid-nested": "pass",
+        "invalid-container-types": "pass"
+      },
+      "gold": {
+        "explicit-null-rejected": "pass",
+        "omitted-optional": "pass",
+        "valid-nested": "pass",
+        "invalid-nested": "pass",
+        "invalid-container-types": "pass"
+      }
+    }
+  },
+  {
+    "taskId": "pagination-cursor",
+    "verdict": "PASS",
+    "durationMs": 236,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; local; task runtime: v22.22.3",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "next-page-no-gap": "pass",
+      "first-page": "pass",
+      "empty-page": "pass",
+      "complete-traversal": "pass",
+      "oversized-page": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "next-page-no-gap": "fail",
+        "first-page": "pass",
+        "empty-page": "pass",
+        "complete-traversal": "fail",
+        "oversized-page": "pass"
+      },
+      "gold": {
+        "next-page-no-gap": "pass",
+        "first-page": "pass",
+        "empty-page": "pass",
+        "complete-traversal": "pass",
+        "oversized-page": "pass"
+      }
+    }
+  },
+  {
+    "taskId": "retry-backoff",
+    "verdict": "PASS",
+    "durationMs": 201,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; local; task runtime: v22.22.3",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "two-transient-retries": "pass",
+      "success-no-retry": "pass",
+      "zero-retries": "pass",
+      "persistent-429-budget": "pass",
+      "permanent-error-no-retry": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "two-transient-retries": "fail",
+        "success-no-retry": "pass",
+        "zero-retries": "pass",
+        "persistent-429-budget": "fail",
+        "permanent-error-no-retry": "pass"
+      },
+      "gold": {
+        "two-transient-retries": "pass",
+        "success-no-retry": "pass",
+        "zero-retries": "pass",
+        "persistent-429-budget": "pass",
+        "permanent-error-no-retry": "pass"
+      }
+    }
+  },
+  {
+    "taskId": "shell-argument",
+    "verdict": "PASS",
+    "durationMs": 204,
+    "exitCode": 0,
+    "modifiedFiles": [],
+    "diffSummary": "",
+    "costUsd": null,
+    "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+    "message": "Baseline and gold contract verified",
+    "tests": {
+      "embedded-single-quote": "pass",
+      "plain-argument": "pass",
+      "metacharacters": "pass",
+      "empty-argument": "pass",
+      "unicode-newline-quote": "pass",
+      "unicode-plain": "pass"
+    },
+    "phases": {
+      "baseline": {
+        "embedded-single-quote": "fail",
+        "plain-argument": "pass",
+        "metacharacters": "pass",
+        "empty-argument": "pass",
+        "unicode-newline-quote": "fail",
+        "unicode-plain": "pass"
+      },
+      "gold": {
+        "embedded-single-quote": "pass",
+        "plain-argument": "pass",
+        "metacharacters": "pass",
+        "empty-argument": "pass",
+        "unicode-newline-quote": "pass",
+        "unicode-plain": "pass"
+      }
+    }
+  }
+]
