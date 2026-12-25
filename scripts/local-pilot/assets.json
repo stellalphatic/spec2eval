@@ -1,0 +1,31 @@
+{
+  "runtime": {
+    "revision": "7b923e60af99239b876f33c192b736623ab573cf",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-x64.tar.gz",
+    "sha256": "20bc773e5520fd593df1cd7f51d9845f4b7e565296fbda940db739727358ba83",
+    "directory": "llama-b13368"
+  },
+  "models": {
+    "qwen-0.5b": {
+      "name": "Qwen2.5-Coder-0.5B-Instruct Q4_K_M",
+      "revision": "ebb2015119c907b064c512bf053e945850b5875f",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/ebb2015119c907b064c512bf053e945850b5875f/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+      "sha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32"
+    },
+    "qwen-1.5b": {
+      "name": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+      "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/f86cb2c1fa58255f8052cc32aeede1b7482d4361/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+      "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046"
+    }
+  },
+  "sampling": {
+    "temperature": 0,
+    "seed": 42,
+    "contextTokens": 8192,
+    "maxOutputTokens": 1536,
+    "maxContextCharacters": 20000,
+    "timeoutSeconds": 300
+  },
+  "maxProviderSpendUsd": 0
+}

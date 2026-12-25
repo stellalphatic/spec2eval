@@ -205,7 +205,7 @@ export function experimentCommands(cli: Command, output: Output): void {
     .option("--seed <n>", "Requested seed schedule", "0")
     .option(
       "--max-run-cost-usd <amount>",
-      "Conservative scheduling reservation cap; requires profile maxCostUsd",
+      "Scheduling cap; positive amounts require profile maxCostUsd, zero requires offline Docker",
     )
     .option(
       "--docker",

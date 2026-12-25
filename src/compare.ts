@@ -101,6 +101,7 @@ export function compareRuns(before: SavedRun, after: SavedRun): Comparison {
   });
   const warnings = [
     "Observed rates describe these attempts, not statistical significance. Requested seeds are reproducible only if the agent honors SPEC2EVAL_SEED.",
+    "Reported costs are agent-supplied, not independently billed usage, even when every attempt reports a cost.",
   ];
   if (
     canonical(before.manifest.controller) !==

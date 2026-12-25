@@ -34,6 +34,7 @@ jobs:
       - run: npm run build
       - run: git diff --exit-code -- schema
       - run: npm test
+      - run: python3 scripts/local-pilot/test_adapter.py
       - run: node dist/cli.js validate examples/tasks --concurrency 3 --json --out validation-results.json
       - run: npm run validate:pilot
       - run: node scripts/pilot.mjs runs/demo

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Add a pinned two-model, ten-task local-inference pilot at zero provider spend; retain raw prompts, responses, inference timing and offline replay evidence.
+- Add GitHub-hosted gVisor workers, bounded matrix execution, isolation probes and matched comparison artifacts.
+- Add manual/label-triggered merged-PR draft import without executing imported source.
+- Accept an explicit zero-dollar run cap only for offline Docker profiles without credentials.
+- Fix omitted prototype-named files in integrity manifests and symlink traversal in declared inputs.
+- Require baseline/reference validation and matching budget reservations when reading saved attempts.
+- Reject candidate changes to the problem prompt and baseline test paths; label all agent-reported costs clearly.
+- Add candidate-adapter and integrity regression tests. Independent human corpus approval and general paid-provider billing enforcement are not implied by these features.
+
 ## 0.3.0
 
 - Add ten MIT-licensed real more-itertools bugfix tasks with pinned provenance, original regression tests and validated reference fixes.

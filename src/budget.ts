@@ -32,6 +32,7 @@ export async function openBudget(
     throw new Error("Total budget must be at least one microdollar");
   const path = join(dir, "budget.jsonl");
   let spent = 0;
+  const reservedAttempts = new Set<string>();
   try {
     const stat = await lstat(path);
     if (!stat.isFile() || stat.size > 8 * 1024 * 1024)
@@ -43,6 +44,7 @@ export async function openBudget(
       );
     for (const line of raw.split("\n").filter(Boolean)) {
       const r = reservationSchema.parse(JSON.parse(line));
+      reservedAttempts.add(r.attemptId);
       if (r.reservedMicrousd !== perAttempt)
         throw new Error(
           "Budget reservation does not match the configured attempt cap",
@@ -62,6 +64,7 @@ export async function openBudget(
   }
   let queue = Promise.resolve();
   return {
+    reservedAttempts: reservedAttempts as ReadonlySet<string>,
     reserve(attemptId: string): Promise<void> {
       const next = queue.then(async () => {
         if (spent + perAttempt > limit)
@@ -79,6 +82,7 @@ export async function openBudget(
           );
           await handle.sync();
           spent += perAttempt;
+          reservedAttempts.add(attemptId);
         } finally {
           await handle.close();
         }

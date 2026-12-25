@@ -47,7 +47,7 @@ jobs:
           path: '*.tgz'
   publish:
     needs: verify
-    if: inputs.publish
+    if: inputs.publish && github.repository == 'stellalphatic/spec2eval'
     environment: npm-release
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -62,7 +62,12 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
       - name: Check npm OIDC support
         run: node -e 'const v=require("child_process").execFileSync("npm",["--version"],{encoding:"utf8"}).trim().split(".").map(Number); if(v[0]<11 || (v[0]===11 && (v[1]<5 || (v[1]===5 && v[2]<1)))) throw Error("npm 11.5.1+ required")'
-      - run: npm publish --provenance --access public
+      - name: Publish the exact verified tarball
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: npm publish "./spec2eval-${RELEASE_VERSION}.tgz" --ignore-scripts --provenance --access public

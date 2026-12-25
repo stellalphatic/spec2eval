@@ -58,7 +58,7 @@ export const runManifestSchema = z
     concurrency: z.number().int().min(1).max(16),
     seed: z.number().int().min(0).max(0xffffffff),
     docker: z.boolean(),
-    maxRunCostUsd: z.number().positive().max(1000000).optional(),
+    maxRunCostUsd: z.number().nonnegative().max(1000000).optional(),
     sandboxRuntime: z.enum(["runc", "runsc"]).optional(),
     shard: z
       .strictObject({
@@ -77,12 +77,24 @@ export const runManifestSchema = z
       });
     if (
       m.maxRunCostUsd !== undefined &&
+      m.maxRunCostUsd > 0 &&
       m.agent.profile.maxCostUsd === undefined
     )
       c.addIssue({
         code: "custom",
         message:
           "Run reservation budget requires an agent-enforced per-attempt maxCostUsd",
+      });
+    if (
+      m.maxRunCostUsd === 0 &&
+      (!m.docker ||
+        m.agent.profile.env.length ||
+        (m.agent.profile.maxCostUsd ?? 0) > 0)
+    )
+      c.addIssue({
+        code: "custom",
+        message:
+          "A zero-dollar run requires offline Docker, no credentials, and no positive agent budget",
       });
     if (
       new Set(m.tasks.map((t) => t.id)).size !== m.tasks.length ||
@@ -171,6 +183,49 @@ export async function loadRun(dir: string): Promise<SavedRun> {
       throw new Error("Invalid attempt timestamps");
     seen.add(attempt.id);
     attempts.push(attempt);
+  }
+  // A syntactically complete log is not evidence of a validated benchmark.
+  if (attempts.length) {
+    const validation = z
+      .array(z.strictObject({ taskVersion: digest, result: resultSchema }))
+      .parse(JSON.parse(await boundedRead(join(dir, "validation.json"))));
+    const validated = new Set<string>();
+    if (
+      validation.length !== manifest.tasks.length ||
+      validation.some((v) => {
+        const expected = taskById.get(v.result.taskId);
+        if (
+          !expected ||
+          expected.version !== v.taskVersion ||
+          v.result.verdict !== "PASS" ||
+          validated.has(v.result.taskId)
+        )
+          return true;
+        validated.add(v.result.taskId);
+        return false;
+      })
+    )
+      throw new Error("Missing or invalid baseline/gold validation evidence");
+    if (manifest.maxRunCostUsd !== undefined) {
+      if (manifest.maxRunCostUsd === 0) {
+        if (
+          (await boundedRead(join(dir, "budget.jsonl"), 8 * 1024 * 1024)) !== ""
+        )
+          throw new Error(
+            "Zero-dollar runs require an empty reservation ledger",
+          );
+      } else {
+        const budget = await openBudget(
+          dir,
+          manifest.maxRunCostUsd,
+          manifest.agent.profile.maxCostUsd!,
+        );
+        if (attempts.some((a) => !budget.reservedAttempts.has(a.id)))
+          throw new Error(
+            "Completed attempt lacks a durable budget reservation",
+          );
+      }
+    }
   }
   return {
     manifest,
@@ -420,7 +475,7 @@ async function executeRun(
     );
   const done = new Set(saved.attempts.map((a) => a.id));
   const budget =
-    m.maxRunCostUsd !== undefined
+    m.maxRunCostUsd !== undefined && m.maxRunCostUsd > 0
       ? await openBudget(dir, m.maxRunCostUsd, m.agent.profile.maxCostUsd!)
       : undefined;
   const jobs = m.tasks
@@ -499,6 +554,15 @@ async function executeRun(
               throw new Error(
                 "Agent profile or declared inputs changed during the experiment",
               );
+            if (
+              m.maxRunCostUsd === 0 &&
+              result.costUsd !== null &&
+              result.costUsd !== 0
+            ) {
+              result.verdict = "ERROR";
+              result.message =
+                "Reported cost conflicts with the zero-dollar offline execution policy";
+            }
             if (
               agent.profile.maxCostUsd !== undefined &&
               result.costUsd !== null &&

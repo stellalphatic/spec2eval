@@ -1,6 +1,6 @@
 # Security policy
 
-Spec2Eval executes task-provided commands and agent code. The current 0.3.x line receives fixes on `main`; no commercial support SLA is provided.
+Spec2Eval executes task-provided commands and agent code. The current 0.4.x line receives fixes on `main`; no commercial support SLA is provided.
 
 ## Report a vulnerability
 
@@ -26,8 +26,12 @@ Saved runs omit credential values but include task locations, configured command
 
 ## v0.3 additions
 
-Profile experiments support offline Docker with declared agent inputs mounted read-only and controller metadata only. Credentials are rejected in this mode. `--sandbox-runtime runsc` selects an already installed gVisor runtime; there is no silent fallback. gVisor is not bundled, provisioned or verified by the standard CI. Docker contexts pointing to a remote daemon are not supported by the bind-mount driver; run the controller on the worker host.
+Profile experiments support offline Docker with declared agent inputs mounted read-only and controller metadata only. Credentials are rejected in this mode. `--sandbox-runtime runsc` selects an already installed gVisor runtime; there is no silent fallback. The optional zero-cost remote-pilot workflow provisions a checksum-pinned gVisor release on ephemeral GitHub-hosted VMs and runs isolation probes; the ordinary CI Docker job uses runc. Successful remote run evidence is separate from workflow installation. Docker contexts pointing to a remote daemon are not supported by the bind-mount driver; run the controller on the worker host.
 
 Exact baseline-overlap exceptions require a path, snippet SHA-256 and review reason in sealed provenance. They address inherited source text matching a short reference-fix line; they cannot exempt TASK.md. They are author declarations, not evidence of benchmark integrity. Review them with source provenance.
 
 `--max-run-cost-usd` is a controller-owned scheduling reservation limit, not independent provider billing enforcement. Reservations are durable before launch and never refunded based on agent reports. Interrupted retries reserve again. Missing/torn ledgers fail closed. Agents/providers must enforce each configured per-attempt cap; a malicious agent with credentials can exceed it.
+
+## v0.4 review and zero-dollar execution
+
+See [the detailed review](docs/reviews/v0.4.md) for corrected integrity, input containment, saved-evidence and test-editing defects. A zero-dollar budget requires offline Docker without credentials. The bundled local-model pilot uses downloaded weights and no paid endpoint; model text is applied only inside the candidate sandbox. This does not upgrade positive scheduling caps into independent provider billing enforcement. The remote pilot's ephemeral worker queue is a bounded GitHub Actions batch workflow, not a general multitenant service.

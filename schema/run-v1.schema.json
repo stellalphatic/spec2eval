@@ -213,7 +213,7 @@
     },
     "maxRunCostUsd": {
       "type": "number",
-      "exclusiveMinimum": 0,
+      "minimum": 0,
       "maximum": 1000000
     },
     "sandboxRuntime": {

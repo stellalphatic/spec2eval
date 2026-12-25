@@ -59,7 +59,10 @@ export async function files(
   return out.sort();
 }
 export async function manifest(root: string): Promise<Record<string, string>> {
-  const result: Record<string, string> = {};
+  const result: Record<string, string> = Object.create(null) as Record<
+    string,
+    string
+  >;
   let total = 0;
   for (const file of await files(root)) {
     const stat = await lstat(join(root, file));
@@ -76,8 +79,9 @@ export function definitionHash(task: Task): string {
   return sha256(canonical(body));
 }
 export async function loadTask(dir: string, verify = true): Promise<Task> {
-  if (!(await lstat(join(dir, "task.yaml"))).isFile())
-    throw new Error("task.yaml must be a regular file");
+  const stat = await lstat(join(dir, "task.yaml"));
+  if (!stat.isFile() || stat.size > 2 * 1024 * 1024)
+    throw new Error("task.yaml must be a regular file within 2 MiB");
   const raw = await readFile(join(dir, "task.yaml"), "utf8");
   if (raw.length > 2 * 1024 * 1024)
     throw new Error("Task definition too large");

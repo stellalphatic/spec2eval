@@ -70,6 +70,19 @@ try {
       },
     }));
     await writeFile(
+      join(dir, "validation.json"),
+      JSON.stringify(
+        events.map((e) => ({
+          taskVersion: e.taskVersion,
+          result: {
+            ...e.result,
+            verdict: "PASS",
+            message: "Synthetic validation record; no task executed",
+          },
+        })),
+      ),
+    );
+    await writeFile(
       join(dir, "attempts.jsonl"),
       events.map((e) => JSON.stringify(e) + "\n").join(""),
     );

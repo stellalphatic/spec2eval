@@ -1,6 +1,6 @@
 # Releasing Spec2Eval
 
-The source tree prepares v0.3.0. Building a tarball or pushing code does not publish it. At implementation time `spec2eval` was not present in npm and the local CLI had no authenticated publishing account; availability must be checked again at release time.
+The source tree prepares v0.4.0. Building a tarball or pushing code does not publish it. The publisher account for the initial release is `waqas-rashid`; confirm `npm whoami` and registry ownership before publishing. Registry availability and successful publication must be verified, not inferred from a local tarball.
 
 ## Prepare and verify
 
@@ -16,7 +16,7 @@ Select one canonical publishing repository. `package.json` currently identifies 
 
 The maintainer needs an npm account with permission to publish the selected package name. For a first package, establish package ownership through npm's supported initial-publication flow, then configure the trusted publisher in package settings. Do not assume that a repository collaborator automatically has npm permissions.
 
-Configure the canonical repository's `release.yml` as the npm trusted publisher, with environment `npm-release` and direct publishing allowed. Configure that GitHub environment with maintainer approval and deployment restricted to `main`. The publish job has `id-token: write`, uses a GitHub-hosted runner, checks npm OIDC support, and publishes with provenance. It contains no long-lived npm token. See [npm's trusted publishing requirements](https://docs.npmjs.com/trusted-publishers/) for account-side setup.
+Configure the canonical repository's `release.yml` as the npm trusted publisher, with environment `npm-release` and direct publishing allowed. Configure that GitHub environment with maintainer approval and deployment restricted to `main`. The publish job has `id-token: write`, uses a GitHub-hosted runner, checks npm OIDC support, and publishes with provenance. It publishes the exact verified tarball artifact with lifecycle scripts disabled and contains no long-lived npm token. See [npm's trusted publishing requirements](https://docs.npmjs.com/trusted-publishers/) for account-side setup.
 
 After the package and environment are configured, dispatch **Package release** on `main` with the exact version and `publish` true. A failed publish is not a release. Verify the registry version and provenance, then create the matching version tag/release notes from the published commit. Do not overwrite an existing published version.
 

@@ -514,6 +514,18 @@ export async function evaluate(
       for (const key of Object.keys(observed))
         if (key.startsWith("verify/")) delete observed[key];
       Object.assign(result, diff(before, observed));
+      if (
+        result.modifiedFiles.some(
+          (file) =>
+            file === "TASK.md" ||
+            isTestPath(file) ||
+            task.grading.testPaths?.includes(file),
+        )
+      )
+        throw new EvaluationError(
+          "Agent modified the task prompt or protected baseline tests",
+          "CHEAT_DETECTED",
+        );
       health(agent);
       if (agent.exitCode !== 0) {
         result.verdict = "FAIL";

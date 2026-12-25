@@ -3,6 +3,7 @@ import {
   lstat,
   mkdtemp,
   readFile,
+  realpath,
   rm,
   writeFile,
 } from "node:fs/promises";
@@ -100,6 +101,9 @@ export async function loadProfile(
   >;
   for (const input of profile.inputs) {
     const file = inside(dirname(resolve(path)), input);
+    const base = await realpath(dirname(resolve(path)));
+    if ((await realpath(file)) !== inside(base, input))
+      throw new Error("Profile inputs cannot traverse symlinks");
     const s = await lstat(file);
     if (!s.isFile() || s.size > 16 * 1024 * 1024)
       throw new Error("Profile inputs must be regular files within 16 MiB");

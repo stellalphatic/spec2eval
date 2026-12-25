@@ -1,4 +1,4 @@
-# Roadmap and v0.3 status
+# Roadmap and v0.4 status
 
 ## Implemented and verified
 
@@ -15,17 +15,24 @@
 ## Required before a real performance claim
 
 1. Independent maintainer review of the ten-task corpus; diversify beyond one public Python library and assess possible contamination.
-2. Two pinned real-agent configurations, usable credentials and an explicitly authorized total spending limit. No real-agent benchmark has been run.
+2. A completed matched real-model run with pinned configurations and explicit spending policy. v0.4 supplies a two-configuration, zero-dollar local-model workflow; its recorded results define the claim.
 3. Run matched experiments, inspect failures/invalid attempts, retain inputs and document sampling assumptions before statistical interpretation.
 
-## Remaining engineering and deployment gaps
+## v0.4 additions
 
-- Provisioned remote VM/gVisor workers, network allowlists, credential brokers, external assertions and hostile-agent isolation tests.
-- Independent provider billing enforcement with trusted usage/pricing and an exclusive constrained gateway; scheduling reservations alone are insufficient.
-- Queue-backed worker orchestration, cross-worker aggregate resource limits and real-agent scale measurements at 100/1,000/10,000 tasks. Record-processing and synthetic no-op execution measurements are labeled separately.
-- Self-contained source archives, signed task provenance and stronger dependency/runtime reproducibility.
-- Installed GitHub bot automation, deeper multi-commit task minimization and AgentTape migrations. Current PR import remains a draft command.
-- Parquet exports and optional dataset-hosting integration. JSONL export is implemented without automatic publication.
-- npm ownership/trusted publisher configuration and actual publication. The current environment has no authenticated npm publisher.
+- A reproducible two-model local-inference pilot, at an explicit $0 provider budget, with raw generation evidence and isolated candidate replay.
+- GitHub-hosted ephemeral gVisor workers, managed bounded batch scheduling, isolation probes and report collection.
+- Label-triggered and manual merged-PR draft import automation without executing imported source.
+- Stronger manifest/input/run/budget checks and a [detailed implementation review](reviews/v0.4.md).
+
+See [zero-cost operation](zero-cost-pilot.md) for the exact supported workflow and execution evidence. Workflow installation is not itself proof of a successful cloud run.
+
+## Remaining boundaries requiring separate evidence or access
+
+- Independent human maintainer approval and a more diverse task corpus; the implementation review is not that approval.
+- Paid-provider billing enforcement through an exclusive trusted gateway. The supported zero-dollar local-model path avoids paid API calls entirely.
+- A durable FIFO/general worker service, external assertion protocols resistant to malicious candidate/report forgery, and demonstrated large-scale real-agent throughput.
+- Account-side npm trusted-publisher configuration and upstream default-branch administration. npm login alone does not configure OIDC.
+- Parquet hosting, signed task provenance and deeper multi-commit minimization remain optional distribution/authoring extensions.
 
 See [pilot workflows](pilot.md) and [release setup](releasing.md).

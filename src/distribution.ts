@@ -157,12 +157,18 @@ export async function mergeRuns(
     if (first.maxRunCostUsd !== undefined) {
       const ledgers = [];
       for (const dir of dirs) {
-        await openBudget(
-          dir,
-          first.maxRunCostUsd,
-          first.agent.profile.maxCostUsd!,
-        );
-        ledgers.push(await readFile(join(dir, "budget.jsonl"), "utf8"));
+        if (first.maxRunCostUsd > 0)
+          await openBudget(
+            dir,
+            first.maxRunCostUsd,
+            first.agent.profile.maxCostUsd!,
+          );
+        const ledger = await readFile(join(dir, "budget.jsonl"), "utf8");
+        if (first.maxRunCostUsd === 0 && ledger !== "")
+          throw new Error(
+            "Zero-dollar runs must have an empty reservation ledger",
+          );
+        ledgers.push(ledger);
       }
       await writeFile(join(out, "budget.jsonl"), ledgers.join(""), {
         flag: "wx",

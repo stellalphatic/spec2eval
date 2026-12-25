@@ -1,0 +1,72 @@
+name: Zero-cost remote pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zero-cost-pilot
+  cancel-in-progress: false
+jobs:
+  worker:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        model: [qwen-0.5b, qwen-1.5b]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: bash scripts/install-ci-runsc.sh
+      - name: Verify isolation boundary
+        run: npx tsc -p tsconfig.tests.json && node --test .test-dist/test/isolation.test.js
+        env:
+          SPEC2EVAL_DOCKER_TESTS: '1'
+          SPEC2EVAL_SANDBOX_RUNTIME: runsc
+      - name: Run real local model and offline gVisor grading
+        env:
+          PILOT_MODEL: ${{ matrix.model }}
+        run: node scripts/zero-cost-pilot.mjs "runs/$PILOT_MODEL" "$PILOT_MODEL" "$RUNNER_TEMP/model-assets" runsc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pilot-${{ matrix.model }}
+          path: runs/${{ matrix.model }}/
+          retention-days: 1
+          if-no-files-found: error
+  compare:
+    needs: worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts && npm run build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pilot-*
+          path: runs
+      - name: Compare matched real runs
+        run: |
+          node dist/cli.js compare runs/pilot-qwen-0.5b/run runs/pilot-qwen-1.5b/run --max-regressions 10 --json > runs/comparison.json
+          node dist/cli.js compare runs/pilot-qwen-0.5b/run runs/pilot-qwen-1.5b/run --max-regressions 10 --format html --out runs/comparison.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: real-pilot-comparison
+          path: runs/comparison.*
+          retention-days: 1
