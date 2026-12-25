@@ -12,5 +12,12 @@ await check('next-page-no-gap', () => {
 });
 await check('first-page', () => assert.deepEqual(subject.page([10,20,30],null,2),{values:[10,20],cursor:1}));
 await check('empty-page', () => assert.deepEqual(subject.page([],null,2),{values:[],cursor:null}));
+await check('complete-traversal', () => {
+  const items=[0,1,2,3,4,5,6], seen=[];
+  let cursor=null;
+  do {const response=subject.page(items,cursor,2);seen.push(...response.values);cursor=response.cursor;} while(cursor!==null);
+  assert.deepEqual(seen,items);
+});
+await check('oversized-page', () => assert.deepEqual(subject.page([1,2],null,10),{values:[1,2],cursor:null}));
 await writeFileSync('results.json',JSON.stringify({tests}));
 process.exitCode=tests.every(t=>t.status==='pass')?0:1;

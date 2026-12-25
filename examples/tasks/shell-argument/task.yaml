@@ -25,18 +25,20 @@ grading:
   resultFile: results.json
   failToPass:
     - embedded-single-quote
+    - unicode-newline-quote
   passToPass:
     - plain-argument
     - metacharacters
     - empty-argument
+    - unicode-plain
   goldPatch: solution/gold.patch
   timeoutMs: 10000
 provenance: {}
 integrity:
   algorithm: sha256
-  definition: fd0c04f4f386345851db820bffa7f74769c795916ae512f5a820625d8e520baf
+  definition: 06f9627acc9aee230bc8ba4830eca1567cd754aad65224444b660ba466bb116a
   files:
     fixture/subject.py: bd435ab6a0dfb64a1f40eb873bf45d435e758f34ffcf2091975353db1993cdb6
     problem.md: 5317772a65af52c4c5063ca8d0ba8d8d734a095d38705c42cd16c858aed9a947
     solution/gold.patch: 1ce41c6466ddef0d8399910890e4bebe7286339a2cf4d420654aee33e8e9190b
-    verify/test.py: d78b066d6c23a1b29db4f678726c90225a47c2fa818dd60203b9d08e2f3408f1
+    verify/test.py: 0064166b97b7a9c204780f4b587ab305f7a2911362e72624f82d37abd7e8ce9c

@@ -25,17 +25,19 @@ grading:
   resultFile: results.json
   failToPass:
     - two-transient-retries
+    - persistent-429-budget
   passToPass:
     - success-no-retry
     - zero-retries
+    - permanent-error-no-retry
   goldPatch: solution/gold.patch
   timeoutMs: 10000
 provenance: {}
 integrity:
   algorithm: sha256
-  definition: 61962539d2cb2856e2750feeb2a85f0a7308e434cf9924f4e191bda8385a508e
+  definition: 10ab43159992d4b3ecd7a6b63a0445b6ecd0debd29998084587b3bc5abe73f68
   files:
     fixture/subject.mjs: 5222dd9bebb45a0698eabdae868388539ed17124dccc56a529b08139602c3028
     problem.md: 24b8c4998088ab3499144c4e23b762845be2faa04843b8723d98b1ffccb47020
     solution/gold.patch: 6c594b89988cfdfd4ea8724334d35fa4fb5f2861393949a12677344a447b736e
-    verify/test.mjs: 20dcc00e0ad936d4a83fdd900d903577f5c10b4571f763a568d303ba1806d1a0
+    verify/test.mjs: c199b379a7ec9066746193298ef3574c9b28b815e56e02b2c47402d7ad4a4e7a
