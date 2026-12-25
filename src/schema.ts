@@ -66,6 +66,7 @@ export const taskSchema = z
         passToPass: ids,
         goldPatch: safePath,
         testPatch: safePath.optional(),
+        testPaths: z.array(safePath).max(1000).optional(),
         timeoutMs: z.number().int().min(100).max(3600000),
       })
       .refine(

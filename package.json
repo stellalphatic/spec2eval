@@ -1,6 +1,6 @@
 {
   "name": "spec2eval",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn real coding failures into sealed, reproducible evaluation tasks",
   "type": "module",
   "license": "Apache-2.0",
@@ -25,7 +25,8 @@
     "src",
     "scripts",
     "CONTRIBUTING.md",
-    "CODE_OF_CONDUCT.md"
+    "CODE_OF_CONDUCT.md",
+    "CHANGELOG.md"
   ],
   "repository": {
     "type": "git",
@@ -39,8 +40,10 @@
     "validate:examples": "node dist/cli.js validate examples/tasks --json",
     "check": "npm run lint && npm run typecheck && npm run build && npm test && npm run validate:examples",
     "prepack": "npm run build",
-    "format": "prettier --write src test",
-    "format:check": "prettier --check src test"
+    "format": "prettier --write src test scripts examples/agents",
+    "format:check": "prettier --check src test scripts examples/agents",
+    "demo": "npm run build && node scripts/pilot.mjs",
+    "test:package": "node scripts/package-smoke.mjs"
   },
   "dependencies": {
     "@agent-tape/core": "0.1.1",

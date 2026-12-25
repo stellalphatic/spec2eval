@@ -28,6 +28,7 @@ import {
 } from "./process.js";
 import { parseResults, type TestStatus } from "./reporters.js";
 import { redact } from "./redact.js";
+import { sanitize } from "./profiles.js";
 
 class EvaluationError extends Error {
   constructor(
@@ -41,6 +42,11 @@ export interface RunOptions {
   cmd?: string;
   docker?: boolean;
   timeoutMs?: number;
+  agentCommand?: string[];
+  agentEnv?: Record<string, string>;
+  agentTimeoutMs?: number;
+  signal?: AbortSignal;
+  usageFile?: string;
 }
 /** Snapshot tracked regular blobs without copying git history, hooks or credentials. */
 export async function exportCommit(
@@ -116,6 +122,7 @@ async function patch(
   workspace: string,
   path: string,
   testPatch = false,
+  testPaths: string[] = [],
 ): Promise<void> {
   const text = await readFile(path, "utf8");
   if (!text.trim()) throw new Error("Empty patch");
@@ -136,9 +143,9 @@ async function patch(
       file.startsWith('"')
     )
       throw new Error("Patch touches reserved path");
-    if (testPatch && !isTestPath(file))
+    if (testPatch && !isTestPath(file) && !testPaths.includes(file))
       throw new Error("Verification patch may only change test paths");
-    if (!testPatch && isTestPath(file))
+    if (!testPatch && (isTestPath(file) || testPaths.includes(file)))
       throw new Error("Gold patch must not change tests");
   }
   await checked(["git", "apply", "--check", path], workspace);
@@ -189,9 +196,18 @@ async function command(
   task: Task,
   opts: RunOptions,
   verify?: string,
+  agent = false,
 ): Promise<ProcessResult> {
-  const timeoutMs = opts.timeoutMs ?? task.grading.timeoutMs;
+  const timeoutMs =
+    (agent ? opts.agentTimeoutMs : undefined) ??
+    opts.timeoutMs ??
+    task.grading.timeoutMs;
+  if (opts.signal?.aborted) throw new Error("Evaluation cancelled");
   if (opts.docker) {
+    if (agent && Object.keys(opts.agentEnv ?? {}).length)
+      throw new Error(
+        "Docker profiles cannot inject environment variables; use a configured local agent",
+      );
     if (!task.environment.dockerImage)
       throw new Error("Docker mode requires environment.dockerImage");
     return dockerExecute({
@@ -200,15 +216,18 @@ async function command(
       argv,
       timeoutMs,
       ...(verify ? { verify } : {}),
+      ...(opts.signal ? { signal: opts.signal } : {}),
     });
   }
   return execute(argv, {
     cwd: workspace,
     timeoutMs,
-    env: { PYTHONDONTWRITEBYTECODE: "1" },
+    env: { PYTHONDONTWRITEBYTECODE: "1", ...(agent ? opts.agentEnv : {}) },
+    ...(opts.signal ? { signal: opts.signal } : {}),
   });
 }
 function health(result: ProcessResult): void {
+  if (result.cancelled) throw new Error("Evaluation cancelled");
   if (result.timedOut)
     throw new EvaluationError("Command timed out", "TIMEOUT");
   if (result.overflow)
@@ -240,7 +259,12 @@ async function grade(
   await mkdir(join(workspace, "verify"), { recursive: true });
   await copyTree(join(dir, "verify"), join(workspace, "verify"));
   if (task.grading.testPatch)
-    await patch(workspace, inside(dir, task.grading.testPatch), true);
+    await patch(
+      workspace,
+      inside(dir, task.grading.testPatch),
+      true,
+      task.grading.testPaths,
+    );
   const report = inside(workspace, task.grading.resultFile);
   if (
     task.grading.resultFile.startsWith("verify/") ||
@@ -318,7 +342,7 @@ function diff(
 /** Validate baseline and reference patch in independently initialized workspaces. */
 export async function evaluate(
   dir: string,
-  mode: "validate" | "run",
+  mode: "validate" | "run" | "discover",
   opts: RunOptions = {},
 ): Promise<EvalResult> {
   const start = performance.now(),
@@ -338,7 +362,7 @@ export async function evaluate(
   try {
     const task = await loadTask(dir);
     result.taskId = task.metadata.id;
-    if (task.status !== "ready")
+    if (task.status !== "ready" && mode !== "discover")
       throw new Error(
         "Draft task: author tests and gold patch, mark ready, then seal",
       );
@@ -356,31 +380,54 @@ export async function evaluate(
     health(runtime);
     if (runtime.exitCode !== 0) throw new Error("Required runtime unavailable");
     result.runtime += `; task runtime: ${redact((runtime.stdout || runtime.stderr).trim()).text}${opts.docker ? `; image: ${task.environment.dockerImage}` : ""}`;
-    if (mode === "validate") {
+    if (mode !== "run") {
       const gold = join(root, "gold");
       await copyTree(base, gold);
       await setup(base, task, opts);
       const b = await grade(task, dir, base, opts);
       result.phases = { baseline: b.tests };
-      if (!contract(task, b.tests, true) || b.process.exitCode === 0)
+      if (
+        mode === "validate" &&
+        (!contract(task, b.tests, true) || b.process.exitCode === 0)
+      )
         throw new Error(
           "Baseline must explicitly fail every F2P and pass every P2P test",
         );
-      await patch(gold, inside(dir, task.grading.goldPatch));
+      await patch(
+        gold,
+        inside(dir, task.grading.goldPatch),
+        false,
+        task.grading.testPaths,
+      );
       await setup(gold, task, opts);
       const g = await grade(task, dir, gold, opts);
       result.phases.gold = g.tests;
       result.tests = g.tests;
       result.exitCode = g.process.exitCode;
-      if (!contract(task, g.tests, false) || g.process.exitCode !== 0)
+      if (
+        (mode === "validate" && !contract(task, g.tests, false)) ||
+        g.process.exitCode !== 0
+      )
         throw new Error(
           "Gold patch did not satisfy the complete grading contract",
         );
       result.verdict = "PASS";
-      result.message = "Baseline and gold contract verified";
+      result.message =
+        mode === "validate"
+          ? "Baseline and gold contract verified"
+          : "Baseline and gold observations collected; review suggested test IDs";
     } else {
-      if (!opts.cmd) throw new Error("Agent command required");
+      if (!opts.cmd && !opts.agentCommand)
+        throw new Error("Agent command required");
+      if (opts.cmd && opts.agentCommand)
+        throw new Error("Use one agent command source");
       await setup(base, task, opts);
+      if (opts.usageFile) {
+        if (opts.usageFile !== ".spec2eval-usage.json")
+          throw new Error("Usage file must be .spec2eval-usage.json");
+        if (Object.hasOwn(await manifest(base), opts.usageFile))
+          throw new Error("Baseline contains reserved usage file");
+      }
       const before = await manifest(base);
       await mkdir(join(base, "verify"));
       await writeFile(
@@ -390,13 +437,35 @@ export async function evaluate(
       await readonly(join(base, "verify"));
       const sentinel = await manifest(join(base, "verify"));
       const agent = await command(
-        ["/bin/sh", "-c", opts.cmd],
+        opts.agentCommand ?? ["/bin/sh", "-c", opts.cmd!],
         base,
         task,
         opts,
         join(base, "verify"),
+        true,
       );
       result.exitCode = agent.exitCode;
+      if (opts.usageFile) {
+        const path = inside(base, opts.usageFile);
+        try {
+          const s = await lstat(path);
+          if (!s.isFile() || s.size > 4096)
+            throw new Error("Invalid usage report");
+          const usage = JSON.parse(await readFile(path, "utf8")) as {
+            costUsd?: unknown;
+          };
+          if (
+            typeof usage.costUsd !== "number" ||
+            !Number.isFinite(usage.costUsd) ||
+            usage.costUsd < 0
+          )
+            throw new Error("Invalid reported costUsd");
+          result.costUsd = usage.costUsd;
+          await rm(path);
+        } catch (e) {
+          if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+        }
+      }
       try {
         if (canonical(await loadTask(dir)) !== canonical(task))
           throw new Error("Changed task");
@@ -447,9 +516,10 @@ export async function evaluate(
     }
   } catch (error) {
     result.verdict = error instanceof EvaluationError ? error.verdict : "ERROR";
-    result.message = redact(
+    result.message = sanitize(
       error instanceof Error ? error.message : "Unknown error",
-    ).text;
+      opts.agentEnv,
+    );
   } finally {
     result.durationMs = Math.round(performance.now() - start);
     await cleanup(root);

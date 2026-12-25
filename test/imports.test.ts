@@ -5,7 +5,10 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { record, sealTape } from "@agent-tape/core";
 import { fromTape, fromGit, init } from "../src/generators.js";
-import { loadTask, files } from "../src/files.js";
+import { loadTask, files, seal } from "../src/files.js";
+import { stringify } from "yaml";
+import { discoverTests } from "../src/authoring.js";
+import { evaluate } from "../src/runner.js";
 import { execute, checked } from "../src/process.js";
 
 async function scratch(fn: (root: string) => Promise<void>): Promise<void> {
@@ -134,4 +137,59 @@ test("CLI JSON failures remain machine-readable and exit nonzero", async () =>
       "string",
     );
     assert.equal(r.stderr, "");
+  }));
+
+test("custom test-path import and discovery reproduce a real git parent/fix pair", async () =>
+  scratch(async (root) => {
+    const repo = join(root, "repo");
+    await mkdir(repo);
+    await checked(["git", "init", "-q"], repo);
+    await checked(["git", "config", "user.name", "Fixture Author"], repo);
+    await checked(
+      ["git", "config", "user.email", "fixture@example.invalid"],
+      repo,
+    );
+    await writeFile(join(repo, "subject.mjs"), "export const value = 1;\n");
+    await mkdir(join(repo, "checks"));
+    await writeFile(join(repo, "checks/probe.mjs"), "// Baseline checks\n");
+    await checked(["git", "add", "."], repo);
+    await checked(["git", "commit", "-qm", "base"], repo);
+    await writeFile(join(repo, "subject.mjs"), "export const value = 2;\n");
+    await writeFile(
+      join(repo, "checks/probe.mjs"),
+      'import {value} from "../subject.mjs";\nimport {writeFileSync} from "node:fs";\nconst tests=[{id:"bug",status:value===2?"pass":"fail"},{id:"regression",status:typeof value==="number"?"pass":"fail"}];\nwriteFileSync("results.json",JSON.stringify({tests}));\nprocess.exitCode=tests.some(t=>t.status!=="pass")?1:0;\n',
+    );
+    await checked(["git", "add", "."], repo);
+    await checked(["git", "commit", "-qm", "fix"], repo);
+    await assert.rejects(
+      fromGit(repo, "HEAD", join(root, "typo"), { testPaths: ["missing.mjs"] }),
+      /not changed/,
+    );
+    const out = join(root, "task");
+    await fromGit(repo, "HEAD", out, {
+      testPaths: ["checks/probe.mjs"],
+      testCommand: ["node", "checks/probe.mjs"],
+      reporter: "json",
+      resultFile: "results.json",
+    });
+    const discovered = await discoverTests(out);
+    assert.equal(
+      discovered.evidence.verdict,
+      "PASS",
+      discovered.evidence.message,
+    );
+    assert.deepEqual(discovered.suggested, {
+      failToPass: ["bug"],
+      passToPass: ["regression"],
+    });
+    const task = await loadTask(out);
+    task.status = "ready";
+    Object.assign(task.grading, discovered.suggested);
+    await writeFile(
+      join(out, "problem.md"),
+      "The exported numeric value should be two.\n",
+    );
+    await writeFile(join(out, "task.yaml"), stringify(task));
+    await seal(out);
+    assert.equal((await evaluate(out, "validate")).verdict, "PASS");
   }));
