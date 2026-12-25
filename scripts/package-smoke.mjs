@@ -7,6 +7,10 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const packed = JSON.parse(
   execFileSync("npm", ["pack", "--json"], { cwd: root, encoding: "utf8" }),
 );
+if (
+  packed[0].files.some(({ path }) => /(?:^|\/)__pycache__\/|\.pyc$/.test(path))
+)
+  throw new Error("Package must not contain machine-generated Python bytecode");
 const temporary = await mkdtemp(join(tmpdir(), "spec2eval-package-"));
 try {
   execFileSync(
