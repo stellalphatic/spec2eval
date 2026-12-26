@@ -77,6 +77,12 @@ node dist/cli.js report results.json --format html --out results.html
 
 The `--cmd` process runs with the task workspace as its working directory. Read `TASK.md` for the problem. A no-op (`--cmd true`) fails. This demo is a known fixture fix, not an AI performance claim. Host credential environment variables are not inherited by subprocesses. Local commands can use explicitly configured tools; offline Docker mode cannot call cloud agent APIs.
 
+## Run measurements (source, after 0.4.0)
+
+New source runs include optional controller measurements: selected local/Docker/gVisor driver, setup/agent/grade command timings, bounded output byte counts and available per-container exit/OOM state. `run --out results.json` also writes `results.json.trace.jsonl`; experiments write `results.json.trace.jsonl` in the run directory. Traces contain bounded, redacted metadata, not command output, hidden test bodies, gold patches or private tapes. Old results remain readable; unavailable measurements display as unknown. See the [result contract, migration notes and trace limits](docs/measurements.md).
+
+Measurements do not change verdicts or make tests unforgeable. Local mode remains **not a sandbox**; Docker/gVisor remain the isolation path. Comparisons warn when drivers or concurrency differ. Peak memory is not collected, and costs remain agent-reported.
+
 ## Commands
 
 ```text
