@@ -2,13 +2,14 @@
 
 These notes record repository administration that cannot be completed from a pull request. They do not change product behavior.
 
-## Current administration gaps
+## Current administration facts (2026-12-26)
 
-- The GitHub default branch is still `feat/spec2eval-v1-core`. Contributors and visitors should use `main`, which matches `spec2eval@0.4.0`.
-- The repository About description and topics are empty.
+- The GitHub default branch is `main`. [PR #7](https://github.com/stellalphatic/spec2eval/pull/7) is merged. Source `main` includes unreleased changes beyond the immutable npm 0.4.0 artifact.
+- The About description and topics are set: `benchmark`, `ci`, `coding-agents`, `continuous-integration`, `developer-tools`, `evaluation`, `llm`, `typescript`.
 - GitHub Discussions are not enabled.
-- Private vulnerability reporting should be confirmed in repository security settings.
-- npm trusted publishing still needs account-side configuration. See [releasing](releasing.md).
+- Private vulnerability reporting is disabled, confirmed through the GitHub API. The owner should enable it; until then use the fallback contact-request process in [SECURITY.md](../SECURITY.md), without public exploit details.
+- The npm org `spec2eval` exists under `stellalphatic` and currently owns no packages, as reported by the maintainer. The existing unscoped `spec2eval` package is still maintained by `waqas-rashid` (confirmed through public registry metadata). Organization existence is not package ownership or completed handover.
+- npm trusted publishing and the human-approved ownership handover remain account-side tasks. No npm ownership or trusted-publisher settings were changed in this pass. See [releasing](releasing.md).
 
 ## Review and release
 
@@ -19,3 +20,5 @@ Before a release, keep `package.json`, `package-lock.json`, `src/version.ts` and
 ## Contributor intake
 
 Label newcomer work `good first issue` only when the files, acceptance criteria, and verification commands are explicit. Do not label schema or isolation work as a first issue.
+
+Use the [first-issue drafts](good-first-issues.md) for scoped contributor intake. The [dependency review](dependency-review.md) records open PR #8 and already-merged PR #9; neither was merged by this maintenance pass.

@@ -14,7 +14,24 @@ Existing task/result formats remain readable. Imports still require review; a re
 
 ## Five-minute quickstart
 
-Requires Linux/macOS, Node.js 22+, npm, Git, and Python 3.12+ for the Python starter. On Windows, use WSL 2; native Windows is not a supported runtime. Install the release with `npm install -g spec2eval@0.4.0`, or build from source:
+Use Linux/macOS with Node.js 22+, npm, Git and Python 3.12+. On Windows, follow the [exact WSL 2 setup and report-opening commands](docs/first-run.md#windows-wsl-2); native Windows is unsupported. This path uses the published package and needs no repository clone or API key:
+
+```sh
+npm install -g spec2eval@0.4.0
+spec2eval --version
+mkdir spec2eval-first-run
+cd spec2eval-first-run
+cp -R "$(npm root -g)/spec2eval/examples/tasks" ./tasks
+spec2eval validate tasks --concurrency 3
+spec2eval run tasks/pagination-cursor \
+  --cmd "node -e \"const fs=require('fs');fs.writeFileSync('subject.mjs',fs.readFileSync('subject.mjs','utf8').replace('cursor + 2','cursor + 1'))\"" \
+  --json --out results.json
+spec2eval report results.json --format html --out results.html
+```
+
+Expect five successful validations and one `PASS` candidate result. Open `results.html` with `xdg-open results.html` on desktop Linux or `open results.html` on macOS. For WSL 2 and headless machines, see the [first-run guide](docs/first-run.md). This command applies a known fixture fix; it is not an AI benchmark. Local mode executes trusted code and **is not a sandbox**.
+
+To develop from source instead, use Node.js 24 (or 22.12+ for the current Commander dependency):
 
 ```sh
 git clone --branch main https://github.com/stellalphatic/spec2eval.git
@@ -24,11 +41,11 @@ npm run build
 node dist/cli.js validate examples/tasks --concurrency 3
 ```
 
-All five tasks need no API key or additional task dependencies. Four run on Node; the shell-quoting task runs on Python. Optionally `npm link` to use the `spec2eval` command globally.
+Four starter tasks run on Node; the shell-quoting task runs on Python. `spec2eval init` creates an unfinished authoring draft, not the ready starter pack. Source `main` includes changes after the immutable npm 0.4.0 release; see the [dependency review](docs/dependency-review.md).
 
 ## Compare two configurations
 
-Run the complete offline demonstration:
+From the source checkout, run the complete offline demonstration:
 
 ```sh
 npm run demo
@@ -97,7 +114,7 @@ flowchart LR
   I --> J[JSON verdict and report]
 ```
 
-The AgentTape bridge uses the published `@agent-tape/core@0.1.1` parser. It accepts that package's sealed v1 wire format, not arbitrary trace JSONL. Its header contains `snapshotId`; git SHA and workspace hash are extracted only when recorded calls contain them. See [task authoring](docs/task-authoring.md) to complete drafts.
+The AgentTape bridge uses the published `@agent-tape/core@0.1.1` parser. It accepts that package's sealed v1 wire format, not arbitrary trace JSONL. Basic 0.2.0 tapes import, but its extended metadata, chained and sidecar forms are not supported by this bridge. See the [suite pipeline and tested compatibility boundary](docs/suite.md) and [task authoring](docs/task-authoring.md) to complete drafts.
 
 `from-git` accepts single-parent fixes with distinct implementation and test paths. It exports a self-contained parent snapshot, withholds the new tests as `verify/tests.patch`, and stores implementation changes in `solution/gold.patch`. Rename detection is disabled; binary blobs, symlinks, submodules and secret-like content fail closed. Test path detection is conservative; unusual layouts require manual authoring.
 

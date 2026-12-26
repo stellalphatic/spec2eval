@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document the npm first-run path, WSL 2 setup, AgentTape compatibility, current release ownership and scoped contributor tasks without changing evaluation semantics or the package version.
+
 - Expand contributor setup, support, and maintainer notes so `main` is a usable landing branch for v0.4.0.
 
 ## 0.4.0
