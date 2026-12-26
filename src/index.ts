@@ -1,6 +1,8 @@
 export {
   taskSchema,
   resultSchema,
+  measurementsSchema,
+  type Measurements,
   type Task,
   type EvalResult,
   type Verdict,

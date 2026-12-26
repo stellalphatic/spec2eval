@@ -53,6 +53,9 @@ print('isolation probes passed')`;
       });
       assert.equal(result.exitCode, 0, result.stderr);
       assert.match(result.stdout, /isolation probes passed/);
+      assert.equal(result.oomKilled, false);
+      assert.equal(result.containerExitCode, 0);
+      assert.ok(result.stdoutBytes! > 0);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

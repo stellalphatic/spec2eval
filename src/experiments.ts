@@ -24,6 +24,7 @@ import {
 import { evaluate, type RunOptions } from "./runner.js";
 import { resultSchema, type EvalResult } from "./schema.js";
 import { VERSION } from "./version.js";
+import { writeRunTrace } from "./measurements.js";
 import { openBudget } from "./budget.js";
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
@@ -611,6 +612,10 @@ async function executeRun(
   await atomicJson(
     join(dir, "results.json"),
     final.attempts.map((a) => a.result),
+  );
+  await writeRunTrace(
+    join(dir, "results.json.trace.jsonl"),
+    final.attempts.map((a) => ({ result: a.result, attemptId: a.id })),
   );
   await atomicJson(join(dir, "status.json"), {
     runId: m.id,

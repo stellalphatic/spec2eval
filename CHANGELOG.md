@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add optional strict controller measurements and an exported result JSON Schema while retaining legacy saved-result compatibility and existing F2P/P2P verdicts. Record selected driver, phase command times, observed byte counts and timeout/overflow/cancellation evidence; leave unavailable resource evidence null.
+- Inspect named Docker containers before removal for per-command OOM/exit evidence without changing isolation limits. No sampled peak-memory claim is made.
+- Save bounded, redacted metadata-only traces beside run/experiment results; show driver/phase evidence in reports and warn when comparison drivers differ. See [measurement contract and migration](docs/measurements.md).
+- Source already includes Commander 15 from PR #9, while published 0.4.0 uses Commander 14. Source still declares Node `>=22`, broader than Commander 15's supported range; this measurement pass changes neither engines nor dependencies. Package version and npm ownership stay unchanged: waqas-rashid owns the package; the spec2eval org exists but owns no packages, and trusted publishing remains account-side work.
+
 - Document the npm first-run path, WSL 2 setup, AgentTape compatibility, current release ownership and scoped contributor tasks without changing evaluation semantics or the package version.
 
 - Expand contributor setup, support, and maintainer notes so `main` is a usable landing branch for v0.4.0.

@@ -29,6 +29,9 @@ import {
 import { parseResults, type TestStatus } from "./reporters.js";
 import { redact } from "./redact.js";
 import { sanitize } from "./profiles.js";
+import { newMeasurements, observeProcess } from "./measurements.js";
+import { type Measurements } from "./schema.js";
+const observations = new WeakMap<RunOptions, Measurements>();
 
 class EvaluationError extends Error {
   constructor(
@@ -201,7 +204,7 @@ export async function leakage(
   if (/goldPatch|BEGIN (?:GOLD|SOLUTION)|diff --git/i.test(prompt))
     throw new Error("Problem statement contains solution markers");
 }
-async function command(
+async function runCommand(
   argv: string[],
   workspace: string,
   task: Task,
@@ -247,6 +250,30 @@ async function command(
     env: { PYTHONDONTWRITEBYTECODE: "1", ...(agent ? opts.agentEnv : {}) },
     ...(opts.signal ? { signal: opts.signal } : {}),
   });
+}
+async function command(
+  argv: string[],
+  workspace: string,
+  task: Task,
+  opts: RunOptions,
+  verify?: string,
+  agent = false,
+): Promise<ProcessResult> {
+  if (opts.signal?.aborted) {
+    const measurements = observations.get(opts);
+    if (measurements) measurements.cancelled = true;
+    throw new Error("Evaluation cancelled");
+  }
+  const result = await runCommand(argv, workspace, task, opts, verify, agent);
+  const measurements = observations.get(opts);
+  if (measurements)
+    observeProcess(
+      measurements,
+      agent ? "agent" : verify ? "grade" : "setup",
+      result.durationMs,
+      result,
+    );
+  return result;
 }
 function health(result: ProcessResult): void {
   if (result.cancelled) throw new Error("Evaluation cancelled");
@@ -367,6 +394,9 @@ export async function evaluate(
   mode: "validate" | "run" | "discover",
   opts: RunOptions = {},
 ): Promise<EvalResult> {
+  opts = { ...opts };
+  const measurements = newMeasurements(!!opts.docker, opts.sandboxRuntime);
+  observations.set(opts, measurements);
   const start = performance.now(),
     root = await mkdtemp(join(tmpdir(), "spec2eval-"));
   const result: EvalResult = {
@@ -380,10 +410,27 @@ export async function evaluate(
     runtime: `node ${process.versions.node}; ${process.platform}/${process.arch}; ${opts.docker ? "docker" : "local"}`,
     message: "",
     tests: {},
+    measurements,
   };
   try {
+    if (opts.sandboxRuntime && !opts.docker)
+      throw new Error("Sandbox runtime requires Docker");
     const task = await loadTask(dir);
     result.taskId = task.metadata.id;
+    measurements.taskDefinition = task.integrity.definition;
+    measurements.baseline = task.environment.baseCommit;
+    measurements.image = opts.docker
+      ? (task.environment.dockerImage ?? null)
+      : null;
+    measurements.source = {
+      kind: task.metadata.source,
+      reference: task.provenance.importedFrom
+        ? sanitize(task.provenance.importedFrom, opts.agentEnv)
+        : null,
+      contextDigest: task.provenance.contextFile
+        ? (task.integrity.files[task.provenance.contextFile] ?? null)
+        : null,
+    };
     if (task.status !== "ready" && mode !== "discover")
       throw new Error(
         "Draft task: author tests and gold patch, mark ready, then seal",
