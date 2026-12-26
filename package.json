@@ -29,6 +29,7 @@
     "scripts/local-pilot/*.json",
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
+    "SUPPORT.md",
     "CHANGELOG.md",
     "pilot",
     "THIRD_PARTY_NOTICES.md"

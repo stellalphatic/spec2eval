@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and usage help
+    url: https://github.com/stellalphatic/spec2eval/issues/new?template=question.yml
+    about: Ask about installation, task authoring, or evaluation setup.
+  - name: Private vulnerability report
+    url: https://github.com/stellalphatic/spec2eval/security/advisories/new
+    about: Report security issues privately. Never attach private tapes, gold patches, or hidden tests.

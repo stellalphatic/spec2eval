@@ -2,7 +2,8 @@
 
 **Turn real coding-agent failures and git bugfixes into sealed, reproducible evaluation tasks.**
 
-[![CI](https://github.com/stellalphatic/spec2eval/actions/workflows/ci.yml/badge.svg)](https://github.com/stellalphatic/spec2eval/actions/workflows/ci.yml)
+[![CI](https://github.com/stellalphatic/spec2eval/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stellalphatic/spec2eval/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/spec2eval)](https://www.npmjs.com/package/spec2eval)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 Build a benchmark from your own engineering failures. Prove that each bug test fails on the baseline and passes with the reference fix. Then give an agent the baseline, withhold the reference fix and hidden tests, and grade its changes in a fresh workspace.
@@ -13,7 +14,7 @@ Existing task/result formats remain readable. Imports still require review; a re
 
 ## Five-minute quickstart
 
-Requires Linux/macOS, Node.js 22+, npm, Git, and Python 3.12+ for the Python starter. Windows requires WSL. Install the release with `npm install -g spec2eval@0.4.0`, or build from source:
+Requires Linux/macOS, Node.js 22+, npm, Git, and Python 3.12+ for the Python starter. On Windows, use WSL 2; native Windows is not a supported runtime. Install the release with `npm install -g spec2eval@0.4.0`, or build from source:
 
 ```sh
 git clone --branch main https://github.com/stellalphatic/spec2eval.git
@@ -141,4 +142,4 @@ SPEC2EVAL_DOCKER_TESTS=1 npm test
 SPEC2EVAL_NATIVE_TESTS=1 npm test
 ```
 
-[Experiment tutorial](docs/experiments.md) · [Architecture and research](docs/architecture-decisions.md) · [Authoring guide](docs/task-authoring.md) · [Initial launch verification](docs/launch-report.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](docs/roadmap.md) · [Releasing](docs/releasing.md)
+[Experiment tutorial](docs/experiments.md) · [Architecture and research](docs/architecture-decisions.md) · [Authoring guide](docs/task-authoring.md) · [Initial launch verification](docs/launch-report.md) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Roadmap](docs/roadmap.md) · [Releasing](docs/releasing.md) · [Maintainers](docs/maintainers.md)
