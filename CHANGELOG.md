@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Expand contributor setup, support, and maintainer notes so `main` is a usable landing branch for v0.4.0.
+
 ## 0.4.0
 
 - Add a pinned two-model, ten-task local-inference pilot at zero provider spend; retain raw prompts, responses, inference timing and offline replay evidence.
