@@ -1174,8 +1174,14 @@ class InterleaveEvenlyTests(TestCase):
         self.assertEqual(actual, expected)
 
     def test_no_iterables(self):
-        self.assertEqual(list(mi.interleave_evenly([])), [])
-        self.assertEqual(list(mi.interleave_evenly([], lengths=[])), [])
+        # Authored contract: empty input is valid, including explicit lengths.
+        for kwargs in ({}, {'lengths': []}):
+            with self.subTest(kwargs=kwargs):
+                try:
+                    actual = list(mi.interleave_evenly([], **kwargs))
+                except IndexError:
+                    self.fail('empty input must not index a nonexistent iterable')
+                self.assertEqual(actual, [])
 
     def test_three_iters(self):
         a = ["a1", "a2", "a3", "a4", "a5"]

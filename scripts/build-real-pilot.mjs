@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { stringify } from "yaml";
 import { checked } from "../dist/process.js";
@@ -110,6 +110,31 @@ for (const [id, commit, classes, prompt] of cases) {
     join(dir, "verify/test_more.py"),
     await checked(["git", "show", `${commit}:tests/test_more.py`], repo),
   );
+  // Preserve upstream tests plus an explicit, reviewable authoring patch.
+  let testAuthoring;
+  const authoredPatch = new URL(
+    `../pilot/more-itertools/mi-${id}/provenance/test-authoring.patch`,
+    import.meta.url,
+  );
+  const hasAuthoring = await access(authoredPatch).then(
+    () => true,
+    (error) => {
+      if (error.code === "ENOENT") return false;
+      throw error;
+    },
+  );
+  if (hasAuthoring) {
+    const patchPath = join(dir, "provenance/test-authoring.patch");
+    await writeFile(patchPath, await readFile(authoredPatch));
+    await checked(["git", "apply", patchPath], dir);
+    testAuthoring = {
+      patch: "provenance/test-authoring.patch",
+      reason:
+        "Explicit behavior assertions for known product failures; unexpected exceptions remain errors. See docs/reviews/corpus-test-authoring.md.",
+      review:
+        "Agent-authored and regression-checked; independent maintainer review pending",
+    };
+  }
   await writeFile(
     join(dir, "solution/gold.patch"),
     await checked(
@@ -137,6 +162,7 @@ for (const [id, commit, classes, prompt] of cases) {
     license: "MIT",
     sourceFiles: tree.filter((p) => p.endsWith(".py")),
     tests: "tests/test_more.py",
+    ...(testAuthoring ? { testAuthoring } : {}),
     classes,
     review:
       "Automated baseline/gold validation plus source/test inspection; independent maintainer review pending",
@@ -209,6 +235,6 @@ for (const [id, commit, classes, prompt] of cases) {
 }
 await writeFile(
   join(out, "README.md"),
-  "# Real bugfix pilot corpus\n\nTen MIT-licensed more-itertools bugfixes, pinned to their source commits. Each task includes upstream tests, a source-only reference patch, license copies and provenance. validation.json records baseline/reference-fix evidence. These tasks are a single-project convenience sample, not a representative benchmark. Independent maintainer review and real-agent experiments remain required. No model performance is claimed.\n",
+  "# Real bugfix pilot corpus\n\nTen MIT-licensed more-itertools bugfixes, pinned to their source commits. Each task includes upstream tests (with explicit provenance patches for three authored contracts), a source-only reference patch, license copies and provenance. validation.json records baseline/reference-fix evidence. These tasks are a single-project convenience sample, not a representative benchmark. Independent maintainer review and real-agent experiments remain required. No model performance is claimed.\n",
 );
 console.log(`Prepared ${evidence.length} real bugfix tasks in ${out}`);

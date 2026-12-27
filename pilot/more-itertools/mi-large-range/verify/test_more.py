@@ -3029,17 +3029,24 @@ class NumericRangeTests(TestCase):
                 range1 = mi.numeric_range(*args1)
                 range2 = mi.numeric_range(*args2)
                 self.assertEqual(range(*args1) == range(*args2), expected)
-                self.assertEqual(range1 == range2, expected)
+                try:
+                    actual = range1 == range2
+                except OverflowError:
+                    self.fail('range equality must not require a bounded len')
+                self.assertEqual(actual, expected)
 
     def test_hash_above_maxsize(self):
         stop = 10**30
         for args in [(0, stop, 1), (0, stop, 2), (stop, 0, -2)]:
             with self.subTest(args=args):
                 r = mi.numeric_range(*args)
-                self.assertEqual(hash(r), hash(range(*args)))
-                self.assertEqual(
-                    {r: 'value'}[mi.numeric_range(*args)], 'value'
-                )
+                try:
+                    actual_hash = hash(r)
+                    actual_value = {r: 'value'}[mi.numeric_range(*args)]
+                except OverflowError:
+                    self.fail('range hashing and key equality must support huge ranges')
+                self.assertEqual(actual_hash, hash(range(*args)))
+                self.assertEqual(actual_value, 'value')
                 self.assertRaises(OverflowError, len, r)
 
     def test_get_item_by_index(self):

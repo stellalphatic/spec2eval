@@ -54,28 +54,13 @@ try {
     ],
     { cwd: temporary, encoding: "utf8" },
   );
-  assert.equal(
-    pilot.status,
-    1,
-    "corrected corpus must reject invalid baselines",
-  );
+  assert.equal(pilot.status, 0, pilot.stderr || pilot.stdout);
   const results = JSON.parse(pilot.stdout);
   assert.equal(results.length, 10);
-  const rejected = new Set([
-    "mi-empty-interleave",
-    "mi-falsey-exception",
-    "mi-large-range",
-  ]);
   for (const result of results) {
-    assert.equal(
-      result.verdict,
-      rejected.has(result.taskId) ? "ERROR" : "PASS",
-      JSON.stringify(result),
-    );
-    if (rejected.has(result.taskId))
-      assert.equal(result.message, "Test infrastructure error");
+    assert.equal(result.verdict, "PASS", JSON.stringify(result));
   }
-  console.log("Packaged corpus: 7 PASS / 3 ERROR; CLI exits 1 as required");
+  console.log("Packaged authored corpus: 10 PASS; CLI exits 0");
   execFileSync(
     process.execPath,
     [

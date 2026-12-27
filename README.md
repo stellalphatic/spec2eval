@@ -8,7 +8,7 @@
 
 Build a benchmark from your own engineering failures. Prove that each bug test fails on the baseline and passes with the reference fix. Then give an agent the baseline, withhold the reference fix and hidden tests, and grade its changes in a fresh workspace.
 
-The **v0.4.0 pilot** added a $0 local-model pilot, GitHub-hosted worker orchestration with gVisor, a merged-PR draft workflow, and stricter run/budget integrity checks. Ten attributed bugfix tasks include historical baseline/reference-fix evidence. The post-0.5 audit corrected error grading and now rejects three tasks: see [current corpus evidence](docs/pilot.md). The [completed real-model pilot](docs/reviews/real-pilot-v0.4.md) records 0/10 solved for each small-model configuration, with no runner errors; this is a negative configuration result, not a broad model ranking. See [zero-cost operation](docs/zero-cost-pilot.md) and the [detailed review](docs/reviews/v0.4.md).
+The **v0.4.0 pilot** added a $0 local-model pilot, GitHub-hosted worker orchestration with gVisor, a merged-PR draft workflow, and stricter run/budget integrity checks. Ten attributed bugfix tasks include historical baseline/reference-fix evidence. The post-0.5 audit first rejected three tasks; explicit test authoring now restores ten passing baseline/reference contracts: see [current corpus evidence](docs/pilot.md). The [completed real-model pilot](docs/reviews/real-pilot-v0.4.md) records 0/10 solved for each small-model configuration, with no runner errors; this is a negative configuration result, not a broad model ranking. See [zero-cost operation](docs/zero-cost-pilot.md) and the [detailed review](docs/reviews/v0.4.md).
 
 Existing task/result formats remain readable. Imports still require review; a recording or PR alone cannot establish a trustworthy benchmark. See the [threat model](SECURITY.md).
 
@@ -167,7 +167,7 @@ Docker needs a running Linux daemon and a non-root host user with Docker access.
 
 ## Post-0.5 audit changes (source only)
 
-The published 0.5.0 tarball is unchanged. This branch corrects Python unittest error grading and offers `run`/`validate --external-oracle` for the four Node starters; see [oracle scope and usage](docs/oracle.md). Default grading remains unchanged. The corrected ten-task corpus has **7 PASS / 3 ERROR**, not ten successful validations. CI explicitly checks that rejection boundary locally and in Docker. The historical 0/10 model result is unchanged and cannot establish validity of the corrected corpus. WSL 2 remains unverified.
+The published 0.5.0 tarball is unchanged. This branch corrects Python unittest error grading and offers `run`/`validate --external-oracle` for the four Node starters; see [oracle scope and usage](docs/oracle.md). Default grading remains unchanged. The harness-only audit produced **7 PASS / 3 ERROR**. Subsequent explicit test authoring produces **10 PASS** locally and in Docker; CI checks the authored contracts and mutation regressions. These are task-validation results, not agent scores or independent human review. The historical 0/10 model result is unchanged and cannot establish validity of the corrected corpus. WSL 2 remains unverified.
 
 ## Development
 

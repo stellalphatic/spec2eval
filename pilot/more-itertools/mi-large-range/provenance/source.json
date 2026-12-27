@@ -13,5 +13,10 @@
     "NumericRangeTests"
   ],
   "review": "Automated baseline/gold validation plus source/test inspection; independent maintainer review pending",
-  "limitations": "Single-project convenience sample; public fixes may be in model training data; related tasks are not independent benchmark domains"
+  "limitations": "Single-project convenience sample; public fixes may be in model training data; related tasks are not independent benchmark domains",
+  "testAuthoring": {
+    "patch": "provenance/test-authoring.patch",
+    "reason": "Explicit behavior assertions for known product failures; unexpected exceptions remain errors. See docs/reviews/corpus-test-authoring.md.",
+    "review": "Agent-authored and regression-checked; independent maintainer review pending"
+  }
 }

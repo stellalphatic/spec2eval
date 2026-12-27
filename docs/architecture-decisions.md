@@ -81,3 +81,10 @@ Opt-in `--external-oracle` supports only four fixed Node starter contracts. Cand
 Migration: optional strict result fields `measurements.imagePullAllowed` (boolean/null) and `oracle` (`in-process`/`node-starter-external`) record selected policy. Old results remain readable; old strict readers need a copy with these fields removed. They are selection evidence, not proof a driver or pull ran. Traces include them. No version bump or npm publication occurs in this pass.
 
 Bounded optimizations: share one GNU Time availability probe promise per controller process. Materialization derives the baseline digest from the manifest already verified by `loadTask`, avoiding a second unchanged fixture walk. Every evaluation still fully verifies its task pack; post-agent integrity is fully rechecked. No cross-run mutable workspace cache, baseline/gold skipping or stat-only integrity cache is introduced.
+
+
+## ADR 010: Author assertions rather than reclassify crashes
+
+The three rejected public Python tasks receive explicit behavioral assertions and reversible provenance patches. The adapter still distinguishes assertions, unexpected exceptions and skips. Recognized subject failures are handled narrowly inside named tests: empty input indexing, incorrect exception identity, `repr` side effects, and huge-range overflow. This is test authoring, not a global reinterpretation of exceptions. Test identities, fixture sources and upstream gold patches remain unchanged.
+
+Migration: these three packs are explicitly re-sealed and have new verification/provenance file digests. Old saved results and historical validation records are retained unchanged. Do not resume old experiments against revised packs or reuse the old 0/10 model attempts as current-corpus evidence. Schema, runtime isolation, default grading and published 0.5.0 remain unchanged. New local/Docker baseline-reference evidence and mutation checks support technical correctness; independent human review is still pending.

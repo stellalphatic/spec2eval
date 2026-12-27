@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Correct pilot unittest errors/subtest errors to infrastructure ERROR; explicitly re-seal harnesses. Revalidation yields seven valid tasks and three rejected baselines, superseding old ten-pass evidence.
+- Correct pilot unittest errors/subtest errors to infrastructure ERROR; explicitly re-seal harnesses. The harness-only audit yielded seven valid tasks and three rejected baselines, invalidating old ten-pass evidence.
+- Author explicit behavior assertions for the three rejected contracts, retain reviewable test-only patches, and validate all ten revised tasks locally and in Docker. Add mutant/error regressions; independent human review remains pending.
+- Configure npm trusted publishing for the existing package and canonical release workflow; no release performed. GitHub environment protection and private reporting changes remain permission-blocked.
 - Test real AgentTape 0.3.0 basic and seven extended forms in CI; retain the 0.1.1 parser boundary and enforce complete-record byte bounds.
 - Add opt-in Node starter external assertions and private controller report writing, with legacy forgery and fail-closed protocol regressions. This does not solve hostile grading.
 - Record optional image-pull policy/oracle selection in results and traces; ordinary Docker may pull, offline-only forbids it.
