@@ -1,0 +1,50 @@
+# Controller measurements and run traces
+
+These additions are in source after npm 0.4.0; the published 0.4.0 package does not include them. Build the checkout with `npm run build` first. They describe how an evaluation executed and never override its F2P/P2P verdict. Faster or cheaper FAIL, TIMEOUT, ERROR or CHEAT_DETECTED results remain unsuccessful. Missing cost stays unknown, and one sample does not establish pass@k.
+
+Spec2Eval measures evaluation execution. AgentTape remains responsible for recording/replaying agent I/O. Spec2Eval does not create an AgentTape recording from an evaluation trace.
+
+## Result contract and migration
+
+Results retain every existing required field and optionally add a strict `measurements` object. Existing saved result arrays and experiment attempts without it remain readable; reports display missing evidence as **unknown**. `schema/result-v1.schema.json` exports the result contract. Unknown fields in the measurement object, its phases, provenance and command records are rejected.
+
+The object contains:
+
+- `sandbox`: `local`, `docker-runc` or `docker-runsc`, identifying the selected driver. A selected driver does not prove it started successfully; check the verdict and command evidence. An unavailable requested runsc runtime fails; there is no fallback.
+- `phases`: `setup`, `agent` and `grade` wall times in milliseconds, summed over commands in that phase using the controller's monotonic clock. A phase that never started is `null`. Setup includes the runtime-version probe and configured setup commands; grade is verifier execution. Validation sums baseline and reference commands. These are **command execution** times, excluding workspace preparation, integrity checks, container inspection and removal. Total `durationMs` retains its existing meaning and is the basis for p50/p95. Phase sums need not equal that total.
+- `stdoutBytes` / `stderrBytes`: raw bytes observed by the controller across those commands, before UTF-8 decoding. Unknown command counts make the total `null`. A real observed empty stream is zero. In Docker these are the Docker CLI streams, which can include runtime diagnostics. They exclude inspection/removal output. The existing combined 2 MiB process-output cap still terminates overflowing commands; an incoming chunk can take observed counts past the cap. Counts do not claim to measure bytes emitted but never received.
+- `timedOut`, `outputOverflow`, `cancelled`: whether any observed command reported that condition. They describe controller events, not new grading criteria.
+- `peakMemoryBytes`: always `null` in this implementation. There is no reliable peak collector; no polling approximation is presented as an exact peak.
+- `taskDefinition`, `baseline`, `image`: the sealed task-definition digest, baseline commit/snapshot identity and selected Docker image when available; otherwise `null`. Local runs have no image.
+- `source`: known provenance (`kind`, nullable `reference`, nullable `contextDigest`), or `null`. For AgentTape imports this copies the existing import reference and sealed context-file digest, if present. The context digest is **not** asserted to be the original tape hash. No tape body is read for tracing.
+- `commands`: at most 64 command metadata records, with `commandsTruncated` indicating omitted records. Aggregate phase times and byte counts continue after this limit. Each record has phase, duration, observed bytes, controller exit code and timeout/overflow/cancellation flags, plus nullable `oomKilled` and `containerExitCode`.
+
+Container state belongs to individual commands because setup, agent and grader use different containers. Docker state is inspected **before** `docker rm -f`, after the run command returns. Only a successfully inspected terminal (`exited` or `dead`, not running) state supplies `OOMKilled` and `ExitCode`. Failed inspection, missing containers and still-running containers leave both fields `null`. For example, a controller timeout can kill the Docker client before the container stops; cleanup then removes it without inventing an exit code. Inspection failure does not replace the evaluation outcome. Automatic `--rm` is disabled so terminal state remains inspectable; a controller crash can leave a named `spec2eval-*` container for trusted operator cleanup. Local command records always leave these Docker fields `null`.
+
+The existing top-level `phases` field still holds baseline/gold **test observations**; it is distinct from `measurements.phases`. Older strict readers will reject the new optional `measurements` field. To use such a reader, export a copy with only that field removed, retaining the original evidence separately. No task-schema migration is required. No performance-grading fields are added to `task.yaml`.
+
+## Trace artifacts
+
+```sh
+node dist/cli.js run examples/tasks/pagination-cursor --cmd true --out results.json --json
+# Exit 1 is expected: an unchanged candidate fails. Both files still exist:
+# results.json
+# results.json.trace.jsonl
+node dist/cli.js report results.json --format html --out results.html
+```
+
+`experiment --out runs/example` writes `runs/example/results.json.trace.jsonl` beside its final `results.json`. Resume rebuilds that trace from completed attempts, including unknowns for old attempts. A cancelled attempt that the existing experiment scheduler does not persist is not added to the trace. A failure before final results are written can leave only the existing attempt journal. `run` without `--out` returns measurements but does not write a trace. Static `check` and authoring commands do not execute code or write run traces.
+
+Each JSONL evaluation record has `schemaVersion: 1`, task/attempt identity, available provenance, selected driver/image, verdict, total and phase timings, per-command exit/resource evidence, changed file paths and graded test identities/statuses. The last line is a summary with `recordsWritten`, `recordsOmitted` and `truncated`.
+
+Traces are metadata-only: **no raw commands, stdout/stderr text, result messages, hidden test bodies, gold patches, credential values or private tape contents** are copied. Output can contain private assertions, so omitting it is safer than attempting to recognize every hidden value. Known secret patterns in metadata are redacted before storage. `outputIncluded: false` states this policy; `outputTruncated` records the process driver's overflow flag, or `null` for legacy results. It does not imply a partial output transcript exists.
+
+Each trace is capped at 4 MiB, each evaluation line at 64 KiB, each metadata string at 512 code units, and changed-path/test-identity lists at 128 entries each. Oversized lists are omitted when necessary; oversized/excess records are omitted. Record and summary truncation flags make these losses explicit. Files are written through a private (0600) temporary file and atomically renamed. Review metadata before sharing: paths and test names can themselves disclose private context, and pattern redaction cannot recognize every secret.
+
+## Trust and comparison boundaries
+
+Local measurements describe a trusted process; **local mode is not an OS sandbox**. Docker/gVisor remain the isolation path, with separate offline agent/grader containers and the existing non-root, capability, filesystem and resource restrictions. Hidden tests and gold fixes remain withheld from the candidate workspace. Measurements do not make tests an unforgeable oracle or prove a malicious candidate cannot cheat. Results and traces are trusted local records, not signatures or authenticated audit logs.
+
+CLI JSON includes the optional object. Text, HTML and Markdown reports display driver, total duration, phase times and observed byte counts, with unknowns explicit. Comparisons warn about different selected drivers or concurrency and missing driver evidence; these warnings are not statistical adjustments. Costs remain agent-reported. The controller's `--max-run-cost-usd` scheduling reservation is not provider billing enforcement.
+
+Candidate performance budgets, Firecracker/Microsandbox adapters, live forks/snapshots, eBPF, secret brokers/egress policy, a general hosted worker service, dashboards/OpenTelemetry exporters, and `spec2eval gate` remain later work. See [ADR 007](architecture-decisions.md#adr-007-controller-measurements-and-bounded-run-traces) and the [security policy](../SECURITY.md).

@@ -131,6 +131,48 @@ export const taskSchema = z
   });
 export type Task = z.infer<typeof taskSchema>;
 export type Verdict = "PASS" | "FAIL" | "TIMEOUT" | "ERROR" | "CHEAT_DETECTED";
+const measuredNumber = z.number().finite().nonnegative();
+const measuredBytes = measuredNumber.int().nullable();
+export const commandMeasurementSchema = z.strictObject({
+  phase: z.enum(["setup", "agent", "grade"]),
+  durationMs: measuredNumber,
+  stdoutBytes: measuredBytes,
+  stderrBytes: measuredBytes,
+  exitCode: z.number().int().nullable(),
+  timedOut: z.boolean(),
+  outputOverflow: z.boolean(),
+  cancelled: z.boolean(),
+  oomKilled: z.boolean().nullable(),
+  containerExitCode: z.number().int().nullable(),
+});
+export const measurementsSchema = z.strictObject({
+  sandbox: z.enum(["local", "docker-runc", "docker-runsc"]),
+  phases: z.strictObject({
+    setup: measuredNumber.nullable(),
+    agent: measuredNumber.nullable(),
+    grade: measuredNumber.nullable(),
+  }),
+  stdoutBytes: measuredBytes,
+  stderrBytes: measuredBytes,
+  timedOut: z.boolean(),
+  outputOverflow: z.boolean(),
+  cancelled: z.boolean(),
+  // No reliable peak-memory collector is installed by this release.
+  peakMemoryBytes: z.null(),
+  taskDefinition: digest.nullable(),
+  baseline: z.string().nullable(),
+  image: z.string().nullable(),
+  source: z
+    .strictObject({
+      kind: z.enum(["agenttape", "git-commit", "manual"]),
+      reference: z.string().nullable(),
+      contextDigest: digest.nullable(),
+    })
+    .nullable(),
+  commands: z.array(commandMeasurementSchema).max(64),
+  commandsTruncated: z.boolean(),
+});
+export type Measurements = z.infer<typeof measurementsSchema>;
 export const resultSchema = z.strictObject({
   taskId: z.string(),
   verdict: z.enum(["PASS", "FAIL", "TIMEOUT", "ERROR", "CHEAT_DETECTED"]),
@@ -142,6 +184,7 @@ export const resultSchema = z.strictObject({
   runtime: z.string(),
   message: z.string(),
   tests: z.record(z.string(), z.enum(["pass", "fail", "skip", "error"])),
+  measurements: measurementsSchema.optional(),
   phases: z
     .record(
       z.string(),

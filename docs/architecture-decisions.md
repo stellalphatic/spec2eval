@@ -41,3 +41,19 @@ Bound worker concurrency (default 1), output bytes, tape bytes and process durat
 - [Inspect sandboxing](https://inspect.aisi.org.uk/sandboxing.html): sandbox providers are explicit and stronger providers are appropriate for adversarial models.
 - [AgentTape source](https://github.com/waqas-rashid1/agent-tape), published core 0.1.1: use the actual sealed record contract.
 - [Vitest reporters](https://vitest.dev/guide/reporters), [pytest output](https://docs.pytest.org/en/stable/how-to/output.html), [Go test2json](https://pkg.go.dev/cmd/test2json), [Cargo test](https://doc.rust-lang.org/cargo/commands/cargo-test.html): preserve framework-native identities and avoid aggregate-only grading.
+
+## ADR 007: Controller measurements and bounded run traces
+
+Status: implemented in source, 2026-12-27. Spec2Eval measures evaluation execution; AgentTape remains the recorder/replayer for agent I/O. Keep the existing local, Docker/runc and Docker/runsc drivers and all F2P/P2P verdict rules. Faster or cheaper execution cannot override FAIL, TIMEOUT, ERROR or CHEAT_DETECTED.
+
+Add an optional strict `measurements` object to results. Local observations describe a trusted process, not isolation. Docker observations combine controller timings/byte counts with runtime state inspected before force-removal; remove Docker's automatic `--rm` so exited state remains inspectable. Inspection failure leaves resource fields null and does not replace the evaluation outcome. No sampled memory maximum is called an exact peak. Missing observations remain null, including phases that never began.
+
+Measure command wall time using the existing monotonic clock and aggregate setup, agent and grade commands separately. Setup includes the runtime probe and configured setup commands; grade includes verifier execution. Existing total `durationMs` continues to include controller preparation and grading overhead, so phase totals need not equal total duration. Validation aggregates both baseline and reference executions under setup/grade. Keep bounded per-command metadata so multiple container exit states are not conflated.
+
+Persist a redacted, bounded metadata-only trace beside `run --out` results and experiment `results.json`. Include known task/baseline identity, phase/command measurements, changed paths and graded identities. Do not persist command text, stdout/stderr text, test bodies, patches or tape contents: command output can itself contain withheld assertions. Count observed bytes and record process-driver output overflow instead. Mark trace truncation explicitly. Do not invent a tape hash when provenance records only an import description or context-file digest.
+
+Results and traces are trusted local records, not signatures or authenticated audit logs. Metrics do not harden local mode or make container grading an unforgeable oracle. Static authoring checks create no run traces. Candidate performance budgets, new VM/live-fork runtimes, eBPF, secret brokers, hosted workers, dashboards, exporters and `spec2eval gate` remain separate work.
+
+Migration: existing required result fields and legacy `phases` test observations retain their meanings. New readers accept results with no `measurements`; render absent values as unknown. Older strict readers reject the new optional field; remove only `measurements` from an export for those readers, retaining the original evidence separately. Task schema, dependencies, engines and package version do not change. The exported result schema describes the additive contract. The existing source Commander 15 / Node `>=22` engine mismatch and npm ownership/trusted-publishing handover remain as documented in the maintenance guides; this is not a new npm release.
+
+See [the measurement contract](measurements.md) for field definitions, trace bounds and migration details.

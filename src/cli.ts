@@ -5,7 +5,8 @@ import { resolve } from "node:path";
 import { init, fromTape, fromGit } from "./generators.js";
 import { discover, seal } from "./files.js";
 import { batch } from "./runner.js";
-import { report } from "./report.js";
+import { report, measurementLabel } from "./report.js";
+import { writeRunTrace } from "./measurements.js";
 import { redact } from "./redact.js";
 import { experimentCommands } from "./commands.js";
 import { readinessCommands } from "./readiness-commands.js";
@@ -158,15 +159,21 @@ for (const mode of ["validate", "run"] as const) {
         },
         Number(o.concurrency),
       );
-      if (o.out)
+      if (o.out) {
         await writeFile(o.out, JSON.stringify(results, null, 2) + "\n");
+        if (mode === "run")
+          await writeRunTrace(
+            `${o.out}.trace.jsonl`,
+            results.map((result) => ({ result })),
+          );
+      }
       output(
         o.json
           ? results
           : results
               .map(
                 (r) =>
-                  `${r.verdict.padEnd(14)} ${r.taskId} (${r.durationMs} ms) — ${r.message}`,
+                  `${r.verdict.padEnd(14)} ${r.taskId} (${r.durationMs} ms) — ${r.message}; ${measurementLabel(r)}`,
               )
               .join("\n"),
         !!o.json,

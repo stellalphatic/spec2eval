@@ -10,6 +10,10 @@ export interface ProcessResult {
   overflow: boolean;
   durationMs: number;
   cancelled?: boolean;
+  stdoutBytes?: number;
+  stderrBytes?: number;
+  oomKilled?: boolean | null;
+  containerExitCode?: number | null;
 }
 export interface ProcessOptions {
   cwd: string;
@@ -32,6 +36,8 @@ export async function execute(
       overflow: false,
       durationMs: 0,
       cancelled: true,
+      stdoutBytes: 0,
+      stderrBytes: 0,
     };
   const started = performance.now(),
     max = options.maxBytes ?? 2 * 1024 * 1024;
@@ -52,6 +58,8 @@ export async function execute(
     let stdout = "",
       stderr = "",
       bytes = 0,
+      stdoutBytes = 0,
+      stderrBytes = 0,
       timedOut = false,
       overflow = false;
     let cancelled = false;
@@ -80,6 +88,8 @@ export async function execute(
       (isOut: boolean) =>
       (data: Buffer): void => {
         bytes += data.length;
+        if (isOut) stdoutBytes += data.length;
+        else stderrBytes += data.length;
         if (bytes > max) {
           overflow = true;
           kill();
@@ -111,6 +121,8 @@ export async function execute(
         overflow,
         durationMs: performance.now() - started,
         cancelled,
+        stdoutBytes,
+        stderrBytes,
       });
     });
   });
@@ -150,7 +162,6 @@ export async function dockerExecute(
     "run",
     "--runtime",
     o.runtime ?? "runc",
-    "--rm",
     "--name",
     name,
     "--network",
@@ -199,13 +210,49 @@ export async function dockerExecute(
       `type=bind,src=${o.verify},dst=/workspace/verify,readonly`,
     );
   args.push(o.image, ...o.argv);
+  let result: ProcessResult | undefined;
   try {
-    return await execute(args, {
+    result = await execute(args, {
       cwd: o.workspace,
       timeoutMs: o.timeoutMs,
       ...(o.signal ? { signal: o.signal } : {}),
     });
+    return result;
   } finally {
+    if (result) {
+      result.oomKilled = null;
+      result.containerExitCode = null;
+      try {
+        const inspection = await execute(
+          ["docker", "inspect", "--format", "{{json .State}}", name],
+          { cwd: o.workspace, timeoutMs: 10000, maxBytes: 16384 },
+        );
+        if (
+          inspection.exitCode === 0 &&
+          !inspection.timedOut &&
+          !inspection.overflow
+        ) {
+          const state: unknown = JSON.parse(inspection.stdout);
+          if (
+            state &&
+            typeof state === "object" &&
+            "Running" in state &&
+            state.Running === false &&
+            "Status" in state &&
+            ["exited", "dead"].includes(String(state.Status)) &&
+            "OOMKilled" in state &&
+            typeof state.OOMKilled === "boolean" &&
+            "ExitCode" in state &&
+            Number.isInteger(state.ExitCode)
+          ) {
+            result.oomKilled = state.OOMKilled;
+            result.containerExitCode = state.ExitCode as number;
+          }
+        }
+      } catch {
+        // Inspection is best-effort evidence, never a replacement verdict.
+      }
+    }
     await execute(["docker", "rm", "-f", name], {
       cwd: o.workspace,
       timeoutMs: 10000,

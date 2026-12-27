@@ -169,6 +169,26 @@ test("experiments persist validation, repeated attempts and comparison outcomes"
       after.attempts[0]!.requestedSeed,
       after.attempts[1]!.requestedSeed,
     );
+    const trace = (
+      await readFile(join(root, "after/results.json.trace.jsonl"), "utf8")
+    )
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    assert.equal(trace.filter((r) => r.type === "evaluation").length, 2);
+    assert.equal(trace[0].sandbox, "local");
+    assert.ok(trace[0].attemptId);
+    const mismatched = structuredClone(after);
+    mismatched.attempts[0]!.result.measurements!.sandbox = "docker-runsc";
+    mismatched.manifest.concurrency = before.manifest.concurrency + 1;
+    const warnings = compareRuns(before, mismatched).warnings.join("\n");
+    assert.match(warnings, /Sandbox modes or runtimes differ/);
+    assert.match(warnings, /Concurrency differs/);
+    for (const a of mismatched.attempts) delete a.result.measurements;
+    assert.match(
+      compareRuns(before, mismatched).warnings.join("\n"),
+      /measurement.*incomplete/i,
+    );
     const c = compareRuns(before, after);
     assert.equal(c.newlySolved, 1);
     assert.equal(c.regressions, 0);

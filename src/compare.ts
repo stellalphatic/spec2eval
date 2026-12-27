@@ -112,7 +112,23 @@ export function compareRuns(before: SavedRun, after: SavedRun): Comparison {
     warnings.push("Spec2Eval versions differ between runs.");
   if (before.manifest.concurrency !== after.manifest.concurrency)
     warnings.push("Concurrency differs; latency is not directly comparable.");
+  const drivers = (run: SavedRun): string =>
+    canonical(
+      [
+        ...new Set(
+          run.attempts.map((a) => a.result.measurements?.sandbox ?? "unknown"),
+        ),
+      ].sort(),
+    );
   if (
+    before.attempts.some((a) => !a.result.measurements) ||
+    after.attempts.some((a) => !a.result.measurements)
+  )
+    warnings.push(
+      "Sandbox measurement coverage is incomplete; observed drivers are unknown for some attempts.",
+    );
+  if (
+    drivers(before) !== drivers(after) ||
     before.manifest.docker !== after.manifest.docker ||
     before.manifest.sandboxRuntime !== after.manifest.sandboxRuntime
   )

@@ -35,3 +35,9 @@ Exact baseline-overlap exceptions require a path, snippet SHA-256 and review rea
 ## v0.4 review and zero-dollar execution
 
 See [the detailed review](docs/reviews/v0.4.md) for corrected integrity, input containment, saved-evidence and test-editing defects. A zero-dollar budget requires offline Docker without credentials. The bundled local-model pilot uses downloaded weights and no paid endpoint; model text is applied only inside the candidate sandbox. This does not upgrade positive scheduling caps into independent provider billing enforcement. The remote pilot's ephemeral worker queue is a bounded GitHub Actions batch workflow, not a general multitenant service.
+
+## Controller measurements and traces (unreleased)
+
+[Controller measurements](docs/measurements.md) describe execution, not candidate trustworthiness. Local observations are from trusted processes and do not establish isolation. Docker/gVisor state is inspected before named-container removal; inspection failures or nonterminal states leave OOM/exit evidence null. Existing network, non-root, capability, read-only filesystem and separate agent/grader restrictions remain unchanged. No peak-memory claim is made.
+
+Bounded traces contain metadata only, with known secret patterns redacted; raw command output, hidden bodies, gold patches and private tape contents are excluded. Paths, provenance references and test names can still be sensitive: review artifacts before sharing. Trace files and result measurements are trusted local records, not signatures or authenticated audit logs. A same-user attacker can alter them, and runtime measurements do not prevent malicious candidates from gaming tests. No performance metric overrides the grading verdict. New runtimes, secret brokers, egress/eBPF enforcement and external assertion protocols are separate work.
