@@ -154,6 +154,17 @@ for (const docker of [false, true]) {
       );
       const external = await evaluate(dir, "run", { ...opts, agentCommand });
       assert.equal(external.verdict, "FAIL", JSON.stringify(external));
+      const hiddenProbe = await evaluate(dir, "run", {
+        ...opts,
+        agentCommand: [
+          "node",
+          "-e",
+          `const fs=require('fs');fs.writeFileSync('subject.mjs', "import {existsSync} from 'node:fs'; if(existsSync('verify/test.mjs')) throw Error('legacy verifier exposed');\\n"+fs.readFileSync('subject.mjs','utf8'))`,
+        ],
+      });
+      assert.equal(hiddenProbe.verdict, "FAIL", JSON.stringify(hiddenProbe));
+      assert.equal(hiddenProbe.exitCode, 0);
+      assert.equal(hiddenProbe.tests["next-page-no-gap"], "fail");
       const reportAttack = await evaluate(dir, "run", {
         ...opts,
         agentCommand: [

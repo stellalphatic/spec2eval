@@ -326,12 +326,17 @@ async function grade(
   if (opts.externalOracle) {
     // The controller is the separate trusted process. Candidate code is never
     // imported here; only bounded JSON observations cross this boundary.
+    // Mount only an empty protected directory: legacy assertion bodies are
+    // unnecessary for this protocol and must stay in the controller task pack.
+    const verify = join(workspace, "verify");
+    await mkdir(verify, { recursive: true });
+    await readonly(verify);
     const result = await command(
       starterOracleCommand(task),
       workspace,
       task,
       opts,
-      inside(dir, "verify"),
+      verify,
     );
     health(result);
     if (result.exitCode !== 0)
