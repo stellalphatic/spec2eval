@@ -2,9 +2,9 @@
 
 For the v0.4 real local-model workflow, managed queue and remote gVisor workers, see [zero-cost operation](zero-cost-pilot.md).
 
-The source contains ten real bugfix tasks in `pilot/more-itertools`. Each uses a pinned upstream parent, original upstream tests, a source-only upstream reference patch, and MIT license copies. All ten passed baseline/reference-fix validation locally and with the pinned Python Docker image. The corpus contains 18 fail-to-pass and 117 pass-to-pass test identities.
+The source contains ten real bugfix tasks in `pilot/more-itertools`. Each uses a pinned upstream parent, original upstream tests, a source-only upstream reference patch, and MIT license copies. Historical validation reported ten passes with 18 F2P and 117 P2P identities. That evidence used a harness that incorrectly mapped unittest errors to failures. After correcting and explicitly re-sealing the harness, validation reports **7 PASS / 3 ERROR**. `mi-empty-interleave`, `mi-falsey-exception` and `mi-large-range` raise baseline errors and must not be used as validated tasks. Their tests need reviewed authoring before re-entry; do not relabel exceptions as failures to recover the old count. See [post-audit evidence](verification/post-v05-audit.json). CI checks this exact acceptance/rejection boundary locally and with Docker; it does not certify all ten tasks.
 
-This is a convenience sample from one public Python library. Related tasks are not independent domains; fixes may already be in model training data. Source/test inspection and executable contracts are complete; independent maintainer review remains necessary. The v0.4 workflow supplies two pinned local-model configurations. Performance claims must refer to completed run evidence.
+This is a convenience sample from one public Python library. Related tasks are not independent domains; fixes may already be in model training data. The corrected executable contract rejects three tasks; independent maintainer review remains necessary. The v0.4 workflow supplies two pinned local-model configurations. Performance claims must refer to completed run evidence.
 
 ## Run the real corpus
 
@@ -15,7 +15,7 @@ npm run validate:pilot
 node dist/cli.js validate pilot/more-itertools --docker --concurrency 3
 ```
 
-To reconstruct it, clone `https://github.com/more-itertools/more-itertools.git` and run `node scripts/build-real-pilot.mjs /path/to/clone /new/output/directory`. The generator uses ten full commit hashes, copies license text, runs original upstream test classes and records observed F2P/P2P IDs. It never downloads or invokes an AI agent. Review the generator and task provenance before running imported code.
+To reconstruct it, clone `https://github.com/more-itertools/more-itertools.git` and run `node scripts/build-real-pilot.mjs /path/to/clone /new/output/directory`. With the corrected error semantics the reconstruction stops at the first rejected baseline; it cannot currently regenerate ten validation-ready tasks. The generator uses ten full commit hashes, copies license text, runs original upstream test classes and records observed F2P/P2P IDs. It never downloads or invokes an AI agent. Review the generator and task provenance before running imported code.
 
 The literal leakage scanner found legitimate overlap: an error message added in one function already existed in a different baseline function. Such cases have exact path/snippet-hash exceptions and a recorded pinned-parent explanation under `provenance.allowedBaselineOverlaps`. Prompt exceptions are forbidden. These declarations need review alongside the source.
 
@@ -89,4 +89,4 @@ PR import reads public GitHub metadata and a local checkout. For a one-commit PR
 - Choose and authorize two real agents/models and a total spending limit; configure their credentials locally. Then run the corpus and compare real results.
 - Obtain independent maintainer review, diversify beyond one public repository, and investigate unexpected results before performance claims.
 - Provision and test dedicated VM/gVisor workers and a provider gateway before hostile/cloud-agent evaluations.
-- Establish npm ownership and trusted publishing. The current environment returns npm E401; no npm publication occurred. See [release steps](releasing.md).
+- Establish npm ownership and trusted publishing. Version 0.5.0 is published and freshly installed from npm in the [recorded verification](verification/v05-publication.json). Ownership handover and trusted publishing remain human account tasks. See [release steps](releasing.md).

@@ -37,7 +37,14 @@ jobs:
       - run: python3 scripts/local-pilot/test_adapter.py
       - run: node --test scripts/test-pilot-profile.mjs
       - run: node dist/cli.js validate examples/tasks --concurrency 3 --json --out validation-results.json
-      - run: npm run validate:pilot
+      - run: node scripts/check-pilot-contract.mjs
+      - name: AgentTape 0.3 compatibility (including real zstd archive)
+        if: matrix.node == 24
+        run: |
+          compat_dir=$(mktemp -d)
+          npm install --prefix "$compat_dir" --ignore-scripts --no-audit --no-fund @agent-tape/core@0.3.0
+          node scripts/check-tape-compat.mjs "$compat_dir/node_modules/@agent-tape/core"
+          rm -r "$compat_dir"
       - run: node scripts/pilot.mjs runs/demo
       - run: npm run test:package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -71,3 +78,4 @@ jobs:
         env:
           SPEC2EVAL_DOCKER_TESTS: '1'
           SPEC2EVAL_NATIVE_TESTS: '1'
+      - run: node scripts/check-pilot-contract.mjs --docker

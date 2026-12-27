@@ -86,6 +86,19 @@
         "offlineOnly": {
           "type": "boolean"
         },
+        "imagePullAllowed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "oracle": {
+          "type": "string",
+          "enum": [
+            "in-process",
+            "node-starter-external"
+          ]
+        },
         "phases": {
           "type": "object",
           "properties": {

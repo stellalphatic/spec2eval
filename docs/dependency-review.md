@@ -16,11 +16,11 @@ Before merging, resolve the TypeScript peer mismatch (prefer a separately review
 
 [Commander 15](https://github.com/tj/commander.js/releases/tag/v15.0.0) is ESM-only, requires Node 22.12+, removes the old `commander/esm.mjs` export and changes defaults when both positive and negative forms of an option are defined. Spec2Eval is already ESM, imports from `commander`, and has no paired negated CLI options. Those observations reduce the relevant surface but do not replace CLI tests.
 
-There is an existing release issue: `package.json` still declares Node `>=22`, which is broader than Commander 15 supports. Use Node 24 or 22.12+ for source development. Before the next release, either align the engine contract and CI minimum-version test or deliberately retain Commander 14. This docs-focused pass records the mismatch without changing dependencies, engines or the published release.
+The pre-0.5 Node `>=22` declaration was too broad. Published 0.5.0 and current source use `^22.13.0 || >=24.0.0`, matching the combined toolchain floor; CI tests 22.13.0 and 24. Use Node 24 or Node 22.13+ within Node 22.
 
 ## AgentTape
 
-The pin remains `@agent-tape/core@0.1.1`. See the [four-case compatibility probe and rationale](suite.md#agenttape-020-compatibility-decision). Basic 0.2.0 tapes import; metadata, chain and sidecar forms do not. No universal 0.2.0 compatibility claim is made.
+The pin remains `@agent-tape/core@0.1.1`. See the [eight-form 0.3.0 compatibility probe and rationale](suite.md#agenttape-030-compatibility-decision). Basic failures import as drafts; all seven extended forms are rejected. No universal 0.3.0 compatibility claim is made.
 
 ## Follow-up — 2026-12-27
 

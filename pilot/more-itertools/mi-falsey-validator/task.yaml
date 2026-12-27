@@ -53,5 +53,5 @@ integrity:
     provenance/source.json: 2f8d521bd3973df4ae7d9781e6405a8a02bfe5fb34c7c2df4a921e0786bed79a
     solution/gold.patch: 0875f39f2dbad47c6fd28b48d71d172120ec3be84634819db0518d24b00181dd
     verify/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
-    verify/run.py: 949af0a919fa347b47179f1a9475a1d1d98c99e70dfffc6e6c6b8ee7dc4ac3ac
+    verify/run.py: 188b273004c90cde4b760eff935bfc58ae49a81bf576a930bad7be81e07e32c5
     verify/test_more.py: c7c87a4a99c16059ce3e6400ce86ef2a3c6c5d84dcfba0e04783136a84f2ed03

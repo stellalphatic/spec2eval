@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -41,7 +42,7 @@ try {
     [join(pkg, "dist/cli.js"), "validate", join(pkg, "examples/tasks")],
     { cwd: temporary, stdio: "inherit" },
   );
-  execFileSync(
+  const pilot = spawnSync(
     process.execPath,
     [
       join(pkg, "dist/cli.js"),
@@ -49,9 +50,32 @@ try {
       join(pkg, "pilot/more-itertools"),
       "--concurrency",
       "3",
+      "--json",
     ],
-    { cwd: temporary, stdio: "inherit" },
+    { cwd: temporary, encoding: "utf8" },
   );
+  assert.equal(
+    pilot.status,
+    1,
+    "corrected corpus must reject invalid baselines",
+  );
+  const results = JSON.parse(pilot.stdout);
+  assert.equal(results.length, 10);
+  const rejected = new Set([
+    "mi-empty-interleave",
+    "mi-falsey-exception",
+    "mi-large-range",
+  ]);
+  for (const result of results) {
+    assert.equal(
+      result.verdict,
+      rejected.has(result.taskId) ? "ERROR" : "PASS",
+      JSON.stringify(result),
+    );
+    if (rejected.has(result.taskId))
+      assert.equal(result.message, "Test infrastructure error");
+  }
+  console.log("Packaged corpus: 7 PASS / 3 ERROR; CLI exits 1 as required");
   execFileSync(
     process.execPath,
     [

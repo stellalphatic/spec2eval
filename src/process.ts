@@ -134,6 +134,18 @@ export async function execute(
     });
   });
 }
+let gnuTimeProbe: Promise<void> | undefined;
+async function verifyGnuTime(): Promise<void> {
+  const probe = await execute(["/usr/bin/time", "--version"], {
+    cwd: tmpdir(),
+    timeoutMs: 5000,
+  });
+  if (
+    probe.exitCode !== 0 ||
+    (!probe.stdout.includes("GNU Time") && !probe.stdout.includes("GNU time"))
+  )
+    throw new Error("Memory collection requires GNU Time");
+}
 /** Linux GNU Time reports max individual RSS, never aggregate container memory. */
 async function measuredExecute(
   argv: string[],
@@ -143,15 +155,7 @@ async function measuredExecute(
     throw new Error(
       "Memory collection requires Linux and /usr/bin/time (GNU Time)",
     );
-  const probe = await execute(["/usr/bin/time", "--version"], {
-    cwd: options.cwd,
-    timeoutMs: 5000,
-  });
-  if (
-    probe.exitCode !== 0 ||
-    (!probe.stdout.includes("GNU Time") && !probe.stdout.includes("GNU time"))
-  )
-    throw new Error("Memory collection requires GNU Time");
+  await (gnuTimeProbe ??= verifyGnuTime());
   const dir = await mkdtemp(join(tmpdir(), "spec2eval-rss-"));
   try {
     const path = join(dir, "rss");

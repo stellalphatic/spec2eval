@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Correct pilot unittest errors/subtest errors to infrastructure ERROR; explicitly re-seal harnesses. Revalidation yields seven valid tasks and three rejected baselines, superseding old ten-pass evidence.
+- Test real AgentTape 0.3.0 basic and seven extended forms in CI; retain the 0.1.1 parser boundary and enforce complete-record byte bounds.
+- Add opt-in Node starter external assertions and private controller report writing, with legacy forgery and fail-closed protocol regressions. This does not solve hostile grading.
+- Record optional image-pull policy/oracle selection in results and traces; ordinary Docker may pull, offline-only forbids it.
+- Cache GNU Time probing per process and reuse an already-verified fixture manifest during materialization, preserving post-agent integrity checks.
+- Correct public docs to distinguish published 0.5.0, historical evidence and these unreleased source changes. No release or version bump.
+
 ## 0.5.0
 
 - For exact fork main mirrors, verify canonical macOS execution on the identical SHA instead of waiting for a duplicate runner; retain independent fork Linux/gVisor and PR/manual macOS checks.

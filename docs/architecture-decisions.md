@@ -1,10 +1,10 @@
 # Architecture decisions — Spec2Eval v1
 
-Status: implemented initial release; schema v1, package v0.1.0. Research date: 2026-12-25.
+Status: schema v1; published engine 0.5.0. Initial research: 2026-12-25; post-release audit: 2026-12-27.
 
 ## ADR 001: TypeScript control plane, native subprocess execution
 
-Use strict TypeScript and Node.js >=22, with no native compilation at install time. Node matches AgentTape's published API and npm distribution. The execution bottleneck is repository setup and tests, not JavaScript dispatch. Async subprocesses provide bounded parallelism; Node's SHA-256 implementation uses native crypto. Worker threads add no benefit to subprocess supervision. Go would simplify binary distribution; Rust would provide tighter memory control. Neither justifies a second toolchain before profiling demonstrates a CPU bottleneck. Keep process execution behind a small driver boundary so a remote worker or native implementation can replace it later.
+Use strict TypeScript and Node.js ^22.13.0 or >=24.0.0, with no native compilation at install time. Node matches AgentTape's published API and npm distribution. The execution bottleneck is repository setup and tests, not JavaScript dispatch. Async subprocesses provide bounded parallelism; Node's SHA-256 implementation uses native crypto. Worker threads add no benefit to subprocess supervision. Go would simplify binary distribution; Rust would provide tighter memory control. Neither justifies a second toolchain before profiling demonstrates a CPU bottleneck. Keep process execution behind a small driver boundary so a remote worker or native implementation can replace it later.
 
 ## ADR 002: Versioned, language-independent task contract
 
@@ -44,7 +44,7 @@ Bound worker concurrency (default 1), output bytes, tape bytes and process durat
 
 ## ADR 007: Controller measurements and bounded run traces
 
-Status: implemented in source, 2026-12-27. Spec2Eval measures evaluation execution; AgentTape remains the recorder/replayer for agent I/O. Keep the existing local, Docker/runc and Docker/runsc drivers and all F2P/P2P verdict rules. Faster or cheaper execution cannot override FAIL, TIMEOUT, ERROR or CHEAT_DETECTED.
+Status: published in 0.5.0, 2026-12-27. Spec2Eval measures evaluation execution; AgentTape remains the recorder/replayer for agent I/O. Keep the existing local, Docker/runc and Docker/runsc drivers and all F2P/P2P verdict rules. Faster or cheaper execution cannot override FAIL, TIMEOUT, ERROR or CHEAT_DETECTED.
 
 Add an optional strict `measurements` object to results. Local observations describe a trusted process, not isolation. Docker observations combine controller timings/byte counts with runtime state inspected before force-removal; remove Docker's automatic `--rm` so exited state remains inspectable. Inspection failure leaves resource fields null and does not replace the evaluation outcome. No sampled memory maximum is called an exact peak. Missing observations remain null, including phases that never began.
 
@@ -54,13 +54,13 @@ Persist a redacted, bounded metadata-only trace beside `run --out` results and e
 
 Results and traces are trusted local records, not signatures or authenticated audit logs. Metrics do not harden local mode or make container grading an unforgeable oracle. Static authoring checks create no run traces. Candidate performance budgets, new VM/live-fork runtimes, eBPF, secret brokers, hosted workers, dashboards, exporters and `spec2eval gate` remain separate work.
 
-Migration: existing required result fields and legacy `phases` test observations retain their meanings. New readers accept results with no `measurements`; render absent values as unknown. Older strict readers reject the new optional field; remove only `measurements` from an export for those readers, retaining the original evidence separately. Task schema, dependencies, engines and package version do not change. The exported result schema describes the additive contract. The existing source Commander 15 / Node `>=22` engine mismatch and npm ownership/trusted-publishing handover remain as documented in the maintenance guides; this is not a new npm release.
+Migration: existing required result fields and legacy `phases` test observations retain their meanings. New readers accept results with no `measurements`; render absent values as unknown. Older strict readers reject the new optional field; remove only `measurements` from an export for those readers, retaining the original evidence separately. Task schema, dependencies, engines and package version do not change. The exported result schema describes the additive contract. The engine mismatch recorded during the original measurement pass was corrected in 0.5.0 to `^22.13.0 || >=24.0.0`; npm ownership/trusted-publishing handover remains external.
 
 See [the measurement contract](measurements.md) for field definitions, trace bounds and migration details.
 
 ## ADR 008: Offline operation, scoped memory and performance policies
 
-The next source increment adds an explicit `--offline-only` policy: require Docker, forbid credential forwarding, require a local fixture and use `--pull never`. This prevents evaluation-time model/API egress and image downloads; it does not promise free infrastructure or prevent a compromised host from billing elsewhere. Experiments with a zero-dollar reservation use the same policy, including resume. Download and review images/models before execution. There is no paid-provider gateway.
+Published 0.5.0 adds an explicit `--offline-only` policy: require Docker, forbid credential forwarding, require a local fixture and use `--pull never`. This prevents evaluation-time model/API egress and image downloads; it does not promise free infrastructure or prevent a compromised host from billing elsewhere. Experiments with a zero-dollar reservation use the same policy, including resume. Download and review images/models before execution. There is no paid-provider gateway.
 
 Opt-in Linux local RSS measurement uses GNU Time `%M` (KiB converted to bytes). Its scope is the maximum RSS of the command and waited-for descendants, **not the sum of concurrent processes or container memory**. Docker/gVisor and unsupported platforms retain null memory evidence. The controller owns a private temporary output file; timeout, cancellation, overflow or unavailable output cannot become zero. Local processes remain trusted. Measurements include an explicit method; no polling approximation is presented as an exact container peak.
 
@@ -68,4 +68,16 @@ Performance policies operate on saved results, outside sealed task definitions. 
 
 The HTML report gains an offline dashboard with task/verdict/driver filters and duration sorting. Data remains HTML-escaped; a hash-authorized fixed script has no network access. No backend, telemetry or hosted service is introduced.
 
-Migration: old results and manifests remain readable. New optional measurement method/command RSS fields and `measureMemory` manifest flag require new strict readers; older readers need a copy with new fields removed. `peakMemoryBytes` accepts a number only with its documented method. Task schema and F2P/P2P semantics stay unchanged. The published 0.4.0 artifact is immutable; publication of a later version requires the maintainer's authenticated account.
+Migration: old results and manifests remain readable. New optional measurement method/command RSS fields and `measureMemory` manifest flag require new strict readers; older readers need a copy with new fields removed. `peakMemoryBytes` accepts a number only with its documented method. Task schema and F2P/P2P semantics stay unchanged. The published 0.4.0 artifact is immutable; 0.5.0 was subsequently published with authenticated maintainer approval.
+
+## ADR 009: Post-0.5 grading and importer audit
+
+Unittest assertion failures remain `fail`; errors, including non-assertion subtest exceptions, become `error`. A later assertion must not downgrade a subtest error. Skip remains skip. Harness changes are explicitly author-sealed; evaluation never repairs manifests. Corrected corpus results supersede its historical validation, not the old model-attempt records.
+
+Keep the AgentTape parser at 0.1.1 with a CI-tested 0.3.0 basic-form boundary. Enforce 4 MiB bytes per complete/partial record before parsing. Extended forms require dedicated bounded, provenance-preserving importers; no metadata stripping or re-sealing to force compatibility.
+
+Opt-in `--external-oracle` supports only four fixed Node starter contracts. Candidate code executes in a subprocess through the existing driver; the separate controller checks strict bounded JSON observations against trusted expectations and writes a private reporter file outside the candidate workspace. Candidate exit errors, invalid/duplicate/missing observations, overflow and timeouts fail closed. The candidate never selects the report path. Default grading, task schema and experiment protocol remain unchanged. This is an assertion separation step, not protection against fabricated observations, OS compromise or same-user interference in local mode. Regression tests retain evidence of the legacy assertion forgery.
+
+Migration: optional strict result fields `measurements.imagePullAllowed` (boolean/null) and `oracle` (`in-process`/`node-starter-external`) record selected policy. Old results remain readable; old strict readers need a copy with these fields removed. They are selection evidence, not proof a driver or pull ran. Traces include them. No version bump or npm publication occurs in this pass.
+
+Bounded optimizations: share one GNU Time availability probe promise per controller process. Materialization derives the baseline digest from the manifest already verified by `loadTask`, avoiding a second unchanged fixture walk. Every evaluation still fully verifies its task pack; post-agent integrity is fully rechecked. No cross-run mutable workspace cache, baseline/gold skipping or stat-only integrity cache is introduced.

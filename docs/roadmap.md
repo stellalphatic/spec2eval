@@ -4,13 +4,13 @@
 
 - Reusable local agent profiles, configurable scaffolding, input fingerprints, doctor and opt-in smoke checks.
 - Static authoring checks, exact test-path imports, draft PR import and execution-based F2P/P2P ID discovery.
-- Ten real MIT-licensed more-itertools bugfix tasks, pinned parent/fix commits, original regression tests, licenses and baseline/reference-fix evidence: 18 F2P and 117 P2P identities, passing locally and in Docker.
+- Ten real MIT-licensed more-itertools bugfix tasks, pinned parent/fix commits, original regression tests, licenses and baseline/reference-fix evidence: historical 18 F2P and 117 P2P identities. The audit-corrected harness yields 7 PASS / 3 ERROR; CI now checks that boundary locally and in Docker, not ten valid tasks.
 - Durable repeated experiments, cancellation, guarded resume, comparisons and CI regression thresholds.
 - Offline Docker profile execution with isolated declared inputs and explicit installed-runsc selection. Standard runc is tested locally; the v0.4 remote pilot provisions pinned gVisor on ephemeral GitHub VMs and verifies its isolation probes.
 - Per-task Wilson intervals and unbiased pass@k under an explicit caller-declared IID assumption, with invalid-sample suppression.
 - Durable conservative run-budget reservations independent of agent-reported usage. Provider billing enforcement remains external.
 - Deterministic task sharding, strict full-coverage merge, agent/private JSONL export and synthetic scaling scripts. These are building blocks, not a managed distributed queue.
-- Published npm package `spec2eval@0.4.0`, fresh registry install and exact tarball integrity verification, package smoke tests and a complete pilot tutorial. OIDC release automation still requires account-side setup.
+- Published npm engine `spec2eval@0.5.0`, fresh registry install and exact tarball integrity verification, package smoke tests and a complete pilot tutorial. OIDC release automation still requires account-side setup.
 
 ## v0.5 additions
 
@@ -44,3 +44,7 @@ See [zero-cost operation](zero-cost-pilot.md) for the exact supported workflow a
 - Parquet hosting, signed task provenance and deeper multi-commit minimization remain optional distribution/authoring extensions.
 
 See [pilot workflows](pilot.md) and [release setup](releasing.md).
+
+## Post-0.5 audit source work
+
+See [the oracle boundary](oracle.md) and [updated tape compatibility](suite.md#agenttape-030-compatibility-decision). The opt-in Node starter protocol separates assertions from candidate code but does not establish hostile-grading security. Three rejected corpus tasks need reviewed test authoring. WSL 2 remains unverified without a real host. Private vulnerability reporting, npm ownership handover/trusted publishing, independent review and corpus diversity remain human tasks.
