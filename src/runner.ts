@@ -42,6 +42,8 @@ class EvaluationError extends Error {
   }
 }
 export interface RunOptions {
+  offlineOnly?: boolean;
+  measureMemory?: boolean;
   cmd?: string;
   docker?: boolean;
   timeoutMs?: number;
@@ -233,6 +235,7 @@ async function runCommand(
     if (!task.environment.dockerImage)
       throw new Error("Docker mode requires environment.dockerImage");
     return dockerExecute({
+      offlineOnly: !!opts.offlineOnly,
       image: task.environment.dockerImage,
       workspace,
       argv,
@@ -246,6 +249,7 @@ async function runCommand(
   }
   return execute(argv, {
     cwd: workspace,
+    measureMemory: !!opts.measureMemory,
     timeoutMs,
     env: { PYTHONDONTWRITEBYTECODE: "1", ...(agent ? opts.agentEnv : {}) },
     ...(opts.signal ? { signal: opts.signal } : {}),
@@ -396,6 +400,7 @@ export async function evaluate(
 ): Promise<EvalResult> {
   opts = { ...opts };
   const measurements = newMeasurements(!!opts.docker, opts.sandboxRuntime);
+  measurements.offlineOnly = !!opts.offlineOnly;
   observations.set(opts, measurements);
   const start = performance.now(),
     root = await mkdtemp(join(tmpdir(), "spec2eval-"));
@@ -415,7 +420,29 @@ export async function evaluate(
   try {
     if (opts.sandboxRuntime && !opts.docker)
       throw new Error("Sandbox runtime requires Docker");
+    if (opts.offlineOnly && !opts.docker)
+      throw new Error("Offline-only execution requires Docker");
+    if (opts.measureMemory && opts.docker)
+      throw new Error(
+        "RSS collection supports trusted Linux local processes only",
+      );
+    if (
+      opts.offlineOnly &&
+      Object.keys(opts.agentEnv ?? {}).some(
+        (k) =>
+          ![
+            "SPEC2EVAL_SEED",
+            "SPEC2EVAL_ATTEMPT",
+            "SPEC2EVAL_USAGE_FILE",
+          ].includes(k),
+      )
+    )
+      throw new Error("Offline-only execution forbids credentials");
     const task = await loadTask(dir);
+    if (opts.offlineOnly && !task.environment.fixturePath)
+      throw new Error(
+        "Offline-only execution requires a local fixture; repository cloning is disabled",
+      );
     result.taskId = task.metadata.id;
     measurements.taskDefinition = task.integrity.definition;
     measurements.baseline = task.environment.baseCommit;

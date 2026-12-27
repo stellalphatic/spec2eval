@@ -59,6 +59,7 @@ export const runManifestSchema = z
     concurrency: z.number().int().min(1).max(16),
     seed: z.number().int().min(0).max(0xffffffff),
     docker: z.boolean(),
+    measureMemory: z.boolean().optional(),
     maxRunCostUsd: z.number().nonnegative().max(1000000).optional(),
     sandboxRuntime: z.enum(["runc", "runsc"]).optional(),
     shard: z
@@ -71,6 +72,11 @@ export const runManifestSchema = z
       .optional(),
   })
   .superRefine((m, c) => {
+    if (m.measureMemory && m.docker)
+      c.addIssue({
+        code: "custom",
+        message: "RSS collection requires local execution",
+      });
     if (m.sandboxRuntime && !m.docker)
       c.addIssue({
         code: "custom",
@@ -302,6 +308,7 @@ function cleanResult(value: unknown, env: Record<string, string>): unknown {
   return value;
 }
 export interface ExperimentOptions {
+  measureMemory?: boolean;
   out: string;
   profilesFile: string;
   agent: string;
@@ -349,6 +356,7 @@ export async function experiment(
     concurrency: options.concurrency ?? 1,
     seed: options.seed ?? 0,
     docker: !!options.docker,
+    ...(options.measureMemory ? { measureMemory: true } : {}),
     ...(options.maxRunCostUsd !== undefined
       ? { maxRunCostUsd: options.maxRunCostUsd }
       : {}),
@@ -439,6 +447,8 @@ async function executeRun(
   }
   const opts: RunOptions = {
     docker: m.docker,
+    offlineOnly: m.maxRunCostUsd === 0,
+    ...(m.measureMemory ? { measureMemory: true } : {}),
     ...(m.sandboxRuntime ? { sandboxRuntime: m.sandboxRuntime } : {}),
     ...(signal ? { signal } : {}),
   };

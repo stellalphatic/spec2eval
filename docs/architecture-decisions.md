@@ -57,3 +57,15 @@ Results and traces are trusted local records, not signatures or authenticated au
 Migration: existing required result fields and legacy `phases` test observations retain their meanings. New readers accept results with no `measurements`; render absent values as unknown. Older strict readers reject the new optional field; remove only `measurements` from an export for those readers, retaining the original evidence separately. Task schema, dependencies, engines and package version do not change. The exported result schema describes the additive contract. The existing source Commander 15 / Node `>=22` engine mismatch and npm ownership/trusted-publishing handover remain as documented in the maintenance guides; this is not a new npm release.
 
 See [the measurement contract](measurements.md) for field definitions, trace bounds and migration details.
+
+## ADR 008: Offline operation, scoped memory and performance policies
+
+The next source increment adds an explicit `--offline-only` policy: require Docker, forbid credential forwarding, require a local fixture and use `--pull never`. This prevents evaluation-time model/API egress and image downloads; it does not promise free infrastructure or prevent a compromised host from billing elsewhere. Experiments with a zero-dollar reservation use the same policy, including resume. Download and review images/models before execution. There is no paid-provider gateway.
+
+Opt-in Linux local RSS measurement uses GNU Time `%M` (KiB converted to bytes). Its scope is the maximum RSS of the command and waited-for descendants, **not the sum of concurrent processes or container memory**. Docker/gVisor and unsupported platforms retain null memory evidence. The controller owns a private temporary output file; timeout, cancellation, overflow or unavailable output cannot become zero. Local processes remain trusted. Measurements include an explicit method; no polling approximation is presented as an exact container peak.
+
+Performance policies operate on saved results, outside sealed task definitions. They check observed total/phase time, output bytes and explicitly scoped RSS; unknown evidence fails the policy with UNKNOWN. Functional verdicts never change and unsuccessful functional runs never satisfy the policy. These are run-level observations, not candidate algorithm benchmarks, scheduling limits, statistical claims or provider billing limits.
+
+The HTML report gains an offline dashboard with task/verdict/driver filters and duration sorting. Data remains HTML-escaped; a hash-authorized fixed script has no network access. No backend, telemetry or hosted service is introduced.
+
+Migration: old results and manifests remain readable. New optional measurement method/command RSS fields and `measureMemory` manifest flag require new strict readers; older readers need a copy with new fields removed. `peakMemoryBytes` accepts a number only with its documented method. Task schema and F2P/P2P semantics stay unchanged. The published 0.4.0 artifact is immutable; publication of a later version requires the maintainer's authenticated account.

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "maxDurationMs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "maxAgentMs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "maxGradeMs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "maxStdoutBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "maxStderrBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "maxPeakMemoryBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "memoryMethod": {
+      "type": "string",
+      "const": "linux-gnu-time-maxrss"
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ],
+  "additionalProperties": false
+}

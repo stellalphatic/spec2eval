@@ -200,6 +200,11 @@ export function experimentCommands(cli: Command, output: Output): void {
     .requiredOption("--agent <name>")
     .requiredOption("--out <directory>")
     .option("--profiles <file>", "Profile file", "spec2eval.agents.yaml")
+    .option(
+      "--measure-memory",
+      "Measure trusted Linux local commands with GNU Time",
+    )
+    .option("--offline-only", "Require offline Docker and a zero-dollar budget")
     .option("--attempts <n>", "Attempts per task", "1")
     .option("--concurrency <n>", "Parallel attempts", "1")
     .option("--seed <n>", "Requested seed schedule", "0")
@@ -229,6 +234,8 @@ export function experimentCommands(cli: Command, output: Output): void {
           concurrency: string;
           seed: string;
           maxRunCostUsd?: string;
+          offlineOnly?: boolean;
+          measureMemory?: boolean;
           docker?: boolean;
           sandboxRuntime?: string;
           shard?: string;
@@ -236,6 +243,12 @@ export function experimentCommands(cli: Command, output: Output): void {
           json?: boolean;
         },
       ) => {
+        if (
+          o.offlineOnly &&
+          o.maxRunCostUsd !== undefined &&
+          Number(o.maxRunCostUsd) !== 0
+        )
+          throw new Error("Offline-only mode requires a zero-dollar budget");
         let dirs = await discover(resolve(dir));
         if (o.task) {
           const requested = new Set(o.task),
@@ -268,6 +281,8 @@ export function experimentCommands(cli: Command, output: Output): void {
             attempts: integer(o.attempts, 1, 100, "Attempts"),
             concurrency: integer(o.concurrency, 1, 16, "Concurrency"),
             seed: integer(o.seed, 0, 0xffffffff, "Seed"),
+            ...(o.offlineOnly ? { maxRunCostUsd: 0 } : {}),
+            ...(o.measureMemory ? { measureMemory: true } : {}),
             ...(o.maxRunCostUsd !== undefined
               ? { maxRunCostUsd: Number(o.maxRunCostUsd) }
               : {}),

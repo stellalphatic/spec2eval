@@ -15,7 +15,8 @@
 ## Source additions after 0.4.0
 
 - Optional controller measurements and bounded metadata traces, with old-result compatibility, nullable unknowns and per-container state inspected before removal. See [measurement scope and migration](measurements.md). F2P/P2P verdicts and local/Docker/gVisor drivers are unchanged; these records do not prove that tests cannot be gamed.
-- Candidate performance budgets, Firecracker/Microsandbox adapters, live forks/snapshots, eBPF, secret brokers/egress controls, general hosted workers, dashboards/OpenTelemetry exporters and `spec2eval gate` remain out of scope for this pass.
+- Offline-only zero-dollar execution, saved-run performance policies, scoped Linux RSS collection and an offline filterable report dashboard; see [limits and usage](performance.md).
+- Aggregate container peak, candidate algorithm benchmarks, Firecracker/Microsandbox adapters, live forks/snapshots, eBPF, secret brokers, general hosted workers, hosted dashboards/OpenTelemetry exporters and `spec2eval gate` remain separate work.
 
 ## Required before a real performance claim
 

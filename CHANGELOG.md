@@ -2,12 +2,16 @@
 
 ## Unreleased
 
+- Add offline-only execution requiring Docker, preloaded images, local fixtures and no credential forwarding; zero-dollar experiments reuse this policy on resume.
+- Add strict saved-run performance policies with UNKNOWN failing closed, opt-in Linux GNU Time RSS evidence with explicit scope, and a filterable offline HTML dashboard. Functional verdicts remain unchanged.
+- Adopt compatible ESLint 10 with TypeScript 5.9 and align the source Node engine/CI floor to 22.13.0 (or Node 24+); keep incompatible TypeScript 7 out of the dependency graph.
+
 - Add repeatable macOS 15 Intel check/package verification and actual gVisor isolation/measurement checks on public GitHub-hosted runners, reusing the pinned runtime installer. WSL 2 verification remains a separate host requirement.
 
 - Add optional strict controller measurements and an exported result JSON Schema while retaining legacy saved-result compatibility and existing F2P/P2P verdicts. Record selected driver, phase command times, observed byte counts and timeout/overflow/cancellation evidence; leave unavailable resource evidence null.
 - Inspect named Docker containers before removal for per-command OOM/exit evidence without changing isolation limits. No sampled peak-memory claim is made.
 - Save bounded, redacted metadata-only traces beside run/experiment results; show driver/phase evidence in reports and warn when comparison drivers differ. See [measurement contract and migration](docs/measurements.md).
-- Source already includes Commander 15 from PR #9, while published 0.4.0 uses Commander 14. Source still declares Node `>=22`, broader than Commander 15's supported range; this measurement pass changes neither engines nor dependencies. Package version and npm ownership stay unchanged: waqas-rashid owns the package; the spec2eval org exists but owns no packages, and trusted publishing remains account-side work.
+- Source already includes Commander 15 from PR #9, while published 0.4.0 uses Commander 14. The subsequent compatibility pass aligns source Node requirements to `^22.13.0 || >=24.0.0`. Package version and npm ownership stay unchanged: waqas-rashid owns the package; the spec2eval org exists but owns no packages, and trusted publishing remains account-side work.
 
 - Document the npm first-run path, WSL 2 setup, AgentTape compatibility, current release ownership and scoped contributor tasks without changing evaluation semantics or the package version.
 

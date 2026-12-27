@@ -10,7 +10,7 @@ Use issues for bugs and scoped proposals. Until GitHub Discussions are enabled, 
 
 ## Set up
 
-Use Node.js 24 (or 22.12+), Git and Python 3.12+. Source Commander 15 raises the minimum beyond the published 0.4.0 package's Node 22 floor; see the [dependency review](docs/dependency-review.md). Windows contributors should use the [WSL 2 setup](docs/first-run.md#windows-wsl-2). Native Windows is not supported.
+Use Node.js 24 (or 22.13+ within Node 22), Git and Python 3.12+. Source Commander 15 and ESLint 10 raise the minimum beyond the published 0.4.0 package's Node 22 floor; see the [dependency review](docs/dependency-review.md). Windows contributors should use the [WSL 2 setup](docs/first-run.md#windows-wsl-2). Native Windows is not supported.
 
 ```sh
 git clone --branch main https://github.com/stellalphatic/spec2eval.git
@@ -19,6 +19,8 @@ npm ci
 npm run check
 npm run format:check
 ```
+
+Linux RSS tests require GNU Time at `/usr/bin/time` (Ubuntu: `sudo apt-get install time`).
 
 Container integration checks use `SPEC2EVAL_DOCKER_TESTS=1 npm test`. Native framework checks use `SPEC2EVAL_NATIVE_TESTS=1 npm test` with pytest, Go and Rust installed.
 

@@ -5,7 +5,7 @@
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "bin": {
     "spec2eval": "dist/cli.js"
@@ -61,12 +61,12 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.0.0",
-    "eslint": "^9.0.0",
+    "eslint": "^10.17.0",
     "prettier": "^3.10.3",
-    "typescript": "^5.9.0",
-    "typescript-eslint": "^8.0.0"
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0"
   },
   "homepage": "https://github.com/stellalphatic/spec2eval#readme",
   "bugs": {

@@ -21,3 +21,7 @@ There is an existing release issue: `package.json` still declares Node `>=22`, w
 ## AgentTape
 
 The pin remains `@agent-tape/core@0.1.1`. See the [four-case compatibility probe and rationale](suite.md#agenttape-020-compatibility-decision). Basic 0.2.0 tapes import; metadata, chain and sidecar forms do not. No universal 0.2.0 compatibility claim is made.
+
+## Follow-up — 2026-12-27
+
+A separate compatible update adopts ESLint 10 with typescript-eslint 8.77 and retains TypeScript 5.9.3. It does not merge PR #8 or force its incompatible TypeScript 7 peer graph. Dependabot major TypeScript updates are held until the parser supports them. ESLint 10 adds `preserve-caught-error`; the missing-ledger error now preserves its cause. The source engine is aligned to `^22.13.0 || >=24.0.0`, and CI tests the explicit 22.13.0 floor plus Node 24. The immutable 0.4.0 package is unchanged. Clean installation and the full check/package gates are required before merging this follow-up.
