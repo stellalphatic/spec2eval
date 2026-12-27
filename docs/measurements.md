@@ -48,3 +48,18 @@ Local measurements describe a trusted process; **local mode is not an OS sandbox
 CLI JSON includes the optional object. Text, HTML and Markdown reports display driver, total duration, phase times and observed byte counts, with unknowns explicit. Comparisons warn about different selected drivers or concurrency and missing driver evidence; these warnings are not statistical adjustments. Costs remain agent-reported. The controller's `--max-run-cost-usd` scheduling reservation is not provider billing enforcement.
 
 Candidate performance budgets, Firecracker/Microsandbox adapters, live forks/snapshots, eBPF, secret brokers/egress policy, a general hosted worker service, dashboards/OpenTelemetry exporters, and `spec2eval gate` remain later work. See [ADR 007](architecture-decisions.md#adr-007-controller-measurements-and-bounded-run-traces) and the [security policy](../SECURITY.md).
+
+## Repeatable runtime verification
+
+The `Runtime verification` workflow runs the local check gate and package installation smoke test on macOS 15, and runs the isolation probes plus a real candidate/grader measurement test with runsc on Ubuntu 24.04. The gVisor job reuses the existing checksum-pinned ephemeral-runner installer; it does not install a runtime on developer machines. These jobs use standard runners and run only for public repositories, without paid model endpoints. A workflow definition alone is not execution evidence; inspect its completed run before claiming a platform passed.
+
+To repeat the runsc checks on a prepared Linux host with both pinned starter images present:
+
+```sh
+npm run build
+npx --no-install tsc -p tsconfig.tests.json
+SPEC2EVAL_DOCKER_TESTS=1 SPEC2EVAL_SANDBOX_RUNTIME=runsc \
+  node --test --test-concurrency=1 .test-dist/test/isolation.test.js .test-dist/test/gvisor.test.js
+```
+
+Actual WSL 2 verification still needs a WSL 2 host; native Windows tests would not establish it. Follow the [WSL 2 first-run guide](first-run.md#windows-wsl-2), then run `npm run check` from the Linux checkout. The supported runtime remains WSL 2, not native Windows. Peak-memory collection, provider billing enforcement and the other feature boundaries above are unchanged.
