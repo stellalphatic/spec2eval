@@ -1,6 +1,6 @@
 # Offline operation and run performance policies
 
-These source additions are newer than immutable npm 0.4.0. Build the checkout first (`npm ci && npm run build`). They preserve functional grading. Limits describe the evaluation run, including its environment and controller overhead; they do not benchmark the candidate's algorithm independently.
+These additions ship in 0.5.0; immutable npm 0.4.0 does not include them. For the source commands below, build the checkout first (`npm ci && npm run build`). They preserve functional grading. Limits describe the evaluation run, including its environment and controller overhead; they do not benchmark the candidate's algorithm independently.
 
 ## Enforce a zero-dollar provider boundary
 

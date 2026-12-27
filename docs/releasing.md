@@ -4,6 +4,10 @@ Version **0.4.0 is published on npm** by `waqas-rashid`. A fresh registry instal
 
 For subsequent releases, confirm `npm whoami` and registry ownership before publishing. Building a tarball or pushing code does not publish it; verify registry availability and the installed artifact after publication.
 
+## 0.5.0 release preparation
+
+The maintainer authorized 0.5.0 after CI passes. CLI login is verified as `waqas-rashid`, and public package ownership matches. This restores access but is not proof of publication; verify the registry version and exact tarball integrity after the publish step. Version 0.4.0 must never be republished. WSL 2 remains unverified without a host.
+
 ## Prepare and verify
 
 1. Merge the reviewed release changes into `main`. Check both Node CI jobs and the Docker/native test job.

@@ -1,4 +1,4 @@
-# Roadmap and v0.4 status
+# Roadmap and v0.5 status
 
 ## Implemented and verified
 
@@ -12,7 +12,7 @@
 - Deterministic task sharding, strict full-coverage merge, agent/private JSONL export and synthetic scaling scripts. These are building blocks, not a managed distributed queue.
 - Published npm package `spec2eval@0.4.0`, fresh registry install and exact tarball integrity verification, package smoke tests and a complete pilot tutorial. OIDC release automation still requires account-side setup.
 
-## Source additions after 0.4.0
+## v0.5 additions
 
 - Optional controller measurements and bounded metadata traces, with old-result compatibility, nullable unknowns and per-container state inspected before removal. See [measurement scope and migration](measurements.md). F2P/P2P verdicts and local/Docker/gVisor drivers are unchanged; these records do not prove that tests cannot be gamed.
 - Offline-only zero-dollar execution, saved-run performance policies, scoped Linux RSS collection and an offline filterable report dashboard; see [limits and usage](performance.md).

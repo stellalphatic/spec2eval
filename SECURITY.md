@@ -1,6 +1,6 @@
 # Security policy
 
-Spec2Eval executes task-provided commands and agent code. The current 0.4.x line receives fixes on `main`; no commercial support SLA is provided.
+Spec2Eval executes task-provided commands and agent code. The current 0.5.x line receives fixes on `main`; no commercial support SLA is provided.
 
 ## Report a vulnerability
 
@@ -36,7 +36,7 @@ Exact baseline-overlap exceptions require a path, snippet SHA-256 and review rea
 
 See [the detailed review](docs/reviews/v0.4.md) for corrected integrity, input containment, saved-evidence and test-editing defects. A zero-dollar budget requires offline Docker without credentials. The bundled local-model pilot uses downloaded weights and no paid endpoint; model text is applied only inside the candidate sandbox. This does not upgrade positive scheduling caps into independent provider billing enforcement. The remote pilot's ephemeral worker queue is a bounded GitHub Actions batch workflow, not a general multitenant service.
 
-## Controller measurements and traces (unreleased)
+## Controller measurements and traces (0.5.0)
 
 [Controller measurements](docs/measurements.md) describe execution, not candidate trustworthiness. Local observations are from trusted processes and do not establish isolation. Docker/gVisor state is inspected before named-container removal; inspection failures or nonterminal states leave OOM/exit evidence null. Existing network, non-root, capability, read-only filesystem and separate agent/grader restrictions remain unchanged. Opt-in trusted Linux RSS measurements use GNU Time and explicitly do not claim aggregate container peak memory.
 

@@ -1,6 +1,6 @@
 # Controller measurements and run traces
 
-These additions are in source after npm 0.4.0; the published 0.4.0 package does not include them. Build the checkout with `npm run build` first. They describe how an evaluation executed and never override its F2P/P2P verdict. Faster or cheaper FAIL, TIMEOUT, ERROR or CHEAT_DETECTED results remain unsuccessful. Missing cost stays unknown, and one sample does not establish pass@k.
+These additions are in 0.5.0; the immutable 0.4.0 package does not include them. Build the checkout with `npm run build` first. They describe how an evaluation executed and never override its F2P/P2P verdict. Faster or cheaper FAIL, TIMEOUT, ERROR or CHEAT_DETECTED results remain unsuccessful. Missing cost stays unknown, and one sample does not establish pass@k.
 
 Spec2Eval measures evaluation execution. AgentTape remains responsible for recording/replaying agent I/O. Spec2Eval does not create an AgentTape recording from an evaluation trace.
 

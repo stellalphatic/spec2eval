@@ -21,4 +21,4 @@ Before a release, keep `package.json`, `package-lock.json`, `src/version.ts` and
 
 Label newcomer work `good first issue` only when the files, acceptance criteria, and verification commands are explicit. Do not label schema or isolation work as a first issue.
 
-Use the [first-issue drafts](good-first-issues.md) for scoped contributor intake. The [dependency review](dependency-review.md) records open PR #8 and already-merged PR #9; neither was merged by this maintenance pass.
+Use the [first-issue drafts](good-first-issues.md) for scoped contributor intake. The [dependency review](dependency-review.md) records closed, unmerged PR #8 (superseded by the compatible toolchain in PR #14) and already-merged PR #9.
