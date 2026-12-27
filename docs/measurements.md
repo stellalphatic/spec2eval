@@ -51,7 +51,7 @@ Candidate performance budgets, Firecracker/Microsandbox adapters, live forks/sna
 
 ## Repeatable runtime verification
 
-The `Runtime verification` workflow runs the local check gate and package installation smoke test on macOS 15, and runs the isolation probes plus a real candidate/grader measurement test with runsc on Ubuntu 24.04. The gVisor job reuses the existing checksum-pinned ephemeral-runner installer; it does not install a runtime on developer machines. These jobs use standard runners and run only for public repositories, without paid model endpoints. A workflow definition alone is not execution evidence; inspect its completed run before claiming a platform passed.
+The `Runtime verification` workflow runs the local check gate and package installation smoke test on macOS 15 Intel, and runs the isolation probes plus a real candidate/grader measurement test with runsc on Ubuntu 24.04. The gVisor job reuses the existing checksum-pinned ephemeral-runner installer; it does not install a runtime on developer machines. These jobs use standard runners and run only for public repositories, without paid model endpoints. A workflow definition alone is not execution evidence; inspect its completed run before claiming a platform passed.
 
 To repeat the runsc checks on a prepared Linux host with both pinned starter images present:
 

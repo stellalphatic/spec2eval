@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add repeatable macOS 15 check/package verification and actual gVisor isolation/measurement checks on public GitHub-hosted runners, reusing the pinned runtime installer. WSL 2 verification remains a separate host requirement.
+- Add repeatable macOS 15 Intel check/package verification and actual gVisor isolation/measurement checks on public GitHub-hosted runners, reusing the pinned runtime installer. WSL 2 verification remains a separate host requirement.
 
 - Add optional strict controller measurements and an exported result JSON Schema while retaining legacy saved-result compatibility and existing F2P/P2P verdicts. Record selected driver, phase command times, observed byte counts and timeout/overflow/cancellation evidence; leave unavailable resource evidence null.
 - Inspect named Docker containers before removal for per-command OOM/exit evidence without changing isolation limits. No sampled peak-memory claim is made.
