@@ -1,0 +1,192 @@
+{
+  "recordedAt": "2026-12-27",
+  "scope": "Post-0.5 audit; explicit harness reseal. Not model-performance evidence.",
+  "local": {
+    "command": "npm run validate:pilot",
+    "exitCode": 1,
+    "results": [
+      {
+        "taskId": "mi-empty-interleave",
+        "verdict": "ERROR",
+        "message": "Test infrastructure error",
+        "definition": "93ccd3f4cfa3e0a4637353e79525ba263d4746cfc747af79fc51096feeb47105",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-empty-split",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "364ef9aa61ec65bc3ce260a42e21f0f0653cf7cabe138e5c5017f0d091015c5a",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-falsey-exception",
+        "verdict": "ERROR",
+        "message": "Test infrastructure error",
+        "definition": "d3d208a560c12ceee5a0a997bfdf44b1dde652ee03449b6ccbe8e28bf0208238",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-falsey-key",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "2c82f7f44bdaa6b69b0b17f3e667b271ae5993627f255369e634e50dd634ce41",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-falsey-validator",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "414afa2e004f9d41b421ac89d0ce05630c6068e22cbb9d1c9ade012148a5ecbd",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-large-range",
+        "verdict": "ERROR",
+        "message": "Test infrastructure error",
+        "definition": "b321db48921a9bcbce90819810d841ba72a4bac6146dca822f65f23277023ae0",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-negative-sliced",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "d0c82112eafe8fb720f7300b6e109022029c14ba22936bd9cb905ab9c7b16e1d",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-replace-empty",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "fd2762225f2f0a197a18641263a42647b9dafea41f5feee92baf81624874e589",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-seek-past-end",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "f7bfcb83fa3751ce873c34a22dd158b8b15b6858ee28bc0b9753a36786c550f9",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      },
+      {
+        "taskId": "mi-zero-cache-peek",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "31253d7e56658d16bf26805c80822ad7bd65456a15976b1f10a3a7495bca4a16",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4"
+      }
+    ]
+  },
+  "docker": {
+    "command": "node dist/cli.js validate pilot/more-itertools --docker --offline-only --concurrency 3 --json",
+    "exitCode": 1,
+    "results": [
+      {
+        "taskId": "mi-empty-interleave",
+        "verdict": "ERROR",
+        "message": "Test infrastructure error",
+        "definition": "93ccd3f4cfa3e0a4637353e79525ba263d4746cfc747af79fc51096feeb47105",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-empty-split",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "364ef9aa61ec65bc3ce260a42e21f0f0653cf7cabe138e5c5017f0d091015c5a",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-falsey-exception",
+        "verdict": "ERROR",
+        "message": "Test infrastructure error",
+        "definition": "d3d208a560c12ceee5a0a997bfdf44b1dde652ee03449b6ccbe8e28bf0208238",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-falsey-key",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "2c82f7f44bdaa6b69b0b17f3e667b271ae5993627f255369e634e50dd634ce41",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-falsey-validator",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "414afa2e004f9d41b421ac89d0ce05630c6068e22cbb9d1c9ade012148a5ecbd",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-large-range",
+        "verdict": "ERROR",
+        "message": "Test infrastructure error",
+        "definition": "b321db48921a9bcbce90819810d841ba72a4bac6146dca822f65f23277023ae0",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-negative-sliced",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "d0c82112eafe8fb720f7300b6e109022029c14ba22936bd9cb905ab9c7b16e1d",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-replace-empty",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "fd2762225f2f0a197a18641263a42647b9dafea41f5feee92baf81624874e589",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-seek-past-end",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "f7bfcb83fa3751ce873c34a22dd158b8b15b6858ee28bc0b9753a36786c550f9",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      },
+      {
+        "taskId": "mi-zero-cache-peek",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "definition": "31253d7e56658d16bf26805c80822ad7bd65456a15976b1f10a3a7495bca4a16",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+      }
+    ]
+  },
+  "tapes": {
+    "upstreamVersion": "0.3.0",
+    "parserPin": "0.1.1",
+    "draft": [
+      "basic"
+    ],
+    "rejected": [
+      "agentName",
+      "chain",
+      "sidecar",
+      "structuralVersion 2",
+      "scrubbed",
+      "incomplete",
+      "zstd"
+    ]
+  },
+  "wsl2": "unverified: no host available",
+  "historicalModelResult": "0/10 per configuration unchanged; old harness evidence does not validate the corrected corpus",
+  "harnessDigests": {
+    "mi-empty-interleave": "600afaf869a7ff0997dfcd5731b77636183316c0a44de6da6a0fa36f82d17e33",
+    "mi-empty-split": "677d7b8c21a179d090ebc7598c336cc3a01ed6adcd7257cf23db82f25f8ee043",
+    "mi-falsey-exception": "3e13689676bf78ebf6f8766e292b074729b1da2417752005ffa93251818e16ec",
+    "mi-falsey-key": "2f1ab34c123c972cd3a0ec19509636c0c04b057c2311d6763fe69d0a533471a6",
+    "mi-falsey-validator": "188b273004c90cde4b760eff935bfc58ae49a81bf576a930bad7be81e07e32c5",
+    "mi-large-range": "11295267550b76ac3fc170238e1d69fdfca17ef83002c80d6079f5c80efaa4d2",
+    "mi-negative-sliced": "55b4d33ad5b8f99e52d17dca0c4558e8d5987e2e8f450eea0d983a5055957307",
+    "mi-replace-empty": "9236b37ad9ec5e1f125607103aeb04fcf157e30075a0a27a827079c476c6cb1c",
+    "mi-seek-past-end": "9847302179627cffe6ade631b949f10ff32646795e39aed206f14075bd04e30a",
+    "mi-zero-cache-peek": "9847302179627cffe6ade631b949f10ff32646795e39aed206f14075bd04e30a"
+  },
+  "tests": {
+    "requiredGate": "npm run check: passed (110 tests: 95 pass, 15 environment-gated skips; runtime-evidence 2/2)",
+    "docker": "13/13 selected harness/oracle/container/isolation tests passed",
+    "tapeCompatibility": "8 real 0.3.0 forms plus oversize rejection passed",
+    "format": "npm run format:check: passed"
+  }
+}

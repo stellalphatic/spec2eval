@@ -10,16 +10,19 @@ class Results(unittest.TestResult):
         self.outcomes[test.id()] = 'pass'
     def addFailure(self, test, err):
         super().addFailure(test, err)
-        self.outcomes[test.id()] = 'fail'
+        if self.outcomes.get(test.id()) != 'error': self.outcomes[test.id()] = 'fail'
     def addError(self, test, err):
         super().addError(test, err)
-        self.outcomes[test.id()] = 'fail'
+        self.outcomes[test.id()] = 'error'
     def addSkip(self, test, reason):
         super().addSkip(test, reason)
-        self.outcomes[test.id()] = 'skip'
+        parent = getattr(test, 'test_case', test)
+        if self.outcomes.get(parent.id()) not in ('error', 'fail'): self.outcomes[parent.id()] = 'skip'
     def addSubTest(self, test, subtest, err):
         super().addSubTest(test, subtest, err)
-        if err is not None: self.outcomes[test.id()] = 'fail'
+        if err is not None:
+            status = 'fail' if issubclass(err[0], test.failureException) else 'error'
+            if self.outcomes.get(test.id()) != 'error': self.outcomes[test.id()] = status
 suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(getattr(test_more, name)) for name in ["AllUniqueTests"])
 r = Results()
 suite.run(r)

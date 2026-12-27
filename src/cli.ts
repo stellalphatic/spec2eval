@@ -122,7 +122,14 @@ for (const mode of ["validate", "run"] as const) {
     .argument("<dir>")
     .option("--json")
     .option("--out <file>", "Save JSON results")
-    .option("--docker", "Use offline, resource-limited containers")
+    .option(
+      "--docker",
+      "Use network-disabled containers; missing images may be pulled",
+    )
+    .option(
+      "--external-oracle",
+      "Opt-in controller assertions for the four Node starters",
+    )
     .option(
       "--offline-only",
       "Require Docker, local fixtures, and preloaded images; no paid API access",
@@ -152,6 +159,7 @@ for (const mode of ["validate", "run"] as const) {
         docker?: boolean;
         offlineOnly?: boolean;
         measureMemory?: boolean;
+        externalOracle?: boolean;
         sandboxRuntime?: string;
         concurrency: string;
         timeout?: string;
@@ -175,6 +183,7 @@ for (const mode of ["validate", "run"] as const) {
           ...(o.docker ? { docker: true } : {}),
           ...(o.offlineOnly ? { offlineOnly: true } : {}),
           ...(o.measureMemory ? { measureMemory: true } : {}),
+          ...(o.externalOracle ? { externalOracle: true } : {}),
           ...(o.sandboxRuntime
             ? { sandboxRuntime: o.sandboxRuntime as "runc" | "runsc" }
             : {}),

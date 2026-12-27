@@ -1,4 +1,7 @@
 {
+  "historical": true,
+  "scope": "Initial v0.1 launch evidence only; current published engine is 0.5.0",
+  "currentPublicationEvidence": "v05-publication.json",
   "url": "https://github.com/stellalphatic/spec2eval/actions/runs/51777599845",
   "headSha": "b05fd033c14c9a9812ff865765db1503eb70715b",
   "conclusion": "success",

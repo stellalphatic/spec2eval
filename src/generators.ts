@@ -123,10 +123,12 @@ export async function fromTape(path: string, out: string): Promise<void> {
     while ((newline = pending.indexOf("\n")) >= 0) {
       const line = pending.slice(0, newline);
       pending = pending.slice(newline + 1);
+      if (Buffer.byteLength(line) > 4 * 1024 * 1024)
+        throw new Error("Tape record too large");
       JSON.parse(line);
       if (++records > 100003) throw new Error("Tape record limit exceeded");
     }
-    if (pending.length > 4 * 1024 * 1024)
+    if (Buffer.byteLength(pending) > 4 * 1024 * 1024)
       throw new Error("Tape record too large");
   }
   decoder.decode();

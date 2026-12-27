@@ -1,6 +1,6 @@
 # Controller measurements and run traces
 
-These additions are in 0.5.0; the immutable 0.4.0 package does not include them. Build the checkout with `npm run build` first. They describe how an evaluation executed and never override its F2P/P2P verdict. Faster or cheaper FAIL, TIMEOUT, ERROR or CHEAT_DETECTED results remain unsuccessful. Missing cost stays unknown, and one sample does not establish pass@k.
+These additions are in 0.5.0; the immutable 0.4.0 package does not include them. Install with `npm install -g spec2eval@0.5.0`; a source build is only needed for development. They describe how an evaluation executed and never override its F2P/P2P verdict. Faster or cheaper FAIL, TIMEOUT, ERROR or CHEAT_DETECTED results remain unsuccessful. Missing cost stays unknown, and one sample does not establish pass@k.
 
 Spec2Eval measures evaluation execution. AgentTape remains responsible for recording/replaying agent I/O. Spec2Eval does not create an AgentTape recording from an evaluation trace.
 
@@ -26,11 +26,11 @@ The existing top-level `phases` field still holds baseline/gold **test observati
 ## Trace artifacts
 
 ```sh
-node dist/cli.js run examples/tasks/pagination-cursor --cmd true --out results.json --json
+spec2eval run examples/tasks/pagination-cursor --cmd true --out results.json --json
 # Exit 1 is expected: an unchanged candidate fails. Both files still exist:
 # results.json
 # results.json.trace.jsonl
-node dist/cli.js report results.json --format html --out results.html
+spec2eval report results.json --format html --out results.html
 ```
 
 `experiment --out runs/example` writes `runs/example/results.json.trace.jsonl` beside its final `results.json`. Resume rebuilds that trace from completed attempts, including unknowns for old attempts. A cancelled attempt that the existing experiment scheduler does not persist is not added to the trace. A failure before final results are written can leave only the existing attempt journal. `run` without `--out` returns measurements but does not write a trace. Static `check` and authoring commands do not execute code or write run traces.
@@ -65,3 +65,7 @@ SPEC2EVAL_DOCKER_TESTS=1 SPEC2EVAL_SANDBOX_RUNTIME=runsc \
 Actual WSL 2 verification still needs a WSL 2 host; native Windows tests would not establish it. Follow the [WSL 2 first-run guide](first-run.md#windows-wsl-2), then run `npm run check` from the Linux checkout. The supported runtime remains WSL 2, not native Windows. Scoped Linux RSS collection and offline-only zero-dollar enforcement are documented in the performance guide; aggregate container peak and positive-dollar provider billing remain unavailable.
 
 For synchronized `waqas-rashid1/spec2eval` main pushes, `canonical-macos-evidence` requires a completed successful canonical main workflow and actual successful macOS job for the **identical commit SHA**. It fails if that evidence is missing; a skipped/queued job or different revision cannot satisfy it. This avoids duplicate fork macOS capacity failures without calling a skipped run verified. Fork pull requests/manual runs still execute their own macOS job, and fork Linux/gVisor checks remain independent. Logs link the reused canonical execution.
+
+## Post-0.5 source additions
+
+Optional `imagePullAllowed` is true for ordinary Docker, false for `--offline-only`, and null locally. It records permission, not a confirmed download. Docker daemon pulls are outside the container's network restriction. Optional `oracle` records `in-process` or `node-starter-external`; the latter is only available through direct `run`/`validate --external-oracle` in source. Both fields also appear in traces. Legacy absence means unknown. Older strict readers must strip these two fields from a copy; preserve original evidence. See [oracle limitations](oracle.md).

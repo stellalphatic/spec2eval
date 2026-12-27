@@ -122,6 +122,8 @@ export async function writeRunTrace(
         baseline: m?.baseline ? text(m.baseline) : null,
         sandbox: m?.sandbox ?? null,
         offlineOnly: m?.offlineOnly ?? null,
+        imagePullAllowed: m?.imagePullAllowed ?? null,
+        oracle: m?.oracle ?? null,
         image: m?.image ? text(m.image) : null,
         source: m?.source
           ? {

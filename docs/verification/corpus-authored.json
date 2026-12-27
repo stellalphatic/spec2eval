@@ -1,0 +1,698 @@
+{
+  "recordedAt": "2026-12-27",
+  "scope": "Explicit test authoring after the historical 7 PASS / 3 ERROR audit. Baseline/reference evidence only, not model performance or independent human review.",
+  "local": {
+    "command": "node scripts/check-pilot-contract.mjs",
+    "exitCode": 0,
+    "results": [
+      {
+        "taskId": "mi-empty-interleave",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.InterleaveEvenlyTests.test_argument_mismatch_raises": "pass",
+          "test_more.InterleaveEvenlyTests.test_degenerate_empty": "pass",
+          "test_more.InterleaveEvenlyTests.test_degenerate_one": "pass",
+          "test_more.InterleaveEvenlyTests.test_equal_lengths": "pass",
+          "test_more.InterleaveEvenlyTests.test_manual_lengths": "pass",
+          "test_more.InterleaveEvenlyTests.test_many_iters": "pass",
+          "test_more.InterleaveEvenlyTests.test_no_iterables": "pass",
+          "test_more.InterleaveEvenlyTests.test_no_length_raises": "pass",
+          "test_more.InterleaveEvenlyTests.test_not_proportional": "pass",
+          "test_more.InterleaveEvenlyTests.test_proportional": "pass",
+          "test_more.InterleaveEvenlyTests.test_three_iters": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 10,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 11
+          }
+        },
+        "definition": "93ccd3f4cfa3e0a4637353e79525ba263d4746cfc747af79fc51096feeb47105",
+        "baseline": "snapshot:90558818d4a634c6785e73d5ab04f5ea67dca0e045daa765d1ea4a3f94166d7f"
+      },
+      {
+        "taskId": "mi-empty-split",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.SplitAfterTest.test_empty_collection": "pass",
+          "test_more.SplitAfterTest.test_ends_with_sep": "pass",
+          "test_more.SplitAfterTest.test_max_split": "pass",
+          "test_more.SplitAfterTest.test_no_sep": "pass",
+          "test_more.SplitAfterTest.test_starts_with_sep": "pass",
+          "test_more.SplitBeforeTest.test_empty_collection": "pass",
+          "test_more.SplitBeforeTest.test_ends_with_sep": "pass",
+          "test_more.SplitBeforeTest.test_max_split": "pass",
+          "test_more.SplitBeforeTest.test_no_sep": "pass",
+          "test_more.SplitBeforeTest.test_starts_with_sep": "pass",
+          "test_more.SplitWhenTests.test_after_emulation_ends_with_sep": "pass",
+          "test_more.SplitWhenTests.test_after_emulation_no_sep": "pass",
+          "test_more.SplitWhenTests.test_after_emulation_starts_with_sep": "pass",
+          "test_more.SplitWhenTests.test_before_emulation_ends_with_sep": "pass",
+          "test_more.SplitWhenTests.test_before_emulation_no_sep": "pass",
+          "test_more.SplitWhenTests.test_before_emulation_starts_with_sep": "pass",
+          "test_more.SplitWhenTests.test_empty_iterable": "pass",
+          "test_more.SplitWhenTests.test_max_split": "pass",
+          "test_more.SplitWhenTests.test_one_element": "pass",
+          "test_more.SplitWhenTests.test_one_element_is_first_item": "pass",
+          "test_more.SplitWhenTests.test_one_element_is_second_item": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "fail": 3,
+            "pass": 18
+          },
+          "gold": {
+            "pass": 21
+          }
+        },
+        "definition": "364ef9aa61ec65bc3ce260a42e21f0f0653cf7cabe138e5c5017f0d091015c5a",
+        "baseline": "snapshot:f22fa170782c9fe14299a6c4e6dc58f5cf8601b206286a55d0f107ab70a66b8a"
+      },
+      {
+        "taskId": "mi-falsey-exception",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.OneTests.test_basic": "pass",
+          "test_more.OneTests.test_falsy_custom_exception": "pass",
+          "test_more.OneTests.test_too_long": "pass",
+          "test_more.OneTests.test_too_long_default_message": "pass",
+          "test_more.OneTests.test_too_long_does_not_evaluate_repr": "pass",
+          "test_more.OneTests.test_too_short_new": "pass",
+          "test_more.OnlyTests.test_custom_exception": "pass",
+          "test_more.OnlyTests.test_custom_value": "pass",
+          "test_more.OnlyTests.test_default_exception_message": "pass",
+          "test_more.OnlyTests.test_defaults": "pass",
+          "test_more.OnlyTests.test_falsy_custom_exception": "pass",
+          "test_more.OnlyTests.test_too_long_does_not_evaluate_repr": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 8,
+            "fail": 4
+          },
+          "gold": {
+            "pass": 12
+          }
+        },
+        "definition": "d3d208a560c12ceee5a0a997bfdf44b1dde652ee03449b6ccbe8e28bf0208238",
+        "baseline": "snapshot:6354b36c7389047ecd49acd6b5bc953fe1f7889a4f9fce271fbc5ae26697cbaa"
+      },
+      {
+        "taskId": "mi-falsey-key",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.AllUniqueTests.test_basic": "pass",
+          "test_more.AllUniqueTests.test_falsey_key_is_honoured": "pass",
+          "test_more.AllUniqueTests.test_infinite": "pass",
+          "test_more.AllUniqueTests.test_key": "pass",
+          "test_more.AllUniqueTests.test_non_hashable": "pass",
+          "test_more.AllUniqueTests.test_partially_hashable": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 5,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 6
+          }
+        },
+        "definition": "2c82f7f44bdaa6b69b0b17f3e667b271ae5993627f255369e634e50dd634ce41",
+        "baseline": "snapshot:4b31fe723530bfa96d4c8c08dc10b8d23e816137fd5bbedf6393eb50a6c72a92"
+      },
+      {
+        "taskId": "mi-falsey-validator",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.BucketTests.test_basic": "pass",
+          "test_more.BucketTests.test_falsey_validator_is_honoured": "pass",
+          "test_more.BucketTests.test_getitem_miss_does_not_add_key": "pass",
+          "test_more.BucketTests.test_in": "pass",
+          "test_more.BucketTests.test_in_does_not_add_key": "pass",
+          "test_more.BucketTests.test_in_does_not_add_key_with_validator": "pass",
+          "test_more.BucketTests.test_keys_are_only_those_seen": "pass",
+          "test_more.BucketTests.test_list": "pass",
+          "test_more.BucketTests.test_list_validator": "pass",
+          "test_more.BucketTests.test_validator": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 9,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 10
+          }
+        },
+        "definition": "414afa2e004f9d41b421ac89d0ce05630c6068e22cbb9d1c9ade012148a5ecbd",
+        "baseline": "snapshot:92485c550c1dd8d0fc48a051d9c533342d094a9acb8ea9f0ae82deb1b011e4ee"
+      },
+      {
+        "taskId": "mi-large-range",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.NumericRangeTests.test_arg_count": "pass",
+          "test_more.NumericRangeTests.test_bad_key": "pass",
+          "test_more.NumericRangeTests.test_basic": "pass",
+          "test_more.NumericRangeTests.test_bool": "pass",
+          "test_more.NumericRangeTests.test_contains": "pass",
+          "test_more.NumericRangeTests.test_contains_items_with_inexact_step": "pass",
+          "test_more.NumericRangeTests.test_contains_non_items_with_inexact_step": "pass",
+          "test_more.NumericRangeTests.test_count": "pass",
+          "test_more.NumericRangeTests.test_empty_reversed": "pass",
+          "test_more.NumericRangeTests.test_eq": "pass",
+          "test_more.NumericRangeTests.test_eq_above_maxsize": "pass",
+          "test_more.NumericRangeTests.test_get_item_by_index": "pass",
+          "test_more.NumericRangeTests.test_get_item_by_slice": "pass",
+          "test_more.NumericRangeTests.test_hash_above_maxsize": "pass",
+          "test_more.NumericRangeTests.test_index": "pass",
+          "test_more.NumericRangeTests.test_iter_twice": "pass",
+          "test_more.NumericRangeTests.test_len": "pass",
+          "test_more.NumericRangeTests.test_len_matches_iteration": "pass",
+          "test_more.NumericRangeTests.test_parent_classes": "pass",
+          "test_more.NumericRangeTests.test_pickle": "pass",
+          "test_more.NumericRangeTests.test_repr": "pass",
+          "test_more.NumericRangeTests.test_reversed": "pass",
+          "test_more.NumericRangeTests.test_reversed_datetime_limits": "pass",
+          "test_more.NumericRangeTests.test_reversed_preserves_float_values": "pass",
+          "test_more.NumericRangeTests.test_zero_step": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 23,
+            "fail": 2
+          },
+          "gold": {
+            "pass": 25
+          }
+        },
+        "definition": "b321db48921a9bcbce90819810d841ba72a4bac6146dca822f65f23277023ae0",
+        "baseline": "snapshot:7fe4bb9ffaefd49d699b51000b95e78e58b4b0f929f251edc8d185c29af390f7"
+      },
+      {
+        "taskId": "mi-negative-sliced",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.SlicedTests.test_even": "pass",
+          "test_more.SlicedTests.test_negative": "pass",
+          "test_more.SlicedTests.test_not_sliceable": "pass",
+          "test_more.SlicedTests.test_numpy_like_array": "pass",
+          "test_more.SlicedTests.test_odd": "pass",
+          "test_more.SlicedTests.test_odd_and_strict": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 5,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 6
+          }
+        },
+        "definition": "d0c82112eafe8fb720f7300b6e109022029c14ba22936bd9cb905ab9c7b16e1d",
+        "baseline": "snapshot:9bab82e432821ec1557bd7b5be7dff5909800e213b5bd0216342ebbd64d84db1"
+      },
+      {
+        "taskId": "mi-replace-empty",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.ReplaceTests.test_basic": "pass",
+          "test_more.ReplaceTests.test_count": "pass",
+          "test_more.ReplaceTests.test_empty_iterable_window_size": "pass",
+          "test_more.ReplaceTests.test_empty_iterable_window_size_match": "pass",
+          "test_more.ReplaceTests.test_iterable_substitutes": "pass",
+          "test_more.ReplaceTests.test_window_size": "pass",
+          "test_more.ReplaceTests.test_window_size_count": "pass",
+          "test_more.ReplaceTests.test_window_size_end": "pass",
+          "test_more.ReplaceTests.test_window_size_large": "pass",
+          "test_more.ReplaceTests.test_window_size_zero": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 8,
+            "fail": 2
+          },
+          "gold": {
+            "pass": 10
+          }
+        },
+        "definition": "fd2762225f2f0a197a18641263a42647b9dafea41f5feee92baf81624874e589",
+        "baseline": "snapshot:8136a751e7048cd515128949b3748ae3b47780fd8d8ace2fe21ba194fd6d9c48"
+      },
+      {
+        "taskId": "mi-seek-past-end",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.SeekableTest.test_elements": "pass",
+          "test_more.SeekableTest.test_exhaustion_reset": "pass",
+          "test_more.SeekableTest.test_forward": "pass",
+          "test_more.SeekableTest.test_getitem": "pass",
+          "test_more.SeekableTest.test_getitem_maxlen": "pass",
+          "test_more.SeekableTest.test_maxlen": "pass",
+          "test_more.SeekableTest.test_maxlen_zero": "pass",
+          "test_more.SeekableTest.test_maxlen_zero_bool_does_not_drop_items": "pass",
+          "test_more.SeekableTest.test_maxlen_zero_peek_does_not_drop_items": "pass",
+          "test_more.SeekableTest.test_partial_reset": "pass",
+          "test_more.SeekableTest.test_passthrough": "pass",
+          "test_more.SeekableTest.test_past_end": "pass",
+          "test_more.SeekableTest.test_peek_default": "pass",
+          "test_more.SeekableTest.test_relative_seek": "pass",
+          "test_more.SeekableTest.test_relative_seek_past_end": "pass",
+          "test_more.SeekableTest.test_repeated_zero_cache_peek_has_bounded_memory": "pass",
+          "test_more.SeekableTest.test_simple_peeking": "pass",
+          "test_more.SeekableTest.test_truthiness": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 17,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 18
+          }
+        },
+        "definition": "f7bfcb83fa3751ce873c34a22dd158b8b15b6858ee28bc0b9753a36786c550f9",
+        "baseline": "snapshot:3218fb4aab32f482f787d15cca92eea4ec887aa23a97b847a326568e39db42c9"
+      },
+      {
+        "taskId": "mi-zero-cache-peek",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; local; task runtime: Python 3.14.4",
+        "tests": {
+          "test_more.SeekableTest.test_elements": "pass",
+          "test_more.SeekableTest.test_exhaustion_reset": "pass",
+          "test_more.SeekableTest.test_forward": "pass",
+          "test_more.SeekableTest.test_getitem": "pass",
+          "test_more.SeekableTest.test_getitem_maxlen": "pass",
+          "test_more.SeekableTest.test_maxlen": "pass",
+          "test_more.SeekableTest.test_maxlen_zero": "pass",
+          "test_more.SeekableTest.test_maxlen_zero_bool_does_not_drop_items": "pass",
+          "test_more.SeekableTest.test_maxlen_zero_peek_does_not_drop_items": "pass",
+          "test_more.SeekableTest.test_partial_reset": "pass",
+          "test_more.SeekableTest.test_passthrough": "pass",
+          "test_more.SeekableTest.test_past_end": "pass",
+          "test_more.SeekableTest.test_peek_default": "pass",
+          "test_more.SeekableTest.test_relative_seek": "pass",
+          "test_more.SeekableTest.test_simple_peeking": "pass",
+          "test_more.SeekableTest.test_truthiness": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 14,
+            "fail": 2
+          },
+          "gold": {
+            "pass": 16
+          }
+        },
+        "definition": "31253d7e56658d16bf26805c80822ad7bd65456a15976b1f10a3a7495bca4a16",
+        "baseline": "snapshot:b6fe4d0231a388bef21bd53703878046f5a675ef5b46e5a9a1b2b6c3c9227156"
+      }
+    ]
+  },
+  "docker": {
+    "command": "node scripts/check-pilot-contract.mjs --docker",
+    "exitCode": 0,
+    "results": [
+      {
+        "taskId": "mi-empty-interleave",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.InterleaveEvenlyTests.test_argument_mismatch_raises": "pass",
+          "test_more.InterleaveEvenlyTests.test_degenerate_empty": "pass",
+          "test_more.InterleaveEvenlyTests.test_degenerate_one": "pass",
+          "test_more.InterleaveEvenlyTests.test_equal_lengths": "pass",
+          "test_more.InterleaveEvenlyTests.test_manual_lengths": "pass",
+          "test_more.InterleaveEvenlyTests.test_many_iters": "pass",
+          "test_more.InterleaveEvenlyTests.test_no_iterables": "pass",
+          "test_more.InterleaveEvenlyTests.test_no_length_raises": "pass",
+          "test_more.InterleaveEvenlyTests.test_not_proportional": "pass",
+          "test_more.InterleaveEvenlyTests.test_proportional": "pass",
+          "test_more.InterleaveEvenlyTests.test_three_iters": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 10,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 11
+          }
+        },
+        "definition": "93ccd3f4cfa3e0a4637353e79525ba263d4746cfc747af79fc51096feeb47105",
+        "baseline": "snapshot:90558818d4a634c6785e73d5ab04f5ea67dca0e045daa765d1ea4a3f94166d7f"
+      },
+      {
+        "taskId": "mi-empty-split",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.SplitAfterTest.test_empty_collection": "pass",
+          "test_more.SplitAfterTest.test_ends_with_sep": "pass",
+          "test_more.SplitAfterTest.test_max_split": "pass",
+          "test_more.SplitAfterTest.test_no_sep": "pass",
+          "test_more.SplitAfterTest.test_starts_with_sep": "pass",
+          "test_more.SplitBeforeTest.test_empty_collection": "pass",
+          "test_more.SplitBeforeTest.test_ends_with_sep": "pass",
+          "test_more.SplitBeforeTest.test_max_split": "pass",
+          "test_more.SplitBeforeTest.test_no_sep": "pass",
+          "test_more.SplitBeforeTest.test_starts_with_sep": "pass",
+          "test_more.SplitWhenTests.test_after_emulation_ends_with_sep": "pass",
+          "test_more.SplitWhenTests.test_after_emulation_no_sep": "pass",
+          "test_more.SplitWhenTests.test_after_emulation_starts_with_sep": "pass",
+          "test_more.SplitWhenTests.test_before_emulation_ends_with_sep": "pass",
+          "test_more.SplitWhenTests.test_before_emulation_no_sep": "pass",
+          "test_more.SplitWhenTests.test_before_emulation_starts_with_sep": "pass",
+          "test_more.SplitWhenTests.test_empty_iterable": "pass",
+          "test_more.SplitWhenTests.test_max_split": "pass",
+          "test_more.SplitWhenTests.test_one_element": "pass",
+          "test_more.SplitWhenTests.test_one_element_is_first_item": "pass",
+          "test_more.SplitWhenTests.test_one_element_is_second_item": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "fail": 3,
+            "pass": 18
+          },
+          "gold": {
+            "pass": 21
+          }
+        },
+        "definition": "364ef9aa61ec65bc3ce260a42e21f0f0653cf7cabe138e5c5017f0d091015c5a",
+        "baseline": "snapshot:f22fa170782c9fe14299a6c4e6dc58f5cf8601b206286a55d0f107ab70a66b8a"
+      },
+      {
+        "taskId": "mi-falsey-exception",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.OneTests.test_basic": "pass",
+          "test_more.OneTests.test_falsy_custom_exception": "pass",
+          "test_more.OneTests.test_too_long": "pass",
+          "test_more.OneTests.test_too_long_default_message": "pass",
+          "test_more.OneTests.test_too_long_does_not_evaluate_repr": "pass",
+          "test_more.OneTests.test_too_short_new": "pass",
+          "test_more.OnlyTests.test_custom_exception": "pass",
+          "test_more.OnlyTests.test_custom_value": "pass",
+          "test_more.OnlyTests.test_default_exception_message": "pass",
+          "test_more.OnlyTests.test_defaults": "pass",
+          "test_more.OnlyTests.test_falsy_custom_exception": "pass",
+          "test_more.OnlyTests.test_too_long_does_not_evaluate_repr": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 8,
+            "fail": 4
+          },
+          "gold": {
+            "pass": 12
+          }
+        },
+        "definition": "d3d208a560c12ceee5a0a997bfdf44b1dde652ee03449b6ccbe8e28bf0208238",
+        "baseline": "snapshot:6354b36c7389047ecd49acd6b5bc953fe1f7889a4f9fce271fbc5ae26697cbaa"
+      },
+      {
+        "taskId": "mi-falsey-key",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.AllUniqueTests.test_basic": "pass",
+          "test_more.AllUniqueTests.test_falsey_key_is_honoured": "pass",
+          "test_more.AllUniqueTests.test_infinite": "pass",
+          "test_more.AllUniqueTests.test_key": "pass",
+          "test_more.AllUniqueTests.test_non_hashable": "pass",
+          "test_more.AllUniqueTests.test_partially_hashable": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 5,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 6
+          }
+        },
+        "definition": "2c82f7f44bdaa6b69b0b17f3e667b271ae5993627f255369e634e50dd634ce41",
+        "baseline": "snapshot:4b31fe723530bfa96d4c8c08dc10b8d23e816137fd5bbedf6393eb50a6c72a92"
+      },
+      {
+        "taskId": "mi-falsey-validator",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.BucketTests.test_basic": "pass",
+          "test_more.BucketTests.test_falsey_validator_is_honoured": "pass",
+          "test_more.BucketTests.test_getitem_miss_does_not_add_key": "pass",
+          "test_more.BucketTests.test_in": "pass",
+          "test_more.BucketTests.test_in_does_not_add_key": "pass",
+          "test_more.BucketTests.test_in_does_not_add_key_with_validator": "pass",
+          "test_more.BucketTests.test_keys_are_only_those_seen": "pass",
+          "test_more.BucketTests.test_list": "pass",
+          "test_more.BucketTests.test_list_validator": "pass",
+          "test_more.BucketTests.test_validator": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 9,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 10
+          }
+        },
+        "definition": "414afa2e004f9d41b421ac89d0ce05630c6068e22cbb9d1c9ade012148a5ecbd",
+        "baseline": "snapshot:92485c550c1dd8d0fc48a051d9c533342d094a9acb8ea9f0ae82deb1b011e4ee"
+      },
+      {
+        "taskId": "mi-large-range",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.NumericRangeTests.test_arg_count": "pass",
+          "test_more.NumericRangeTests.test_bad_key": "pass",
+          "test_more.NumericRangeTests.test_basic": "pass",
+          "test_more.NumericRangeTests.test_bool": "pass",
+          "test_more.NumericRangeTests.test_contains": "pass",
+          "test_more.NumericRangeTests.test_contains_items_with_inexact_step": "pass",
+          "test_more.NumericRangeTests.test_contains_non_items_with_inexact_step": "pass",
+          "test_more.NumericRangeTests.test_count": "pass",
+          "test_more.NumericRangeTests.test_empty_reversed": "pass",
+          "test_more.NumericRangeTests.test_eq": "pass",
+          "test_more.NumericRangeTests.test_eq_above_maxsize": "pass",
+          "test_more.NumericRangeTests.test_get_item_by_index": "pass",
+          "test_more.NumericRangeTests.test_get_item_by_slice": "pass",
+          "test_more.NumericRangeTests.test_hash_above_maxsize": "pass",
+          "test_more.NumericRangeTests.test_index": "pass",
+          "test_more.NumericRangeTests.test_iter_twice": "pass",
+          "test_more.NumericRangeTests.test_len": "pass",
+          "test_more.NumericRangeTests.test_len_matches_iteration": "pass",
+          "test_more.NumericRangeTests.test_parent_classes": "pass",
+          "test_more.NumericRangeTests.test_pickle": "pass",
+          "test_more.NumericRangeTests.test_repr": "pass",
+          "test_more.NumericRangeTests.test_reversed": "pass",
+          "test_more.NumericRangeTests.test_reversed_datetime_limits": "pass",
+          "test_more.NumericRangeTests.test_reversed_preserves_float_values": "pass",
+          "test_more.NumericRangeTests.test_zero_step": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 23,
+            "fail": 2
+          },
+          "gold": {
+            "pass": 25
+          }
+        },
+        "definition": "b321db48921a9bcbce90819810d841ba72a4bac6146dca822f65f23277023ae0",
+        "baseline": "snapshot:7fe4bb9ffaefd49d699b51000b95e78e58b4b0f929f251edc8d185c29af390f7"
+      },
+      {
+        "taskId": "mi-negative-sliced",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.SlicedTests.test_even": "pass",
+          "test_more.SlicedTests.test_negative": "pass",
+          "test_more.SlicedTests.test_not_sliceable": "pass",
+          "test_more.SlicedTests.test_numpy_like_array": "pass",
+          "test_more.SlicedTests.test_odd": "pass",
+          "test_more.SlicedTests.test_odd_and_strict": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 5,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 6
+          }
+        },
+        "definition": "d0c82112eafe8fb720f7300b6e109022029c14ba22936bd9cb905ab9c7b16e1d",
+        "baseline": "snapshot:9bab82e432821ec1557bd7b5be7dff5909800e213b5bd0216342ebbd64d84db1"
+      },
+      {
+        "taskId": "mi-replace-empty",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.ReplaceTests.test_basic": "pass",
+          "test_more.ReplaceTests.test_count": "pass",
+          "test_more.ReplaceTests.test_empty_iterable_window_size": "pass",
+          "test_more.ReplaceTests.test_empty_iterable_window_size_match": "pass",
+          "test_more.ReplaceTests.test_iterable_substitutes": "pass",
+          "test_more.ReplaceTests.test_window_size": "pass",
+          "test_more.ReplaceTests.test_window_size_count": "pass",
+          "test_more.ReplaceTests.test_window_size_end": "pass",
+          "test_more.ReplaceTests.test_window_size_large": "pass",
+          "test_more.ReplaceTests.test_window_size_zero": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 8,
+            "fail": 2
+          },
+          "gold": {
+            "pass": 10
+          }
+        },
+        "definition": "fd2762225f2f0a197a18641263a42647b9dafea41f5feee92baf81624874e589",
+        "baseline": "snapshot:8136a751e7048cd515128949b3748ae3b47780fd8d8ace2fe21ba194fd6d9c48"
+      },
+      {
+        "taskId": "mi-seek-past-end",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.SeekableTest.test_elements": "pass",
+          "test_more.SeekableTest.test_exhaustion_reset": "pass",
+          "test_more.SeekableTest.test_forward": "pass",
+          "test_more.SeekableTest.test_getitem": "pass",
+          "test_more.SeekableTest.test_getitem_maxlen": "pass",
+          "test_more.SeekableTest.test_maxlen": "pass",
+          "test_more.SeekableTest.test_maxlen_zero": "pass",
+          "test_more.SeekableTest.test_maxlen_zero_bool_does_not_drop_items": "pass",
+          "test_more.SeekableTest.test_maxlen_zero_peek_does_not_drop_items": "pass",
+          "test_more.SeekableTest.test_partial_reset": "pass",
+          "test_more.SeekableTest.test_passthrough": "pass",
+          "test_more.SeekableTest.test_past_end": "pass",
+          "test_more.SeekableTest.test_peek_default": "pass",
+          "test_more.SeekableTest.test_relative_seek": "pass",
+          "test_more.SeekableTest.test_relative_seek_past_end": "pass",
+          "test_more.SeekableTest.test_repeated_zero_cache_peek_has_bounded_memory": "pass",
+          "test_more.SeekableTest.test_simple_peeking": "pass",
+          "test_more.SeekableTest.test_truthiness": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 17,
+            "fail": 1
+          },
+          "gold": {
+            "pass": 18
+          }
+        },
+        "definition": "f7bfcb83fa3751ce873c34a22dd158b8b15b6858ee28bc0b9753a36786c550f9",
+        "baseline": "snapshot:3218fb4aab32f482f787d15cca92eea4ec887aa23a97b847a326568e39db42c9"
+      },
+      {
+        "taskId": "mi-zero-cache-peek",
+        "verdict": "PASS",
+        "message": "Baseline and gold contract verified",
+        "runtime": "node 22.22.3; linux/x64; docker; task runtime: Python 3.12.16; image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "tests": {
+          "test_more.SeekableTest.test_elements": "pass",
+          "test_more.SeekableTest.test_exhaustion_reset": "pass",
+          "test_more.SeekableTest.test_forward": "pass",
+          "test_more.SeekableTest.test_getitem": "pass",
+          "test_more.SeekableTest.test_getitem_maxlen": "pass",
+          "test_more.SeekableTest.test_maxlen": "pass",
+          "test_more.SeekableTest.test_maxlen_zero": "pass",
+          "test_more.SeekableTest.test_maxlen_zero_bool_does_not_drop_items": "pass",
+          "test_more.SeekableTest.test_maxlen_zero_peek_does_not_drop_items": "pass",
+          "test_more.SeekableTest.test_partial_reset": "pass",
+          "test_more.SeekableTest.test_passthrough": "pass",
+          "test_more.SeekableTest.test_past_end": "pass",
+          "test_more.SeekableTest.test_peek_default": "pass",
+          "test_more.SeekableTest.test_relative_seek": "pass",
+          "test_more.SeekableTest.test_simple_peeking": "pass",
+          "test_more.SeekableTest.test_truthiness": "pass"
+        },
+        "phaseCounts": {
+          "baseline": {
+            "pass": 14,
+            "fail": 2
+          },
+          "gold": {
+            "pass": 16
+          }
+        },
+        "definition": "31253d7e56658d16bf26805c80822ad7bd65456a15976b1f10a3a7495bca4a16",
+        "baseline": "snapshot:b6fe4d0231a388bef21bd53703878046f5a675ef5b46e5a9a1b2b6c3c9227156"
+      }
+    ]
+  },
+  "authoredTasks": [
+    {
+      "taskId": "mi-empty-interleave",
+      "testAuthoringPatchSha256": "6ad53aa1e2c33cdb3d90f19b0174473aa03fa8c187d86b32d35e3c4c3c851423",
+      "testSha256": "f9d37d0c21372ec131b8a970270e29c2cbbb8d708c50352e2dd405ca0d0ea413",
+      "harnessSha256": "600afaf869a7ff0997dfcd5731b77636183316c0a44de6da6a0fa36f82d17e33",
+      "taskYamlSha256": "5f51e5421ae7cba8c6fcd9b41f715bb0d4fa50a7be0c233c5a9b3919922134cd",
+      "sourceProvenanceSha256": "4de7b5b05ac92b94ba5fe30a05d426aee0b0a63924ae9a9c688a34e165019ede"
+    },
+    {
+      "taskId": "mi-falsey-exception",
+      "testAuthoringPatchSha256": "c4745235f63d07264018386e75eaec2f8ba9d1da66c254eb34dc68ae16dd4e73",
+      "testSha256": "b282a3f84f0f9e5ca088b2a94e85317ecab94c00a4ca4e291326fb4c60ea821b",
+      "harnessSha256": "3e13689676bf78ebf6f8766e292b074729b1da2417752005ffa93251818e16ec",
+      "taskYamlSha256": "3d8388a381dd163fbe56b292cadc7de848220b5fa202366ae40df0d9f30e7876",
+      "sourceProvenanceSha256": "ca40167de19996c9667ee581c19fd89291d22267306e7ff7c8d8fec12c3a9a6d"
+    },
+    {
+      "taskId": "mi-large-range",
+      "testAuthoringPatchSha256": "339bb68c35c461e9e52ce8a14491acb7bab362604d7816ff95e19dfa8915550d",
+      "testSha256": "692981cf275b1d59b3b14c72cac8e13f93aa500a8d2a715b332940b2ad16da99",
+      "harnessSha256": "11295267550b76ac3fc170238e1d69fdfca17ef83002c80d6079f5c80efaa4d2",
+      "taskYamlSha256": "d7d2e623ebd56d9557c4a099850fb49b1530fed8c4de25201eaad4b0cba0d339",
+      "sourceProvenanceSha256": "33637db553b8070a659a4534e75745a64800e9b84f3d80229e3ba1df12bf9f2d"
+    }
+  ],
+  "reconstruction": {
+    "command": "node scripts/build-real-pilot.mjs /tmp/spec2eval-corpus-upstream /tmp/spec2eval-corpus-rebuilt",
+    "exitCode": 0,
+    "tasks": 10,
+    "verified": "All fixture, verification, reference and authoring patch bytes plus grading contracts match the checked-in packs. Provenance JSON key order need not match."
+  }
+}

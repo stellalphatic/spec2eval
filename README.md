@@ -8,7 +8,7 @@
 
 Build a benchmark from your own engineering failures. Prove that each bug test fails on the baseline and passes with the reference fix. Then give an agent the baseline, withhold the reference fix and hidden tests, and grade its changes in a fresh workspace.
 
-The **v0.4.0 pilot** added a $0 local-model pilot, GitHub-hosted worker orchestration with gVisor, a merged-PR draft workflow, and stricter run/budget integrity checks. Ten attributed bugfix tasks include baseline/reference-fix evidence. The [completed real-model pilot](docs/reviews/real-pilot-v0.4.md) records 0/10 solved for each small-model configuration, with no runner errors; this is a negative configuration result, not a broad model ranking. See [zero-cost operation](docs/zero-cost-pilot.md) and the [detailed review](docs/reviews/v0.4.md).
+The **v0.4.0 pilot** added a $0 local-model pilot, GitHub-hosted worker orchestration with gVisor, a merged-PR draft workflow, and stricter run/budget integrity checks. Ten attributed bugfix tasks include historical baseline/reference-fix evidence. The post-0.5 audit first rejected three tasks; explicit test authoring now restores ten passing baseline/reference contracts: see [current corpus evidence](docs/pilot.md). The [completed real-model pilot](docs/reviews/real-pilot-v0.4.md) records 0/10 solved for each small-model configuration, with no runner errors; this is a negative configuration result, not a broad model ranking. See [zero-cost operation](docs/zero-cost-pilot.md) and the [detailed review](docs/reviews/v0.4.md).
 
 Existing task/result formats remain readable. Imports still require review; a recording or PR alone cannot establish a trustworthy benchmark. See the [threat model](SECURITY.md).
 
@@ -81,11 +81,11 @@ node dist/cli.js report results.json --format html --out results.html
 
 The `--cmd` process runs with the task workspace as its working directory. Read `TASK.md` for the problem. A no-op (`--cmd true`) fails. This demo is a known fixture fix, not an AI performance claim. Host credential environment variables are not inherited by subprocesses. Local commands can use explicitly configured tools; offline Docker mode cannot call cloud agent APIs.
 
-## Run measurements (source, after 0.4.0)
+## Run measurements (published 0.5.0)
 
-New source runs include optional controller measurements: selected local/Docker/gVisor driver, setup/agent/grade command timings, bounded output byte counts and available per-container exit/OOM state. `run --out results.json` also writes `results.json.trace.jsonl`; experiments write `results.json.trace.jsonl` in the run directory. Traces contain bounded, redacted metadata, not command output, hidden test bodies, gold patches or private tapes. Old results remain readable; unavailable measurements display as unknown. See the [result contract, migration notes and trace limits](docs/measurements.md).
+Published 0.5.0 runs include optional controller measurements: selected local/Docker/gVisor driver, setup/agent/grade command timings, bounded output byte counts and available per-container exit/OOM state. `run --out results.json` also writes `results.json.trace.jsonl`; experiments write `results.json.trace.jsonl` in the run directory. Traces contain bounded, redacted metadata, not command output, hidden test bodies, gold patches or private tapes. Old results remain readable; unavailable measurements display as unknown. See the [result contract, migration notes and trace limits](docs/measurements.md).
 
-Measurements do not change verdicts or make tests unforgeable. Local mode remains **not a sandbox**; Docker/gVisor remain the isolation path. Comparisons warn when drivers or concurrency differ. Peak memory is not collected, and costs remain agent-reported.
+Measurements do not change verdicts or make tests unforgeable. Local mode remains **not a sandbox**; Docker/gVisor remain the isolation path. Comparisons warn when drivers or concurrency differ. Opt-in `--measure-memory` collects scoped Linux individual-process RSS; aggregate container peak remains unknown. Costs remain agent-reported.
 
 ## Commands
 
@@ -93,6 +93,7 @@ Measurements do not change verdicts or make tests unforgeable. Local mode remain
 spec2eval init [dir]
 spec2eval from-tape failure.tape.jsonl --out tasks/new-failure
 spec2eval from-git /path/to/repo --commit FIX_SHA --out tasks/new-fix
+spec2eval from-pr https://github.com/OWNER/REPO/pull/NUMBER --repo /path/to/checkout --out tasks/new-pr
 spec2eval check tasks/new-fix
 spec2eval discover-tests tasks/new-fix --out discovery.json
 spec2eval seal tasks/new-fix
@@ -105,9 +106,13 @@ spec2eval doctor --agent NAME [--smoke]
 spec2eval experiment tasks --agent NAME --attempts 3 --out runs/before
 spec2eval resume runs/before [--recover-lock]
 spec2eval compare runs/before runs/after --max-regressions 0
+spec2eval stats runs/before [--iid --k 1,3]
+spec2eval assess results.json --policy limits.json --out assessment.json
+spec2eval merge-runs runs/shard-1 runs/shard-2 --out runs/combined
+spec2eval export-dataset tasks --view agent --license MIT --source-url SOURCE_URL --out tasks.jsonl
 ```
 
-Every command supports `--json`, including parse errors. `run` and `validate` support `--out`, `--timeout <milliseconds>` and `--concurrency 1..64`. Any non-PASS result exits 1. `seal` is an explicit author operation that accepts reviewed file changes; evaluation never repairs or silently replaces manifests.
+Every command supports `--json`, including parse errors. `run` and `validate` support `--out`, `--timeout <milliseconds>` and `--concurrency 1..64`. `run`/`validate` also support `--offline-only`, `--measure-memory` and `--sandbox-runtime runc|runsc`; experiments support those 0.5 flags too. Any non-PASS result exits 1. `seal` is an explicit author operation that accepts reviewed file changes; evaluation never repairs or silently replaces manifests.
 
 ## From recorded failure to benchmark
 
@@ -124,13 +129,13 @@ flowchart LR
   I --> J[JSON verdict and report]
 ```
 
-The AgentTape bridge uses the published `@agent-tape/core@0.1.1` parser. It accepts that package's sealed v1 wire format, not arbitrary trace JSONL. Basic 0.2.0 tapes import, but its extended metadata, chained and sidecar forms are not supported by this bridge. See the [suite pipeline and tested compatibility boundary](docs/suite.md) and [task authoring](docs/task-authoring.md) to complete drafts.
+The AgentTape bridge uses the published `@agent-tape/core@0.1.1` parser. It accepts that package's sealed v1 wire format, not arbitrary trace JSONL. The audited 0.3.0 basic failure form imports only as a draft. `agentName`, chain, sidecar, structuralVersion 2, scrubbed, incomplete and zstd forms fail closed; no metadata stripping or automatic format conversion occurs. See the [suite pipeline and tested compatibility boundary](docs/suite.md) and [task authoring](docs/task-authoring.md) to complete drafts.
 
 `from-git` accepts single-parent fixes with distinct implementation and test paths. It exports a self-contained parent snapshot, withholds the new tests as `verify/tests.patch`, and stores implementation changes in `solution/gold.patch`. Rename detection is disabled; binary blobs, symlinks, submodules and secret-like content fail closed. Test path detection is conservative; unusual layouts require manual authoring.
 
 ## Compared with SWE-bench
 
-| Dimension | SWE-bench / Verified | Spec2Eval v0.4 |
+| Dimension | SWE-bench / Verified | Spec2Eval v0.5 |
 | --- | --- | --- |
 | Primary input | Curated repository issues and fixes | Your git fixes and AgentTape failures |
 | Dataset lifecycle | Published evaluation datasets | Continuously authored task packs |
@@ -156,7 +161,13 @@ Each task includes bug tests and passing regression tests. Runtime images are pi
 node dist/cli.js validate examples/tasks --docker --concurrency 2
 ```
 
+Ordinary `--docker` may ask the daemon to pull a missing image; the container itself has no network. Use `--offline-only` to forbid pulls (`--pull never`). New source results record `measurements.imagePullAllowed` (null for local).
+
 Docker needs a running Linux daemon and a non-root host user with Docker access. The driver uses no network, read-only rootfs, non-root identity, 512 MiB memory, one CPU, 128 PIDs and separate short-lived containers. Preinstall dependencies in an image; setup commands cannot download packages in offline Docker mode.
+
+## Post-0.5 audit changes (source only)
+
+The published 0.5.0 tarball is unchanged. This branch corrects Python unittest error grading and offers `run`/`validate --external-oracle` for the four Node starters; see [oracle scope and usage](docs/oracle.md). Default grading remains unchanged. The harness-only audit produced **7 PASS / 3 ERROR**. Subsequent explicit test authoring produces **10 PASS** locally and in Docker; CI checks the authored contracts and mutation regressions. These are task-validation results, not agent scores or independent human review. The historical 0/10 model result is unchanged and cannot establish validity of the corrected corpus. WSL 2 remains unverified.
 
 ## Development
 

@@ -1,17 +1,17 @@
 # Offline operation and run performance policies
 
-These additions ship in 0.5.0; immutable npm 0.4.0 does not include them. For the source commands below, build the checkout first (`npm ci && npm run build`). They preserve functional grading. Limits describe the evaluation run, including its environment and controller overhead; they do not benchmark the candidate's algorithm independently.
+These additions ship in 0.5.0; immutable npm 0.4.0 does not include them. Install with `npm install -g spec2eval@0.5.0`. Development checkouts can instead use `npm ci && npm run build` and `spec2eval`. They preserve functional grading. Limits describe the evaluation run, including its environment and controller overhead; they do not benchmark the candidate's algorithm independently.
 
 ## Enforce a zero-dollar provider boundary
 
 Preload reviewed images and model weights before starting. A task must use a local fixture rather than a repository URL. Offline execution requires Docker, passes `--network none --pull never`, exposes no Docker socket, and rejects credential environment forwarding. Existing non-root, read-only root, resource limits and separate agent/grader containers remain intact.
 
 ```sh
-node dist/cli.js experiment examples/tasks --agent demo-fixer \
+spec2eval experiment examples/tasks --agent demo-fixer \
   --profiles examples/agents/profiles.yaml --docker --offline-only \
   --out runs/offline --json
 # Equivalent budget policy: --docker --max-run-cost-usd 0
-node dist/cli.js run examples/tasks/pagination-cursor --docker --offline-only \
+spec2eval run examples/tasks/pagination-cursor --docker --offline-only \
   --cmd true --out unchanged.json --json
 # The unchanged candidate fails (exit 1); it cannot call a paid API.
 ```
@@ -43,7 +43,7 @@ Save a JSON policy outside the sealed task pack:
 ```
 
 ```sh
-node dist/cli.js assess results.json --policy limits.json --out assessment.json --json
+spec2eval assess results.json --policy limits.json --out assessment.json --json
 # A completed experiment directory also works instead of results.json.
 ```
 
@@ -54,7 +54,7 @@ A measured value equal to its maximum passes. Missing evidence yields UNKNOWN an
 ## Offline dashboard
 
 ```sh
-node dist/cli.js report results.json --format html --out dashboard.html
+spec2eval report results.json --format html --out dashboard.html
 ```
 
 Open the file locally. Filter by task ID, verdict or sandbox; sort by duration. Summary counts and p50/p95 always use **all attempts**, even when the table is filtered. Unknown drivers/metrics stay visible. Every row includes phase/resource evidence; attempt details remain available below. Without JavaScript all rows remain readable.

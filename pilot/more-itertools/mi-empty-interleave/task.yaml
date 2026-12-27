@@ -51,8 +51,9 @@ integrity:
     fixture/more_itertools/more.py: 95e9af91c2d706004b7a1189607e708badf702018a1386ebfc1811131ec28d18
     fixture/more_itertools/recipes.py: e32043683f5f718de35ee4c27293f2c32f9ca6666437fe5659e68258490efb54
     problem.md: b2960389940cb25619ae7da6542ca3f90269aa65708e7e2656847888c686521b
-    provenance/source.json: f314adc82a773b6ada3ecd80e197573a95fdde13777159c852fd1d55b590dfe5
+    provenance/source.json: 4de7b5b05ac92b94ba5fe30a05d426aee0b0a63924ae9a9c688a34e165019ede
+    provenance/test-authoring.patch: 6ad53aa1e2c33cdb3d90f19b0174473aa03fa8c187d86b32d35e3c4c3c851423
     solution/gold.patch: 8a0e283e297dcbb1e300ec0a87008f771dcbf2194efaca5e746a3ac3f5007698
     verify/LICENSE: 09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46
-    verify/run.py: d4c8746cce1f01cbb6217a15715db9699eb3ffcb68dca7fec74d38b2a995ec10
-    verify/test_more.py: 104cfa27f49775dddb99475c6c2f472b99240179cc1a5e15f81397e815b265e0
+    verify/run.py: 600afaf869a7ff0997dfcd5731b77636183316c0a44de6da6a0fa36f82d17e33
+    verify/test_more.py: f9d37d0c21372ec131b8a970270e29c2cbbb8d708c50352e2dd405ca0d0ea413

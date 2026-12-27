@@ -1,3 +1,4 @@
+import { starterOracleCommand, starterOracleReport } from "./starter-oracle.js";
 import {
   mkdtemp,
   mkdir,
@@ -44,6 +45,7 @@ class EvaluationError extends Error {
 export interface RunOptions {
   offlineOnly?: boolean;
   measureMemory?: boolean;
+  externalOracle?: boolean;
   cmd?: string;
   docker?: boolean;
   timeoutMs?: number;
@@ -97,8 +99,20 @@ async function materialize(
   if (task.environment.fixturePath) {
     const source = inside(dir, task.environment.fixturePath);
     if (
-      `snapshot:${sha256(canonical(await manifest(source)))}` !==
-      task.environment.baseCommit
+      `snapshot:${sha256(
+        canonical(
+          Object.fromEntries(
+            Object.entries(task.integrity.files)
+              .filter(([path]) =>
+                path.startsWith(task.environment.fixturePath! + "/"),
+              )
+              .map(([path, digest]) => [
+                path.slice(task.environment.fixturePath!.length + 1),
+                digest,
+              ]),
+          ),
+        ),
+      )}` !== task.environment.baseCommit
     )
       throw new Error("Baseline snapshot mismatch");
     await copyTree(source, workspace);
@@ -309,6 +323,46 @@ async function grade(
   workspace: string,
   opts: RunOptions,
 ): Promise<Grade> {
+  if (opts.externalOracle) {
+    // The controller is the separate trusted process. Candidate code is never
+    // imported here; only bounded JSON observations cross this boundary.
+    // Mount only an empty protected directory: legacy assertion bodies are
+    // unnecessary for this protocol and must stay in the controller task pack.
+    const verify = join(workspace, "verify");
+    await mkdir(verify, { recursive: true });
+    await readonly(verify);
+    const result = await command(
+      starterOracleCommand(task),
+      workspace,
+      task,
+      opts,
+      verify,
+    );
+    health(result);
+    if (result.exitCode !== 0)
+      throw new Error("External oracle candidate process failed");
+    const report = starterOracleReport(task, result.stdout);
+    const privateDir = await mkdtemp(join(tmpdir(), "spec2eval-oracle-"));
+    try {
+      const path = join(privateDir, "report.json");
+      await writeFile(path, JSON.stringify(report), {
+        flag: "wx",
+        mode: 0o600,
+      });
+      const tests = parseResults("json", await readFile(path, "utf8"));
+      if (Object.values(tests).includes("error"))
+        throw new Error("Test infrastructure error");
+      return {
+        tests,
+        process: {
+          ...result,
+          exitCode: report.tests.every((t) => t.status === "pass") ? 0 : 1,
+        },
+      };
+    } finally {
+      await rm(privateDir, { recursive: true, force: true });
+    }
+  }
   await mkdir(join(workspace, "verify"), { recursive: true });
   await copyTree(join(dir, "verify"), join(workspace, "verify"));
   if (task.grading.testPatch)
@@ -401,6 +455,10 @@ export async function evaluate(
   opts = { ...opts };
   const measurements = newMeasurements(!!opts.docker, opts.sandboxRuntime);
   measurements.offlineOnly = !!opts.offlineOnly;
+  measurements.oracle = opts.externalOracle
+    ? "node-starter-external"
+    : "in-process";
+  measurements.imagePullAllowed = opts.docker ? !opts.offlineOnly : null;
   observations.set(opts, measurements);
   const start = performance.now(),
     root = await mkdtemp(join(tmpdir(), "spec2eval-"));
@@ -444,6 +502,7 @@ export async function evaluate(
         "Offline-only execution requires a local fixture; repository cloning is disabled",
       );
     result.taskId = task.metadata.id;
+    if (opts.externalOracle) starterOracleCommand(task);
     measurements.taskDefinition = task.integrity.definition;
     measurements.baseline = task.environment.baseCommit;
     measurements.image = opts.docker

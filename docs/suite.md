@@ -59,29 +59,28 @@ Use separate CI steps and run the report step even when the candidate step fails
 
 The candidate workspace receives baseline source and `TASK.md`; hidden tests, provenance and the gold patch stay withheld. Local mode is **not a sandbox** and cannot stop a malicious same-user process reading the original pack. For untrusted candidates, provision the offline [Docker/gVisor worker path](zero-cost-pilot.md), with the agent executable/dependencies already available in its image or declared inputs. Offline workers cannot call hosted model APIs. Separate verifier containers still do not make same-interpreter test results unforgeable; read [SECURITY.md](../SECURITY.md).
 
-## AgentTape 0.2.0 compatibility decision
+## AgentTape 0.3.0 compatibility decision
 
-The dependency stays **0.1.1** in this PR; evaluation/import semantics are unchanged. A synthetic probe using the actual 0.2.0 package verified four valid upstream tape forms:
+The dependency remains **@agent-tape/core@0.1.1**. The audit tested real 0.3.0 recordings against that importer:
 
-- Basic `record`/`writeTape` v1 tape: imported as a sealed **draft**, with snapshot and git context retained.
-- `agentName` header metadata: rejected by the 0.1.1 exact-field parser.
-- Chained tape (`chain: true`): rejected before task publication.
-- Sidecar tape (`deduplicate: true`): rejected before task publication.
+- Basic sealed v1 terminal failure: accepted as a **draft**, snapshot/git context retained and diagnostics redacted.
+- `agentName`, chain, sidecar, structuralVersion 2, scrubbed and incomplete tapes: rejected before destination publication.
+- A real zstd archive, created and restored successfully by 0.3.0: rejected by Spec2Eval before destination publication.
 
-A successful basic import is not proof of complete 0.2.0 compatibility. Changing the parser pin expands accepted formats and requires a separate review of size limits, metadata preservation, sidecar loading and existing rejection/redaction behavior. The current bridge reads a bounded single JSONL file and calls `parseTape`; a pin bump alone is not a sidecar importer. Do not strip metadata or reseal another format to bypass rejection. Keep the original recording and use the reviewed git-fix/manual authoring path when needed.
+The 0.3.0 `parseTape` accepts extra header forms and chain records; sidecars require its filesystem-aware `readTape`, and archives require decompression. A pin bump would broaden acceptance without dedicated import/provenance handling. Keep the original private recording unchanged; do not strip metadata or reseal it to bypass rejection. Scrubbed/incomplete evidence cannot become a ready task. Even basic imports always require independent authoring/review.
 
-Reproduce without changing the repository lockfile, from a built source checkout:
+Parser review: Spec2Eval reads one regular UTF-8 JSONL file, bounds total bytes to 64 MiB and records to 100,003, and now enforces the 4 MiB **byte** limit on complete as well as partial records before JSON parsing. The pinned upstream parser verifies record fields, sequence, hashes and terminal seal. No sidecar reads or archive expansion occur. Buffered parsing is bounded, not constant-memory streaming. Original recording bytes are not copied into the draft; redacted context is retained.
+
+Reproduce with Node 24 (zstd generation needs Node 22.15+ or 24), after building source:
 
 ```sh
-npm ci
-npm run build
 compat_dir=$(mktemp -d)
-npm install --prefix "$compat_dir" --ignore-scripts --no-audit --no-fund @agent-tape/core@0.2.0
+npm install --prefix "$compat_dir" --ignore-scripts --no-audit --no-fund @agent-tape/core@0.3.0
 node scripts/check-tape-compat.mjs "$compat_dir/node_modules/@agent-tape/core"
 rm -r "$compat_dir"
 ```
 
-The script checks upstream validity first, then asserts accepted-draft context or rejection with no task directory. It creates synthetic tapes temporarily and removes them. It does not test every 0.2.0 feature or change the parser dependency.
+The Node 24 quality CI job runs this check. It validates each synthetic original using upstream 0.3.0, checks draft or rejection semantics, verifies source bytes are unchanged, and tests the record-size rejection. It never converts a real recording to force an import.
 
 ## Relationship to SWE-bench
 

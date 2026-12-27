@@ -151,6 +151,8 @@ export const measurementsSchema = z
   .strictObject({
     sandbox: z.enum(["local", "docker-runc", "docker-runsc"]),
     offlineOnly: z.boolean().optional(),
+    imagePullAllowed: z.boolean().nullable().optional(),
+    oracle: z.enum(["in-process", "node-starter-external"]).optional(),
     phases: z.strictObject({
       setup: measuredNumber.nullable(),
       agent: measuredNumber.nullable(),

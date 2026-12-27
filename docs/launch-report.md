@@ -1,6 +1,8 @@
-# Spec2Eval launch report — 2026-12-25
+# Historical Spec2Eval launch report — 2026-12-25
 
-Implementation: package v0.1.0, task schema v1. Repository: [stellalphatic/spec2eval](https://github.com/stellalphatic/spec2eval). The three initial PRs are merged. A follow-up integration branch brings their complete contents into the current default branch, `feat/spec2eval-v1-core`. No npm release has been published.
+**Historical snapshot only.** Branch names, package status and pending actions below describe the initial launch, not current state. Current default branch is `main`; npm 0.5.0 is published. See [publication evidence](verification/v05-publication.json) and [current roadmap](roadmap.md).
+
+Implementation: package v0.1.0, task schema v1. Repository: [stellalphatic/spec2eval](https://github.com/stellalphatic/spec2eval). The three initial PRs are merged. A follow-up integration branch brings their complete contents into the current default branch, `feat/spec2eval-v1-core`. No npm release existed at that historical checkpoint; 0.5.0 is now published.
 
 ## Architecture and research
 

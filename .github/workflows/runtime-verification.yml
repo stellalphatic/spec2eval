@@ -47,7 +47,7 @@ jobs:
       - run: bash scripts/install-ci-runsc.sh
       - run: docker pull node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
       - name: Verify actual runsc isolation and controller measurements
-        run: npx --no-install tsc -p tsconfig.tests.json && node --test --test-concurrency=1 .test-dist/test/isolation.test.js .test-dist/test/gvisor.test.js
+        run: npx --no-install tsc -p tsconfig.tests.json && node --test --test-concurrency=1 .test-dist/test/isolation.test.js .test-dist/test/gvisor.test.js .test-dist/test/audit.test.js
         env:
           SPEC2EVAL_DOCKER_TESTS: '1'
           SPEC2EVAL_SANDBOX_RUNTIME: runsc
