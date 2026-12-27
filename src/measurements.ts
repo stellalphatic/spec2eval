@@ -47,6 +47,22 @@ export function observeProcess(
       measurements[key] = (measurements[key] ?? 0) + result[key];
     else measurements[key] = null;
   }
+  const first = measurements.commands.length === 0;
+  if (
+    result?.peakMemoryBytes != null &&
+    result.memoryMethod === "linux-gnu-time-maxrss" &&
+    measurements.sandbox === "local" &&
+    (first || measurements.peakMemoryBytes !== null)
+  ) {
+    measurements.peakMemoryBytes = Math.max(
+      measurements.peakMemoryBytes ?? 0,
+      result.peakMemoryBytes,
+    );
+    measurements.memoryMethod = result.memoryMethod;
+  } else {
+    measurements.peakMemoryBytes = null;
+    measurements.memoryMethod = null;
+  }
   measurements.timedOut ||= result?.timedOut ?? false;
   measurements.outputOverflow ||= result?.overflow ?? false;
   measurements.cancelled ||= result?.cancelled ?? cancelled;
@@ -57,6 +73,8 @@ export function observeProcess(
   measurements.commands.push({
     phase,
     durationMs,
+    peakMemoryBytes: result?.peakMemoryBytes ?? null,
+    memoryMethod: result?.memoryMethod ?? null,
     stdoutBytes: result?.stdoutBytes ?? null,
     stderrBytes: result?.stderrBytes ?? null,
     exitCode: result?.exitCode ?? null,
@@ -103,6 +121,7 @@ export async function writeRunTrace(
         taskDefinition: m?.taskDefinition ?? null,
         baseline: m?.baseline ? text(m.baseline) : null,
         sandbox: m?.sandbox ?? null,
+        offlineOnly: m?.offlineOnly ?? null,
         image: m?.image ? text(m.image) : null,
         source: m?.source
           ? {
@@ -120,7 +139,8 @@ export async function writeRunTrace(
         timedOut: m?.timedOut ?? null,
         outputOverflow: m?.outputOverflow ?? null,
         cancelled: m?.cancelled ?? null,
-        peakMemoryBytes: null,
+        peakMemoryBytes: m?.peakMemoryBytes ?? null,
+        memoryMethod: m?.memoryMethod ?? null,
         commands: m?.commands ?? null,
         changedFiles: r.modifiedFiles.slice(0, 128).map(text),
         tests: Object.entries(r.tests)

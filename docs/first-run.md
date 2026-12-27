@@ -1,6 +1,6 @@
 # First successful run
 
-Use the published `spec2eval@0.4.0`, not an unfinished task from `spec2eval init`. You need Node.js 22+, npm, Git and Python 3.12+. Node.js 24 also supports development from current `main`. No model, provider account or Docker installation is needed for this trusted fixture demonstration. Installation requires internet access; the fixture run makes no model API calls.
+This is the `spec2eval@0.5.0` first-run path. Start from the bundled ready tasks. You need Node.js 24 (or Node 22.13+ within Node 22), npm, Git and Python 3.12+. Node.js 24 also supports development from current `main`. No model, provider account or Docker installation is needed for this trusted fixture demonstration. Installation requires internet access; the fixture run makes no model API calls.
 
 ## Windows: WSL 2
 
@@ -42,7 +42,7 @@ The version-manager setup follows the [pinned nvm installation guide](https://gi
 Start in a directory where `spec2eval-first-run` does not already exist. On Linux/macOS, install the prerequisites using your normal package/version manager first. If global npm installation gives `EACCES`, use a user-owned Node installation instead of running the evaluation as root.
 
 ```bash
-npm install -g spec2eval@0.4.0
+npm install -g spec2eval@0.5.0
 spec2eval --version
 mkdir spec2eval-first-run
 cd spec2eval-first-run
@@ -54,7 +54,7 @@ spec2eval run tasks/pagination-cursor \
 spec2eval report results.json --format html --out results.html
 ```
 
-The version command prints `0.4.0`. Validation should report five tasks with `ok: true`: each bug test fails on its baseline and passes with the reference fix, while required regression tests pass. The pagination candidate should produce one `PASS`. `results.json` is the machine-readable record; `results.html` is the report. The source fixture remains unchanged because the command edits a temporary candidate workspace.
+The version command prints `0.5.0`. Validation should report five tasks with `ok: true`: each bug test fails on its baseline and passes with the reference fix, while required regression tests pass. The pagination candidate should produce one `PASS`. `results.json` is the machine-readable record; `results.html` is the report. The source fixture remains unchanged because the command edits a temporary candidate workspace.
 
 Open the report using the command for your system:
 

@@ -181,9 +181,11 @@ test("experiments persist validation, repeated attempts and comparison outcomes"
     const mismatched = structuredClone(after);
     mismatched.attempts[0]!.result.measurements!.sandbox = "docker-runsc";
     mismatched.manifest.concurrency = before.manifest.concurrency + 1;
+    mismatched.manifest.measureMemory = true;
     const warnings = compareRuns(before, mismatched).warnings.join("\n");
     assert.match(warnings, /Sandbox modes or runtimes differ/);
     assert.match(warnings, /Concurrency differs/);
+    assert.match(warnings, /Memory collection settings differ/);
     for (const a of mismatched.attempts) delete a.result.measurements;
     assert.match(
       compareRuns(before, mismatched).warnings.join("\n"),

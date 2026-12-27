@@ -83,6 +83,9 @@
             "docker-runsc"
           ]
         },
+        "offlineOnly": {
+          "type": "boolean"
+        },
         "phases": {
           "type": "object",
           "properties": {
@@ -161,7 +164,27 @@
           "type": "boolean"
         },
         "peakMemoryBytes": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "memoryMethod": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "linux-gnu-time-maxrss"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "taskDefinition": {
           "anyOf": [
@@ -304,6 +327,29 @@
                     "type": "integer",
                     "minimum": -9007199254740991,
                     "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "peakMemoryBytes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "memoryMethod": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "linux-gnu-time-maxrss"
                   },
                   {
                     "type": "null"

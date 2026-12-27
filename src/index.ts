@@ -43,3 +43,5 @@ export {
   comparisonReport,
   type Comparison,
 } from "./compare.js";
+
+export { assessPerformance, performancePolicySchema } from "./performance.js";

@@ -2,7 +2,7 @@
 
 Reviewed canonical `main` at `15b61e6` and the actual PR states. No dependency PR was merged or altered in this pass. The package version and AgentTape dependency are unchanged.
 
-## PR #8: development group — open, blocked
+## PR #8: development group — closed without merging (2026-12-27)
 
 [PR #8](https://github.com/stellalphatic/spec2eval/pull/8), head `8c49160740664e54f33afa43d4c0be0dacdec5f1`, proposes `@eslint/js` 10.0.1, ESLint 10.17.0 and TypeScript 7.1.2. Its [CI run](https://github.com/stellalphatic/spec2eval/actions/runs/51976361280) fails at `npm ci`, before lint/build/tests: `typescript-eslint@8.77.0` requires TypeScript `>=4.8.4 <6.1.0`, incompatible with 7.1.2. One quality job was canceled. Do not use `--force` or `--legacy-peer-deps` to call this combination verified.
 
@@ -21,3 +21,7 @@ There is an existing release issue: `package.json` still declares Node `>=22`, w
 ## AgentTape
 
 The pin remains `@agent-tape/core@0.1.1`. See the [four-case compatibility probe and rationale](suite.md#agenttape-020-compatibility-decision). Basic 0.2.0 tapes import; metadata, chain and sidecar forms do not. No universal 0.2.0 compatibility claim is made.
+
+## Follow-up — 2026-12-27
+
+[PR #8](https://github.com/stellalphatic/spec2eval/pull/8) was closed without merging in favor of [PR #14](https://github.com/stellalphatic/spec2eval/pull/14). The compatible update adopts ESLint 10 with typescript-eslint 8.77 and retains TypeScript 5.9.3. It does not merge PR #8 or force its incompatible TypeScript 7 peer graph. Dependabot major TypeScript updates are held until the parser supports them. ESLint 10 adds `preserve-caught-error`; the missing-ledger error now preserves its cause. The source engine is aligned to `^22.13.0 || >=24.0.0`, and CI tests the explicit 22.13.0 floor plus Node 24. The immutable 0.4.0 package is unchanged. Clean installation, the full check gate and actual package smoke tests passed locally; CI covers the minimum Node floor, Node 24, native frameworks, Docker, gVisor and macOS.

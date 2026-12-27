@@ -24,10 +24,12 @@ test(
   async () => {
     const r = await evaluate(example, "run", {
       docker: true,
+      offlineOnly: true,
       cmd: `node -e "const fs=require('fs');fs.writeFileSync('subject.mjs',fs.readFileSync('subject.mjs','utf8').replace('cursor + 2','cursor + 1'))"`,
     });
     assert.equal(r.verdict, "PASS", JSON.stringify(r));
     assert.equal(r.measurements!.sandbox, "docker-runc");
+    assert.equal(r.measurements!.offlineOnly, true);
     assert.ok(
       r.measurements!.commands.every(
         (c) => c.oomKilled === false && c.containerExitCode === 0,
@@ -185,6 +187,37 @@ process.exit(r.status ?? 1);
     } finally {
       if (oldPath === undefined) delete process.env.PATH;
       else process.env.PATH = oldPath;
+      await rm(workspace, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  "Docker offline-only refuses missing images without pulling",
+  { skip: !enabled },
+  async () => {
+    const { mkdtemp, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { randomUUID } = await import("node:crypto");
+    const { dockerExecute } = await import("../src/process.js");
+    const workspace = await mkdtemp(join(tmpdir(), "spec2eval-offline-"));
+    try {
+      const r = await dockerExecute({
+        workspace,
+        image: `spec2eval-missing-${randomUUID()}:absent`,
+        argv: ["true"],
+        offlineOnly: true,
+        timeoutMs: 10000,
+      });
+      assert.notEqual(r.exitCode, 0);
+      assert.equal(r.timedOut, false);
+      assert.match(r.stderr, /No such image/);
+      assert.doesNotMatch(
+        r.stderr,
+        /Pulling|pull access denied|Unable to find image.*locally/,
+      );
+    } finally {
       await rm(workspace, { recursive: true, force: true });
     }
   },

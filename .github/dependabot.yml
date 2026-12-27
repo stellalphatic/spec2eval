@@ -6,6 +6,9 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     ignore:
+      # typescript-eslint 8 requires TypeScript <6.1; review major updates separately.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
     groups:

@@ -211,6 +211,9 @@
     "docker": {
       "type": "boolean"
     },
+    "measureMemory": {
+      "type": "boolean"
+    },
     "maxRunCostUsd": {
       "type": "number",
       "minimum": 0,

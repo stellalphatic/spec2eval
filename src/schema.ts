@@ -144,34 +144,50 @@ export const commandMeasurementSchema = z.strictObject({
   cancelled: z.boolean(),
   oomKilled: z.boolean().nullable(),
   containerExitCode: z.number().int().nullable(),
+  peakMemoryBytes: measuredBytes.optional(),
+  memoryMethod: z.literal("linux-gnu-time-maxrss").nullable().optional(),
 });
-export const measurementsSchema = z.strictObject({
-  sandbox: z.enum(["local", "docker-runc", "docker-runsc"]),
-  phases: z.strictObject({
-    setup: measuredNumber.nullable(),
-    agent: measuredNumber.nullable(),
-    grade: measuredNumber.nullable(),
-  }),
-  stdoutBytes: measuredBytes,
-  stderrBytes: measuredBytes,
-  timedOut: z.boolean(),
-  outputOverflow: z.boolean(),
-  cancelled: z.boolean(),
-  // No reliable peak-memory collector is installed by this release.
-  peakMemoryBytes: z.null(),
-  taskDefinition: digest.nullable(),
-  baseline: z.string().nullable(),
-  image: z.string().nullable(),
-  source: z
-    .strictObject({
-      kind: z.enum(["agenttape", "git-commit", "manual"]),
-      reference: z.string().nullable(),
-      contextDigest: digest.nullable(),
-    })
-    .nullable(),
-  commands: z.array(commandMeasurementSchema).max(64),
-  commandsTruncated: z.boolean(),
-});
+export const measurementsSchema = z
+  .strictObject({
+    sandbox: z.enum(["local", "docker-runc", "docker-runsc"]),
+    offlineOnly: z.boolean().optional(),
+    phases: z.strictObject({
+      setup: measuredNumber.nullable(),
+      agent: measuredNumber.nullable(),
+      grade: measuredNumber.nullable(),
+    }),
+    stdoutBytes: measuredBytes,
+    stderrBytes: measuredBytes,
+    timedOut: z.boolean(),
+    outputOverflow: z.boolean(),
+    cancelled: z.boolean(),
+    peakMemoryBytes: measuredBytes,
+    memoryMethod: z.literal("linux-gnu-time-maxrss").nullable().optional(),
+    taskDefinition: digest.nullable(),
+    baseline: z.string().nullable(),
+    image: z.string().nullable(),
+    source: z
+      .strictObject({
+        kind: z.enum(["agenttape", "git-commit", "manual"]),
+        reference: z.string().nullable(),
+        contextDigest: digest.nullable(),
+      })
+      .nullable(),
+    commands: z.array(commandMeasurementSchema).max(64),
+    commandsTruncated: z.boolean(),
+  })
+  .refine(
+    (m) =>
+      (m.peakMemoryBytes === null ||
+        (m.sandbox === "local" &&
+          m.memoryMethod === "linux-gnu-time-maxrss")) &&
+      m.commands.every(
+        (c) =>
+          c.peakMemoryBytes == null ||
+          (m.sandbox === "local" && c.memoryMethod === "linux-gnu-time-maxrss"),
+      ),
+    "Numeric memory requires a documented local collector",
+  );
 export type Measurements = z.infer<typeof measurementsSchema>;
 export const resultSchema = z.strictObject({
   taskId: z.string(),

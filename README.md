@@ -8,16 +8,20 @@
 
 Build a benchmark from your own engineering failures. Prove that each bug test fails on the baseline and passes with the reference fix. Then give an agent the baseline, withhold the reference fix and hidden tests, and grade its changes in a fresh workspace.
 
-Spec2Eval **v0.4.0** adds a $0 local-model pilot, GitHub-hosted worker orchestration with gVisor, a merged-PR draft workflow, and stricter run/budget integrity checks. Ten attributed bugfix tasks include baseline/reference-fix evidence. The [completed real-model pilot](docs/reviews/real-pilot-v0.4.md) records 0/10 solved for each small-model configuration, with no runner errors; this is a negative configuration result, not a broad model ranking. See [zero-cost operation](docs/zero-cost-pilot.md) and the [detailed review](docs/reviews/v0.4.md).
+The **v0.4.0 pilot** added a $0 local-model pilot, GitHub-hosted worker orchestration with gVisor, a merged-PR draft workflow, and stricter run/budget integrity checks. Ten attributed bugfix tasks include baseline/reference-fix evidence. The [completed real-model pilot](docs/reviews/real-pilot-v0.4.md) records 0/10 solved for each small-model configuration, with no runner errors; this is a negative configuration result, not a broad model ranking. See [zero-cost operation](docs/zero-cost-pilot.md) and the [detailed review](docs/reviews/v0.4.md).
 
 Existing task/result formats remain readable. Imports still require review; a recording or PR alone cannot establish a trustworthy benchmark. See the [threat model](SECURITY.md).
 
+## v0.5.0
+
+Version 0.5.0 adds [offline-only execution, run performance policies, opt-in Linux RSS measurements and a filterable offline dashboard](docs/performance.md). `--offline-only` requires Docker, local fixtures and preloaded images; `assess` checks saved measurements without changing functional verdicts. Container peak memory remains unknown.
+
 ## Five-minute quickstart
 
-Use Linux/macOS with Node.js 22+, npm, Git and Python 3.12+. On Windows, follow the [exact WSL 2 setup and report-opening commands](docs/first-run.md#windows-wsl-2); native Windows is unsupported. This path uses the published package and needs no repository clone or API key:
+Use Linux/macOS with Node.js 24 (or Node 22.13+ within Node 22), npm, Git and Python 3.12+. On Windows, follow the [exact WSL 2 setup and report-opening commands](docs/first-run.md#windows-wsl-2); native Windows is unsupported. This path uses the published package and needs no repository clone or API key:
 
 ```sh
-npm install -g spec2eval@0.4.0
+npm install -g spec2eval@0.5.0
 spec2eval --version
 mkdir spec2eval-first-run
 cd spec2eval-first-run
@@ -31,7 +35,7 @@ spec2eval report results.json --format html --out results.html
 
 Expect five successful validations and one `PASS` candidate result. Open `results.html` with `xdg-open results.html` on desktop Linux or `open results.html` on macOS. For WSL 2 and headless machines, see the [first-run guide](docs/first-run.md). This command applies a known fixture fix; it is not an AI benchmark. Local mode executes trusted code and **is not a sandbox**.
 
-To develop from source instead, use Node.js 24 (or 22.12+ for the current Commander dependency):
+To develop from source instead, use Node.js 24 (or 22.13+ within Node 22 for the source toolchain):
 
 ```sh
 git clone --branch main https://github.com/stellalphatic/spec2eval.git
@@ -41,7 +45,7 @@ npm run build
 node dist/cli.js validate examples/tasks --concurrency 3
 ```
 
-Four starter tasks run on Node; the shell-quoting task runs on Python. `spec2eval init` creates an unfinished authoring draft, not the ready starter pack. Source `main` includes changes after the immutable npm 0.4.0 release; see the [dependency review](docs/dependency-review.md).
+Four starter tasks run on Node; the shell-quoting task runs on Python. `spec2eval init` creates an unfinished authoring draft, not the ready starter pack. The 0.5.0 engine and dependency changes are documented separately from the immutable 0.4.0 release; see the [dependency review](docs/dependency-review.md).
 
 ## Compare two configurations
 

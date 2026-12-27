@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { StringDecoder } from "node:string_decoder";
@@ -14,8 +17,11 @@ export interface ProcessResult {
   stderrBytes?: number;
   oomKilled?: boolean | null;
   containerExitCode?: number | null;
+  peakMemoryBytes?: number | null;
+  memoryMethod?: "linux-gnu-time-maxrss" | null;
 }
 export interface ProcessOptions {
+  measureMemory?: boolean;
   cwd: string;
   timeoutMs?: number;
   env?: Record<string, string>;
@@ -39,6 +45,7 @@ export async function execute(
       stdoutBytes: 0,
       stderrBytes: 0,
     };
+  if (options.measureMemory) return measuredExecute(argv, options);
   const started = performance.now(),
     max = options.maxBytes ?? 2 * 1024 * 1024;
   const env: NodeJS.ProcessEnv = {
@@ -127,6 +134,59 @@ export async function execute(
     });
   });
 }
+/** Linux GNU Time reports max individual RSS, never aggregate container memory. */
+async function measuredExecute(
+  argv: string[],
+  options: ProcessOptions,
+): Promise<ProcessResult> {
+  if (process.platform !== "linux")
+    throw new Error(
+      "Memory collection requires Linux and /usr/bin/time (GNU Time)",
+    );
+  const probe = await execute(["/usr/bin/time", "--version"], {
+    cwd: options.cwd,
+    timeoutMs: 5000,
+  });
+  if (
+    probe.exitCode !== 0 ||
+    (!probe.stdout.includes("GNU Time") && !probe.stdout.includes("GNU time"))
+  )
+    throw new Error("Memory collection requires GNU Time");
+  const dir = await mkdtemp(join(tmpdir(), "spec2eval-rss-"));
+  try {
+    const path = join(dir, "rss");
+    const result = await execute(
+      [
+        "/usr/bin/time",
+        "--quiet",
+        "--format=SPEC2EVAL_MAXRSS_KIB=%M",
+        "--output",
+        path,
+        "--",
+        ...argv,
+      ],
+      { ...options, measureMemory: false },
+    );
+    result.peakMemoryBytes = null;
+    result.memoryMethod = null;
+    if (!result.timedOut && !result.cancelled && !result.overflow) {
+      try {
+        const raw = await readFile(path, "utf8");
+        const match = /^SPEC2EVAL_MAXRSS_KIB=([0-9]+)\n$/.exec(raw);
+        const bytes = match ? Number(match[1]) * 1024 : NaN;
+        if (Number.isSafeInteger(bytes) && bytes > 0) {
+          result.peakMemoryBytes = bytes;
+          result.memoryMethod = "linux-gnu-time-maxrss";
+        }
+      } catch {
+        /* Unavailable measurement remains unknown. */
+      }
+    }
+    return result;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 export async function checked(
   argv: string[],
   cwd: string,
@@ -140,6 +200,7 @@ export async function checked(
   return r.stdout;
 }
 export interface ContainerOptions {
+  offlineOnly?: boolean;
   image: string;
   workspace: string;
   verify?: string;
@@ -190,6 +251,7 @@ export async function dockerExecute(
     "--env",
     "PYTHONDONTWRITEBYTECODE=1",
   ];
+  if (o.offlineOnly) args.push("--pull", "never");
   for (const [key, value] of Object.entries(o.metadataEnv ?? {})) {
     if (
       !["SPEC2EVAL_SEED", "SPEC2EVAL_ATTEMPT", "SPEC2EVAL_USAGE_FILE"].includes(

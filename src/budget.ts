@@ -59,6 +59,7 @@ export async function openBudget(
     if ((e as NodeJS.ErrnoException).code === "ENOENT")
       throw new Error(
         "Missing budget ledger; refusing to assume prior spending is free",
+        { cause: e },
       );
     throw e;
   }

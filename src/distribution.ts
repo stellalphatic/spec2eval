@@ -63,6 +63,7 @@ export async function mergeRuns(
       attempts: m.attemptsPerTask,
       concurrency: m.concurrency,
       docker: m.docker,
+      measureMemory: !!m.measureMemory,
       sandboxRuntime: m.sandboxRuntime,
       maxRunCostUsd: m.maxRunCostUsd,
     });

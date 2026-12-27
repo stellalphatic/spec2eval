@@ -6,6 +6,7 @@ import { init, fromTape, fromGit } from "./generators.js";
 import { discover, seal } from "./files.js";
 import { batch } from "./runner.js";
 import { report, measurementLabel } from "./report.js";
+import { assessPerformance } from "./performance.js";
 import { writeRunTrace } from "./measurements.js";
 import { redact } from "./redact.js";
 import { experimentCommands } from "./commands.js";
@@ -122,6 +123,18 @@ for (const mode of ["validate", "run"] as const) {
     .option("--json")
     .option("--out <file>", "Save JSON results")
     .option("--docker", "Use offline, resource-limited containers")
+    .option(
+      "--offline-only",
+      "Require Docker, local fixtures, and preloaded images; no paid API access",
+    )
+    .option(
+      "--measure-memory",
+      "Measure Linux local command maximum RSS with GNU Time",
+    )
+    .option(
+      "--sandbox-runtime <name>",
+      "runc or installed runsc; requires Docker",
+    )
     .option("--concurrency <n>", "Maximum simultaneous tasks", "1")
     .option("--timeout <ms>", "Override per-command timeout");
   if (mode === "run")
@@ -137,10 +150,15 @@ for (const mode of ["validate", "run"] as const) {
         json?: boolean;
         out?: string;
         docker?: boolean;
+        offlineOnly?: boolean;
+        measureMemory?: boolean;
+        sandboxRuntime?: string;
         concurrency: string;
         timeout?: string;
       },
     ) => {
+      if (o.sandboxRuntime && !["runc", "runsc"].includes(o.sandboxRuntime))
+        throw new Error("Unknown sandbox runtime");
       const dirs = await discover(resolve(dir));
       if (!dirs.length) throw new Error("No tasks discovered");
       const timeoutMs = o.timeout ? Number(o.timeout) : undefined;
@@ -155,6 +173,11 @@ for (const mode of ["validate", "run"] as const) {
         {
           ...(o.cmd ? { cmd: o.cmd } : {}),
           ...(o.docker ? { docker: true } : {}),
+          ...(o.offlineOnly ? { offlineOnly: true } : {}),
+          ...(o.measureMemory ? { measureMemory: true } : {}),
+          ...(o.sandboxRuntime
+            ? { sandboxRuntime: o.sandboxRuntime as "runc" | "runsc" }
+            : {}),
           ...(timeoutMs ? { timeoutMs } : {}),
         },
         Number(o.concurrency),
@@ -207,6 +230,41 @@ cli
       const content = report(results, o.format);
       if (o.out) await writeFile(o.out, content);
       output(o.json ? { format: o.format, content } : content, !!o.json);
+    },
+  );
+cli
+  .command("assess")
+  .description(
+    "Check saved run measurements against explicit limits without changing verdicts",
+  )
+  .argument("<results>")
+  .requiredOption("--policy <file>", "Strict JSON performance policy")
+  .option("--out <file>")
+  .option("--json")
+  .action(
+    async (
+      path: string,
+      o: { policy: string; out?: string; json?: boolean },
+    ) => {
+      let results: unknown;
+      if ((await lstat(path)).isDirectory()) {
+        const saved = await loadRun(path);
+        if (!saved.complete)
+          throw new Error(
+            "Experiment is incomplete; resume before assessing performance",
+          );
+        results = runResults(saved);
+      } else results = JSON.parse(await readFile(path, "utf8"));
+      const assessment = assessPerformance(
+        results,
+        JSON.parse(await readFile(o.policy, "utf8")),
+      );
+      if (o.out)
+        await writeFile(o.out, JSON.stringify(assessment, null, 2) + "\n", {
+          flag: "wx",
+        });
+      output(assessment, !!o.json);
+      if (!assessment.passed) process.exitCode = 1;
     },
   );
 experimentCommands(cli, output);

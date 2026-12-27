@@ -1,11 +1,11 @@
 {
   "name": "spec2eval",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Turn real coding failures into sealed, reproducible evaluation tasks",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "bin": {
     "spec2eval": "dist/cli.js"
@@ -42,7 +42,7 @@
     "build": "tsc && node dist/export-schema.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test",
-    "test": "tsc -p tsconfig.tests.json && node --test --test-concurrency=1 .test-dist/test/*.test.js",
+    "test": "tsc -p tsconfig.tests.json && node --test --test-concurrency=1 .test-dist/test/*.test.js && node --test scripts/test-runtime-evidence.mjs",
     "validate:examples": "node dist/cli.js validate examples/tasks --json",
     "check": "npm run lint && npm run typecheck && npm run build && npm test && npm run validate:examples",
     "prepack": "npm run build",
@@ -61,12 +61,12 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.0.0",
-    "eslint": "^9.0.0",
+    "eslint": "^10.17.0",
     "prettier": "^3.10.3",
-    "typescript": "^5.9.0",
-    "typescript-eslint": "^8.0.0"
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0"
   },
   "homepage": "https://github.com/stellalphatic/spec2eval#readme",
   "bugs": {

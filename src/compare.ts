@@ -112,6 +112,10 @@ export function compareRuns(before: SavedRun, after: SavedRun): Comparison {
     warnings.push("Spec2Eval versions differ between runs.");
   if (before.manifest.concurrency !== after.manifest.concurrency)
     warnings.push("Concurrency differs; latency is not directly comparable.");
+  if (!!before.manifest.measureMemory !== !!after.manifest.measureMemory)
+    warnings.push(
+      "Memory collection settings differ; latency includes different instrumentation overhead.",
+    );
   const drivers = (run: SavedRun): string =>
     canonical(
       [
