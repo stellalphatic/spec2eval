@@ -63,3 +63,5 @@ SPEC2EVAL_DOCKER_TESTS=1 SPEC2EVAL_SANDBOX_RUNTIME=runsc \
 ```
 
 Actual WSL 2 verification still needs a WSL 2 host; native Windows tests would not establish it. Follow the [WSL 2 first-run guide](first-run.md#windows-wsl-2), then run `npm run check` from the Linux checkout. The supported runtime remains WSL 2, not native Windows. Scoped Linux RSS collection and offline-only zero-dollar enforcement are documented in the performance guide; aggregate container peak and positive-dollar provider billing remain unavailable.
+
+For synchronized `waqas-rashid1/spec2eval` main pushes, `canonical-macos-evidence` requires a completed successful canonical main workflow and actual successful macOS job for the **identical commit SHA**. It fails if that evidence is missing; a skipped/queued job or different revision cannot satisfy it. This avoids duplicate fork macOS capacity failures without calling a skipped run verified. Fork pull requests/manual runs still execute their own macOS job, and fork Linux/gVisor checks remain independent. Logs link the reused canonical execution.

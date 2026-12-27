@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- For exact fork main mirrors, verify canonical macOS execution on the identical SHA instead of waiting for a duplicate runner; retain independent fork Linux/gVisor and PR/manual macOS checks.
+
 - Add offline-only execution requiring Docker, preloaded images, local fixtures and no credential forwarding; zero-dollar experiments reuse this policy on resume.
 - Add strict saved-run performance policies with UNKNOWN failing closed, opt-in Linux GNU Time RSS evidence with explicit scope, and a filterable offline HTML dashboard. Functional verdicts remain unchanged.
 - Adopt compatible ESLint 10 with TypeScript 5.9 and align the source Node engine/CI floor to 22.13.0 (or Node 24+); keep incompatible TypeScript 7 out of the dependency graph.
