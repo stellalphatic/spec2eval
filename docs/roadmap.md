@@ -14,6 +14,8 @@
 
 ## v0.5 additions
 
+Published `spec2eval@0.5.0` is verified against the exact CI artifact, with a fresh registry installation and end-to-end fixture/policy checks; see [publication evidence](verification/v05-publication.json).
+
 - Optional controller measurements and bounded metadata traces, with old-result compatibility, nullable unknowns and per-container state inspected before removal. See [measurement scope and migration](measurements.md). F2P/P2P verdicts and local/Docker/gVisor drivers are unchanged; these records do not prove that tests cannot be gamed.
 - Offline-only zero-dollar execution, saved-run performance policies, scoped Linux RSS collection and an offline filterable report dashboard; see [limits and usage](performance.md).
 - Aggregate container peak, candidate algorithm benchmarks, Firecracker/Microsandbox adapters, live forks/snapshots, eBPF, secret brokers, general hosted workers, hosted dashboards/OpenTelemetry exporters and `spec2eval gate` remain separate work.

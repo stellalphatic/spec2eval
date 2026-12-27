@@ -1,12 +1,14 @@
 # Releasing Spec2Eval
 
+**0.5.0 is published and verified** under the existing `waqas-rashid` npm account. The registry SHA-512 integrity matches the exact tarball from [release verification run 52115680435](https://github.com/stellalphatic/spec2eval/actions/runs/52115680435), source commit `8156f6e5fa9149a449a41b845bd0796958ee2cd5`. A fresh registry install passed five starter validations, local RSS and offline Docker fixture fixes, performance policies, report generation and trace checks. See [machine-readable evidence](verification/v05-publication.json) and the [GitHub release](https://github.com/stellalphatic/spec2eval/releases/tag/v0.5.0). This used authenticated CLI publication, not OIDC. Later documentation/evidence commits do not change the published tarball.
+
 Version **0.4.0 is published on npm** by `waqas-rashid`. A fresh registry install reports 0.4.0, and the registry's SHA-512 integrity matches the exact tested tarball built from commit `e6074fb3ece95527c91ff1bf14f67f560aec2dc6`. See [publication evidence](verification/v04-review.json). This initial release used authenticated CLI publication; it does not claim OIDC provenance. Later result-documentation commits do not change the already published tarball.
 
 For subsequent releases, confirm `npm whoami` and registry ownership before publishing. Building a tarball or pushing code does not publish it; verify registry availability and the installed artifact after publication.
 
-## 0.5.0 release preparation
+## 0.5.0 publication boundaries
 
-The maintainer authorized 0.5.0 after CI passes. CLI login is verified as `waqas-rashid`, and public package ownership matches. This restores access but is not proof of publication; verify the registry version and exact tarball integrity after the publish step. Version 0.4.0 must never be republished. WSL 2 remains unverified without a host.
+The maintainer authorized 0.5.0 after green CI and completed npm browser authentication. Registry availability and exact integrity were verified on 2026-12-27. Neither 0.4.0 nor 0.5.0 may be republished. Ownership and trusted-publisher settings were not changed. WSL 2 remains unverified without a host.
 
 ## Prepare and verify
 

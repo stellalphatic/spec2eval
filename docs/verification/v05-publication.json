@@ -1,0 +1,29 @@
+{
+  "version": "0.5.0",
+  "verifiedAt": "2026-12-27T13:35:36.024Z",
+  "publisher": "waqas-rashid",
+  "sourceCommit": "8156f6e5fa9149a449a41b845bd0796958ee2cd5",
+  "releaseWorkflow": "https://github.com/stellalphatic/spec2eval/actions/runs/52115680435",
+  "registryIntegrity": "sha512-BPYuHdITiLvJx8IE42jFk10waM911+CfR3vdpFxVRlf0zV48VWs4RQ0fGhAagQZLR9rBaLy2NFQS+HQy77YrEQ==",
+  "testedTarballIntegrity": "sha512-BPYuHdITiLvJx8IE42jFk10waM911+CfR3vdpFxVRlf0zV48VWs4RQ0fGhAagQZLR9rBaLy2NFQS+HQy77YrEQ==",
+  "registryTarball": "https://registry.npmjs.org/spec2eval/-/spec2eval-0.5.0.tgz",
+  "freshRegistryInstall": true,
+  "starterValidationsPassed": 5,
+  "localCandidate": "PASS",
+  "offlineDockerCandidate": "PASS",
+  "rss": {
+    "method": "linux-gnu-time-maxrss",
+    "peakMemoryBytes": 48074752,
+    "scope": "largest individual process RSS, not aggregate container memory"
+  },
+  "performancePolicy": {
+    "local": "PASS",
+    "dockerMemory": "UNKNOWN",
+    "unknownExitCode": 1
+  },
+  "dashboardAndTrace": true,
+  "wsl2": "not verified: no host available",
+  "publicationMethod": "authenticated npm CLI; no OIDC provenance claim",
+  "npmOwnersChanged": false,
+  "providerSpendUsd": 0
+}
